@@ -146,7 +146,7 @@
     },
     "tempo_gate": {
      "type": "boolean",
-     "description": "Skill tempo-gerak-aksi: klip aksi wajib clip.tempo.segments bertimestamp; checker menegakkan dampak 3-6 dtk, segmen maks 3,5 dtk, hold maks 3 dtk, kamera bergerak."
+     "description": "Skill tempo-gerak-aksi: klip aksi wajib clip.tempo.segments bertimestamp; checker menegakkan DIALOG KILAT v1.11.0: min 4 dampak/klip aksi 10 dtk, 6-9 kontak, segmen dialog sangat_cepat ber-impact, hold maks 1,5 dtk (keheningan cerita maks 3), kamera bergerak cepat."
     },
     "attention": {
      "type": "object"
@@ -406,6 +406,10 @@
          },
          "hold": {
           "type": "boolean"
+         },
+         "silence_story_beat": {
+          "type": "boolean",
+          "description": "Beat keheningan cerita tertulis: hold boleh s.d. 3 dtk; tanpa ini hold klip tempur maks 1,5 dtk."
          },
          "pose_in": {
           "type": "string",

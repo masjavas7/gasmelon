@@ -110,7 +110,12 @@ di hulu diperbaiki di hulu, bukan ditambal edit.
   (mengitari/kejar/menyerang/menghindar; aturan 2 dari 3 bergerak:
   pembicara, lawan, kamera — skill `tempo-gerak-aksi`); bark
   kontak ≤3 kata boleh J0-J4 dan menimpa kontak, bukan turn
-  dialog; dua tokoh diam berhadapan hanya untuk dialog dilarang
+  dialog; DIALOG KILAT (v1.11.0): dialog tidak menurunkan tempo
+  — segmen dialog sangat_cepat ber-impact, min 4 dampak/klip
+  aksi, 6–9 kontak/klip tempur, hold tempur maks 1,5 detik,
+  delivery cepat, kamera cepat selama dialog (skill
+  `tempo-gerak-aksi` Bagian 6); dua tokoh diam berhadapan hanya
+  untuk dialog dilarang
   di klip aksi [DIGANTI: kontak dulu, pisah, baru dialog diam,
   2026-12-20]; micro-drama non-tempur tepat 2 baris 6–9
   kata/klip (kecuali klip reaksi ditandai); Jalur A narasi

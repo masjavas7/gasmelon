@@ -101,9 +101,13 @@ terbaca, musik instrumental cepat), pola terukurnya:
 - **Hook = aksi sudah berjalan.** Detik pertama bukan judul atau
   perkenalan: tokoh sudah terlempar/meluncur. Penonton masuk di
   tengah dampak.
-- **Dampak tiap 3–6 detik.** Luncuran, tabrakan, jatuh, ledakan
-  debu/puing bergantian; tiap dampak "dijual" dengan debu, puing,
-  atau blur latar. Tidak ada rentang panjang tanpa kejadian.
+- **Dampak tiap 3–6 detik di referensi.** Luncuran, tabrakan,
+  jatuh, ledakan debu/puing bergantian; tiap dampak "dijual"
+  dengan debu, puing, atau blur latar. [DIGANTI untuk klip
+  tempur berdialog, v1.11.0: interval dampak 1,5–3 detik, min 4
+  dampak/klip 10 detik — lihat Bagian 6 DIALOG KILAT. Referensi
+  tanpa dialog tidak membuktikan tempo yang cukup saat dialog
+  ditambahkan.]
 - **Skala shot berubah minimal tiap ±3 detik.** Dekat -> sangat
   lebar -> atas (top-down) -> siluet melawan cahaya. Lompatan
   skala berfungsi sebagai transisi; potongan keras (hard cut),
@@ -113,8 +117,11 @@ terbaca, musik instrumental cepat), pola terukurnya:
   paling tenang kameranya tetap bergerak pelan.
 - **Dua hold singkat di antara ledakan.** Pose menahan/mengumpulkan
   tenaga dan jalan pelan membelakangi kamera, masing-masing di
-  bawah ±3 detik. Hold adalah kontras yang membuat burst
-  berikutnya terasa lebih cepat, bukan tempat istirahat panjang.
+  bawah ±3 detik di referensi. [DIGANTI untuk klip tempur,
+  v1.11.0: hold maks 1,5 detik; s.d. 3 detik hanya beat
+  keheningan cerita tertulis `silence_story_beat`.] Hold adalah
+  kontras yang membuat burst berikutnya terasa lebih cepat,
+  bukan tempat istirahat panjang.
 - **Kecepatan diubah lewat potongan dan hold, bukan ramp.**
   Slow-motion hanya dugaan pada satu beat siluet melayang;
   selebihnya tempo naik-turun karena cut ke skala lain dan jeda
@@ -141,24 +148,32 @@ Terjemahan pola Bagian 3 ke satu klip produksi orisinal:
 | 2–5 | Pergulatan/pertukaran dekat, kamera orbit, anggota badan menyapu horizontal dengan blur |
 | 5–7 | Hard cut lompat skala: aerial/top-down jatuh atau sangat lebar terlempar |
 | 7–9 | Dampak dengan ledakan debu/puing atau tabrakan terbaca |
-| 9–10 | Hold singkat: pose menahan tenaga atau membelakangi kamera, kamera tetap bergerak pelan |
+| 9–10 | Burst penutup atau hold maks 1,5 detik: pose menahan tenaga, kamera tetap bergerak cepat [DIGANTI: hold akhir dengan kamera bergerak pelan, v1.11.0] |
 
 Ambang lolos per klip aksi penuh:
 
-- Minimal 2 dampak terbaca per klip 10 detik (interval dampak
-  3–6 detik); klip tanpa dampak hanya sah sebagai hold yang
-  ditandai di manifest.
+- Minimal 4 dampak terbaca per klip aksi 10 detik (interval
+  dampak 1,5–3 detik) dan 6–9 kontak terbaca per klip tempur
+  (`beats[].contact_at_sec`, selaras `tempur-sinematik`; kontak
+  bukan sinonim pertukaran tuntas). [DIGANTI: minimal 2 dampak
+  per klip, v1.11.0 — vonis pilot pemilik: 2 dampak membuat
+  dialog menggantikan pertukaran dan laga terasa lambat.]
 - Perubahan skala/angle kamera minimal tiap ±3 detik.
 - Kamera bergerak di semua segmen; shot terkunci diam = gagal
   untuk genre aksi penuh.
-- Hold maksimal ±3 detik dan selalu diapit burst.
+- Hold maksimal 1,5 detik di klip tempur dan selalu diapit
+  burst; hold s.d. 3 detik hanya beat keheningan cerita
+  tertulis (`silence_story_beat: true` di segmen). [DIGANTI:
+  hold maksimal ±3 detik, v1.11.0.]
 - Pose akhir klip adalah anchor pose awal klip berikut (rantai
   serial `AGENTS.md`); tempo tidak memutus kontinuitas.
-- Pengecualian sah: klip dialog/rekasi yang ditandai di manifest
-  tidak dipaksa 2 dampak; kameranya tetap bergerak sekecil push/
-  orbit pelan supaya speaker-lock dan geometri face-to-face tidak
-  rusak oleh gerakan kamera besar. Dialog tetap hanya pada jarak
-  J3/J4 (`tempur-sinematik`), bukan di tengah kontak.
+- Pengecualian sah: klip dialog/reaksi non-tempur yang ditandai
+  di manifest tidak dipaksa 4 dampak/6–9 kontak. Pengecualian
+  itu tidak berlaku untuk klip tempur yang berisi dialog:
+  dialog di klip tempur tunduk DIALOG KILAT Bagian 6. Dialog
+  penuh tetap jarak J3/J4 (`tempur-sinematik`); instan kontak
+  tetap di luar jendela baris ±0,2 detik demi kejelasan ucap,
+  dampak segmen membingkai baris sebelum/sesudahnya.
 - Kategori kecepatan wajib konsisten: `lambat` = hold/jalan
   tenang, `normal` = gerak manusia biasa terbaca penuh, `cepat`
   = pertukaran/gestur dengan blur sebagian, `sangat_cepat` =
@@ -175,10 +190,15 @@ hook/cliffhanger) wajib `clip.tempo.segments[]` dengan field
 `hold`, `pose_in`, `pose_out` (skema:
 `contract/manifest.schema.json`). `tools/check_prompts.py`
 menegakkan: segmen menutup durasi klip tanpa celah >0,5 detik,
-segmen maks 3,5 detik, hold maks 3 detik, minimal 2 dampak per
-klip 10 detik, kamera tidak diam. Manifest lama genre tempur
-tanpa gate hanya peringatan migrasi. Checker merah = jangan
-generate; tempo tidak dinegosiasikan di prompt.
+segmen maks 3,5 detik, hold maks 1,5 detik (keheningan cerita
+tertulis maks 3), minimal 4 dampak per klip aksi 10 detik,
+6–9 kontak per klip tempur, segmen dialog `sangat_cepat`
+ber-impact dengan delivery `cepat` dan kamera tidak pelan,
+kamera tidak diam. Renderer wajib mencetak baris `TEMPO KILAT`
+ke prompt — tempo yang hanya diaudit checker tidak sampai ke
+generator dan pilot terbukti lambat karenanya. Manifest lama
+genre tempur tanpa gate hanya peringatan migrasi. Checker
+merah = jangan generate; tempo tidak dinegosiasikan di prompt.
 
 ## 5. Menerapkan ke tokoh pemilik
 
@@ -210,7 +230,42 @@ berhadapan, sehingga aksi berhenti tiap ada baris. Amendemen
 **Aturan 2 dari 3 bergerak.** Saat baris terucap, minimal dua
 dari tiga ini bergerak: badan pembicara, badan lawan, kamera.
 Dua tokoh diam berhadapan hanya untuk dialog = gagal di klip
-aksi, kecuali hold yang ditandai dan <=3 detik.
+aksi, kecuali hold yang ditandai dan <=1,5 detik (keheningan
+cerita tertulis <=3 detik).
+
+**DIALOG KILAT (v1.11.0, vonis pilot pemilik 2026-12-20).**
+Pilot klip dialog-bergerak diloloskan dengan catatan: referensi
+adalah pertarungan cepat dan kilat, sedangkan setiap dialog
+membuat aksi laga terasa lambat. Diagnosis: segmen dialog
+`speed=cepat` tanpa impact dan hold akhir lambat membuat dialog
+*menggantikan* pertukaran, bukan menumpang di atasnya; tempo
+manifest juga tidak ter-render ke prompt. Aturan kilat, ditegakkan
+checker saat `tempo_gate=true` pada klip tempur/aksi:
+
+1. Dialog tidak boleh menurunkan tempo. Setiap segmen tempo yang
+   tumpang tindih jendela baris `dialog`/`bark` wajib
+   `speed=sangat_cepat`, dan minimal satu segmen tumpang tindih
+   itu wajib `impact=true` — kontak/dampak di segmen yang sama
+   dengan dialog. Segmen dialog tanpa impact = error.
+2. Klip aksi min 4 dampak per 10 detik; klip tempur 6–9 kontak
+   terbaca (`contact_at_sec`). Instan kontak tetap di luar
+   jendela baris ±0,2 detik (kejelasan ucap, `tempur-sinematik`):
+   dampak membingkai baris — serangan masuk, baris terucap sambil
+   menghindar/mengitari secepat kilat, kontak berikutnya menutup
+   kalimat. Yang dilarang adalah rentang dialog tanpa kejadian.
+3. Hold maks 1,5 detik di klip tempur; s.d. 3 detik hanya beat
+   keheningan cerita tertulis (`silence_story_beat: true`), dan
+   keheningan itu sendiri adalah senjata cerita, bukan jeda
+   istirahat.
+4. Delivery baris dialog `cepat`; kamera selama dialog bergerak
+   cepat (orbit/tracking cepat) — `camera_motion`/kamera segmen
+   mengandung "pelan"/"slow" saat dialog = error.
+5. Prompt hasil render wajib memuat baris `TEMPO KILAT` (jumlah
+   dampak/kontak + peta segmen ber-impact); tempo yang tidak
+   sampai ke generator dianggap tidak direncanakan.
+[DIGANTI: segmen dialog cukup speed cepat tanpa impact, hold
+maks 3 detik, kamera orbit sangat pelan saat dialog, min 2
+dampak/klip — v1.10.0.]
 
 Kategori baris (`kind` di manifest, ditegakkan checker saat
 `tempo_gate=true`):
@@ -249,10 +304,14 @@ tetap berlaku: wajah pembicara terbaca di awal/akhir baris, blur
 di anggota badan, bukan di wajah. Lip-sync saat bergerak adalah
 risiko pilot klip pertama, bukan janji.
 
-Contoh klip 10 detik: 0-2 lawan bicara sambil mengejar tokoh
-yang meluncur; 2-5 grapple + bark kontak; 5-7 pisah ke J3 sambil
-mengitari, jawaban dialog; 7-9 serangan balasan sebagai akibat;
-9-10 hold napas. Tiga baris terucap, nol detik adegan berhenti.
+Contoh klip 10 detik dialog kilat: 0-2 dampak pembuka, lawan
+bicara sambil mengejar tokoh yang meluncur, kontak membingkai
+baris; 2-5 grapple + bark kontak, dua dampak; 5-7 pisah ke J3
+sambil mengitari sangat_cepat, jawaban dialog dengan dampak
+tongkat ke batu di segmen yang sama; 7-9 serangan balasan dua
+kontak; 9-10 burst penutup atau hold <=1,5 detik. Tiga baris
+terucap, >=4 dampak, 6-9 kontak, nol detik adegan berhenti dan
+nol segmen dialog tanpa kejadian.
 
 ## 7. QC tempo sesudah generate
 
@@ -261,6 +320,11 @@ mengitari, jawaban dialog; 7-9 serangan balasan sebagai akibat;
   rencana = klip terasa lambat walau promptnya "cepat".
 - Periksa frame 1 fps: dampak terbaca, blur gerak ada, skala
   berubah sesuai jadwal, hold tidak molor, kamera tidak diam.
+- QC dialog kilat: pada detik dialog terucap, kontak/dampak
+  tetap terjadi di segmen yang sama dan gerak tidak melambat
+  dibanding segmen tanpa dialog; dialog yang memperlambat laga
+  = cacat tempo walau barisnya persis, dicatat sebagai vonis
+  pemilik untuk amendemen berikutnya, bukan diterima diam-diam.
 - Cacat tempo diperbaiki di fase pemiliknya (shot list/manifest),
   bukan ditambal speed-ramp edit tanpa keputusan pemilik; ramp
   edit mengubah durasi dialog dan gerbang audio.

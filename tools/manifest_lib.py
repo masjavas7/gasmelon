@@ -295,6 +295,29 @@ def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None):
             f"people visible, at most {ens.get('readable_faces', '?')} "
             f"readable faces. Blocking: {ens.get('blocking_lock', '')}")
     lines.append(f"STATE IN: {_state_line(clip.get('state_in', {}))}")
+    # DIALOG KILAT v1.11.0: tempo wajib sampai ke generator.
+    # Sebelumnya tempo.segments hanya diaudit checker dan tidak
+    # dirender, sehingga pilot terasa lambat saat dialog walau
+    # manifestnya "cepat" (vonis pemilik 2026-12-20).
+    tempo_segs = ((clip.get("tempo") or {}).get("segments")
+                  if isinstance(clip.get("tempo"), dict) else None)
+    if project.get("tempo_gate") and tempo_segs:
+        marks = []
+        for seg in tempo_segs:
+            if not isinstance(seg, dict):
+                continue
+            mark = (f"{seg.get('start_sec', 0):g}-"
+                    f"{seg.get('end_sec', 0):g}")
+            if seg.get("impact"):
+                mark += "!"
+            if seg.get("hold"):
+                mark += "hold"
+            marks.append(mark)
+        lines.append(
+            "TEMPO KILAT: dialogue rides the exchange, never "
+            "slows it; 4+ impacts, 6-9 contacts; dialogue "
+            "sangat_cepat+impact, fast camera, hold<=1.5s; seg(!) "
+            + " ".join(marks) + ".")
     lines.append("BEATS:")
     for beat in clip.get("beats", []):
         scale = beat.get("scale_pct")
@@ -393,7 +416,19 @@ def render_clip(manifest, clip):
     """
     project = manifest.get("project", {})
     if not project.get("hero_kilat_gate"):
-        return _render_clip_base(manifest, clip)
+        # Baris TEMPO KILAT tidak boleh menjebol budget: pangkas
+        # fakta fisik generik bertahap, hukum tempo tetap utuh.
+        max_chars = (project.get("capability") or {}).get(
+            "max_prompt_chars")
+        prompt = _render_clip_base(manifest, clip)
+        if not isinstance(max_chars, int) or len(prompt) <= max_chars:
+            return prompt
+        for facts_per_beat in (2, 1, 0):
+            prompt = _render_clip_base(
+                manifest, clip, facts_per_beat=facts_per_beat)
+            if len(prompt) <= max_chars:
+                return prompt
+        return prompt
     ledger = _ledger_line(clip)
     if not ledger:
         return _render_clip_base(manifest, clip)
@@ -413,8 +448,8 @@ def render_clip(manifest, clip):
 
 # Header seksi render untuk breakdown budget prompt.
 PROMPT_SECTIONS = ("FORMAT", "TRANSITION", "SCREEN", "INFO", "STYLE",
-                   "REFS", "LOCKS", "ENSEMBLE", "STATE IN", "BEATS", "LEDGER",
-                   "STATE OUT", "NEGATIVE")
+                   "REFS", "LOCKS", "ENSEMBLE", "STATE IN", "TEMPO KILAT",
+                   "BEATS", "LEDGER", "STATE OUT", "NEGATIVE")
 
 
 def prompt_breakdown(prompt):
@@ -2389,17 +2424,20 @@ def check_manifest(manifest, manifest_path=None):
         warnings.append("format 16:9 tanpa capability.crop_plan; safe-zone "
                         "vertikal 9:16 belum direncanakan/diuji")
 
-    # Tempo gerak aksi (skill tempo-gerak-aksi, v1.9.0): pola tempo
-    # ditegakkan checker, bukan diingat agent. project.tempo_gate
-    # menyala = tiap klip aksi wajib clip.tempo.segments bertimestamp
-    # yang menutup durasi klip; manifest lama genre tempur tanpa
-    # gate hanya peringatan migrasi.
+    # Tempo gerak aksi (skill tempo-gerak-aksi, v1.9.0; DIALOG
+    # KILAT v1.11.0 dari vonis pilot pemilik: dialog membuat laga
+    # lambat). project.tempo_gate menyala = tiap klip aksi wajib
+    # clip.tempo.segments bertimestamp yang menutup durasi klip,
+    # min 4 dampak/10 dtk, 6-9 kontak, segmen dialog sangat_cepat
+    # ber-impact, hold maks 1,5 dtk; manifest lama genre tempur
+    # tanpa gate hanya peringatan migrasi.
     tempo_gate = bool(project.get("tempo_gate"))
     if not tempo_gate and genre in ("tempur", "horor_aksi"):
         warnings.append(
             "project.tempo_gate belum menyala; tempo gerak aksi "
-            "(dampak 3-6 dtk, skala berubah maks tiap 3 dtk, hold "
-            "maks 3 dtk, kamera bergerak) tidak ditegakkan checker. "
+            "(dialog kilat: min 4 dampak/klip, segmen dialog "
+            "sangat_cepat ber-impact, hold maks 1,5 dtk) tidak "
+            "ditegakkan checker. "
             "Episode aksi baru wajib tempo_gate=true "
             "(skill tempo-gerak-aksi)")
     if tempo_gate:
@@ -2456,9 +2494,16 @@ def check_manifest(manifest, manifest_path=None):
                     err(f"{where}: segmen {end - start:g} dtk tanpa "
                         "perubahan skala/angle (maks 3 dtk + toleransi "
                         "0,5; skill tempo-gerak-aksi)")
-                if seg.get("hold") and end - start > 3.0:
-                    err(f"{where}: hold {end - start:g} dtk melebihi "
-                        "maks 3 dtk")
+                if seg.get("hold"):
+                    # DIALOG KILAT: hold tempur maks 1,5 dtk;
+                    # keheningan cerita tertulis boleh s.d. 3 dtk.
+                    hold_max = (3.0 if seg.get("silence_story_beat")
+                                else 1.5)
+                    if end - start > hold_max:
+                        err(f"{where}: hold {end - start:g} dtk "
+                            f"melebihi maks {hold_max:g} dtk "
+                            "(dialog kilat; >1,5 dtk wajib "
+                            "silence_story_beat tertulis)")
                 if seg.get("impact"):
                     impacts += 1
                 for field in ("action", "camera", "scale",
@@ -2478,11 +2523,86 @@ def check_manifest(manifest, manifest_path=None):
                 err(f"clip {cid}: tempo berhenti {prev_end:g} dtk, "
                     f"sisa klip sampai {duration:g} dtk tidak "
                     "terjelaskan")
-            min_impacts = max(1, round(duration / 5))
+            # DIALOG KILAT v1.11.0 [DIGANTI: min 2 dampak/klip]:
+            # klip aksi min 4 dampak per 10 dtk, diskalakan durasi.
+            min_impacts = max(1, math.ceil(duration * 4 / 10))
             if mode in _tempo_modes and impacts < min_impacts:
                 err(f"clip {cid}: dampak tempo {impacts} di bawah "
                     f"minimum {min_impacts} per klip {duration:g} dtk "
-                    "(interval dampak 3-6 dtk)")
+                    "(dialog kilat: min 4 dampak/10 dtk)")
+            if mode in _tempo_modes:
+                # 6-9 kontak terbaca per klip tempur (selaras
+                # tempur-sinematik); kontak != pertukaran tuntas.
+                contacts = [ct for beat in clip.get("beats", [])
+                            if isinstance(beat, dict)
+                            for ct in (beat.get("contact_at_sec")
+                                       or [])]
+                if not 6 <= len(contacts) <= 9:
+                    err(f"clip {cid}: kontak tempo {len(contacts)} "
+                        "di luar 6-9 kontak terbaca per klip "
+                        "tempur (dialog kilat)")
+                # Segmen dialog: sangat_cepat + impact di segmen
+                # yang sama, delivery cepat, kamera tidak pelan.
+                # Instan kontak tetap di luar jendela baris +-0,2
+                # dtk (kejelasan ucap); dampak segmen membingkai
+                # baris sebelum/sesudahnya.
+                for beat in clip.get("beats", []):
+                    if not isinstance(beat, dict):
+                        continue
+                    for line in beat.get("dialogue", []) or []:
+                        if not isinstance(line, dict):
+                            continue
+                        kind = str(line.get("kind")
+                                   or "dialog").strip().lower()
+                        if kind not in ("dialog", "bark"):
+                            continue
+                        ls, le = (line.get("start_sec"),
+                                  line.get("end_sec"))
+                        if not all(isinstance(v, (int, float))
+                                   and not isinstance(v, bool)
+                                   for v in (ls, le)):
+                            continue
+                        lwhere = (f"clip {cid} dialog "
+                                  f"{line.get('line_id', '?')}")
+                        overlap = [
+                            s for s in segments
+                            if isinstance(s.get("start_sec"),
+                                          (int, float))
+                            and isinstance(s.get("end_sec"),
+                                           (int, float))
+                            and s["start_sec"] < le
+                            and s["end_sec"] > ls]
+                        if not overlap:
+                            err(f"{lwhere}: dialog kilat tanpa "
+                                "segmen tempo tumpang tindih")
+                            continue
+                        if any(s.get("speed") != "sangat_cepat"
+                               for s in overlap):
+                            err(f"{lwhere}: segmen dialog tempo "
+                                "wajib speed sangat_cepat "
+                                "(dialog kilat; dialog tidak "
+                                "menurunkan tempo)")
+                        if not any(s.get("impact")
+                                   for s in overlap):
+                            err(f"{lwhere}: segmen dialog tempo "
+                                "tanpa impact (dialog kilat: "
+                                "dialog menumpang pertukaran, "
+                                "bukan menggantikannya)")
+                        if kind == "dialog" and str(
+                                line.get("delivery", "")
+                                ).strip().lower() != "cepat":
+                            err(f"{lwhere}: delivery dialog tempo "
+                                "wajib cepat (dialog kilat), "
+                                f"dapat {line.get('delivery')!r}")
+                        cam_text = " ".join(
+                            [str(line.get("camera_motion", ""))]
+                            + [str(s.get("camera", ""))
+                               for s in overlap]).lower()
+                        if "pelan" in cam_text or "slow" in cam_text:
+                            err(f"{lwhere}: kamera dialog tempo "
+                                "tidak boleh pelan (dialog kilat: "
+                                "orbit/tracking cepat selama "
+                                "dialog)")
 
     for c in clips:
         text = (c.get("prompt_text") or "").lower()

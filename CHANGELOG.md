@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.11.0 — 2026-12-20
+
+DIALOG KILAT (vonis pilot pemilik: pilot dialog-bergerak
+diloloskan dengan catatan setiap dialog membuat laga terasa
+lambat dibanding referensi pertarungan cepat/kilat). Diagnosis:
+segmen dialog speed cepat tanpa impact + hold akhir lambat
+membuat dialog menggantikan pertukaran, dan tempo manifest
+tidak ter-render ke prompt. Aturan baru ditegakkan checker saat
+`tempo_gate=true`: segmen tumpang tindih baris dialog/bark wajib
+`sangat_cepat` dan ber-impact, min 4 dampak/klip aksi 10 detik,
+6–9 kontak/klip tempur, hold tempur maks 1,5 detik (keheningan
+cerita tertulis `silence_story_beat` maks 3), delivery dialog
+`cepat`, kamera tidak pelan selama dialog; renderer mencetak
+baris `TEMPO KILAT` ke prompt. [DIGANTI: min 2 dampak/klip,
+hold maks 3 detik, segmen dialog tanpa impact — v1.10.0.]
+Ambang di `contract/rules.yaml` (`tempo_gerak`), skema
+`silence_story_beat`, tes `test_tempo_gate.py` diperbarui.
+
 ## 1.10.0 — 2026-12-20
 
 Dialog bergerak (keputusan pemilik): adegan aksi tidak berhenti

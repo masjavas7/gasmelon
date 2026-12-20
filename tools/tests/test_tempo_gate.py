@@ -28,18 +28,35 @@ def seg(start, end, **kw):
 
 
 def tempo_sah():
+    # DIALOG KILAT v1.11.0: >=4 dampak, segmen dialog
+    # sangat_cepat ber-impact, hold maks 1,5 dtk.
     return {"segments": [
         seg(0, 2, impact=True),
-        seg(2, 5, action="pergulatan dekat", speed="cepat",
-            camera="orbit", scale="medium"),
-        seg(5, 7, action="jatuh dari ketinggian",
-            camera="top-down mengikuti", scale="aerial"),
-        seg(7, 9, action="tabrakan debu dan puing", impact=True,
-            camera="pan mengikuti", scale="wide"),
+        seg(2, 4, action="pergulatan dekat dialog kilat",
+            camera="orbit cepat", scale="medium", impact=True),
+        seg(4, 6, action="jatuh dari ketinggian dialog kilat",
+            camera="top-down mengikuti cepat", scale="aerial",
+            impact=True),
+        seg(6, 8, action="tabrakan debu dan puing", impact=True,
+            camera="pan mengikuti cepat", scale="wide"),
+        seg(8, 9, action="serangan penutup", impact=True,
+            camera="tracking cepat", scale="medium-wide"),
         seg(9, 10, action="menahan pose mengumpulkan tenaga",
-            speed="lambat", camera="push pelan", scale="medium",
+            speed="lambat", camera="push cepat", scale="medium",
             hold=True),
     ]}
+
+
+def beats_kontak(dialogue=None):
+    # 7 kontak terbaca (6-9) di luar jendela dialog 5-7 dtk.
+    return [{
+        "id": "B1", "start_sec": 0, "end_sec": 10,
+        "function": "tempur", "framing": "medium-wide",
+        "camera": "orbit cepat", "action": "rantai kontak kilat",
+        "exchanges": 1,
+        "contact_at_sec": [0.3, 0.8, 1.3, 1.8, 7.4, 7.9, 8.4],
+        "dialogue": dialogue or [],
+    }]
 
 
 def manifest(tempo=None, mode="tempur", **project):
@@ -48,7 +65,7 @@ def manifest(tempo=None, mode="tempur", **project):
         "status": "planned", "attempts": [], "mode": mode,
         "asset_refs": ["C01"], "depends_on": [],
         "state_in": {"pos": "kiri"}, "state_out": {"pos": "kanan"},
-        "beats": [],
+        "beats": beats_kontak(),
     }
     if tempo is not None:
         clip["tempo"] = tempo
@@ -74,7 +91,8 @@ def tempo_errors(m):
     return [e for e in errors if "tempo" in e.lower()
             or "dampak" in e.lower() or "hold" in e.lower()
             or "kamera diam" in e.lower() or "bark" in e.lower()
-            or "bergerak" in e.lower() or "J3/J4" in e]
+            or "bergerak" in e.lower() or "J3/J4" in e
+            or "kontak" in e.lower() or "delivery" in e.lower()]
 
 
 class TestTempoGate(unittest.TestCase):
@@ -89,11 +107,23 @@ class TestTempoGate(unittest.TestCase):
             tempo_errors(manifest(None, mode="dialog")), [])
 
     def test_hold_molor_gagal(self):
+        # Hold 2 dtk tanpa silence_story_beat: gagal (>1,5).
         tempo = tempo_sah()
-        tempo["segments"][-1]["start_sec"] = 6
-        tempo["segments"][-2]["end_sec"] = 6
+        tempo["segments"][-1]["start_sec"] = 8
+        tempo["segments"][-2]["end_sec"] = 8
         self.assertTrue(any("hold" in e
                             for e in tempo_errors(manifest(tempo))))
+
+    def test_hold_keheningan_cerita_boleh_3_dtk(self):
+        tempo = tempo_sah()
+        tempo["segments"] = tempo["segments"][:-2] + [
+            seg(8, 10, action="keheningan cerita tertulis",
+                speed="lambat", camera="orbit cepat",
+                scale="medium", hold=True,
+                silence_story_beat=True)]
+        self.assertEqual(
+            [e for e in tempo_errors(manifest(tempo))
+             if "hold" in e], [])
 
     def test_segmen_panjang_tanpa_ganti_skala_gagal(self):
         tempo = {"segments": [seg(0, 10, impact=True)]}
@@ -108,8 +138,9 @@ class TestTempoGate(unittest.TestCase):
                             for e in tempo_errors(manifest(tempo))))
 
     def test_dampak_kurang_gagal(self):
+        # 3 dampak < minimum 4 dialog kilat: gagal.
         tempo = tempo_sah()
-        for s in tempo["segments"]:
+        for s in tempo["segments"][:2]:
             s["impact"] = False
         self.assertTrue(any("dampak" in e
                             for e in tempo_errors(manifest(tempo))))
@@ -126,25 +157,20 @@ class TestTempoGate(unittest.TestCase):
                               "passport": "wajah dan kostum terkunci"}
         clip = m["clips"][0]
         clip["asset_refs"] = ["C01", "C02"]
-        clip["beats"] = [{
-            "id": "B1", "start_sec": 0, "end_sec": 10,
-            "function": "tempur", "framing": "medium-wide",
-            "camera": "orbit", "action": "mengitari sambil bicara",
-            "dialogue": [line],
-        }]
+        clip["beats"] = beats_kontak(dialogue=[line])
         return m
 
     def _line(self, **kw):
         line = {
             "line_id": "L1", "speaker_id": "C01",
             "text": "Aku tidak lari, aku mengukurmu",
-            "language": "id-ID", "delivery": "normal",
+            "language": "id-ID", "delivery": "cepat",
             "trigger": "lawan mengejek", "target_id": "C02",
             "effect": "lawan menyerang", "target_visible": True,
             "eyeline": "ke lawan", "start_sec": 5.0, "end_sec": 7.0,
             "kind": "dialog", "motion": "mengitari",
             "moving_elements": ["pembicara", "lawan", "kamera"],
-            "camera_motion": "orbit mengikuti", "distance": "J3",
+            "camera_motion": "orbit cepat mengikuti", "distance": "J3",
         }
         line.update(kw)
         return line
@@ -179,6 +205,50 @@ class TestTempoGate(unittest.TestCase):
         line = self._line(distance="J1")
         errors = tempo_errors(self._manifest_dialog(line))
         self.assertTrue(any("J3/J4" in e for e in errors), errors)
+
+    def test_segmen_dialog_tanpa_impact_gagal(self):
+        m = self._manifest_dialog(self._line())
+        for s in m["clips"][0]["tempo"]["segments"]:
+            if s["start_sec"] < 7 and s["end_sec"] > 5:
+                s["impact"] = False
+        errors = tempo_errors(m)
+        self.assertTrue(any("tanpa impact" in e for e in errors),
+                        errors)
+
+    def test_segmen_dialog_speed_cepat_gagal(self):
+        m = self._manifest_dialog(self._line())
+        for s in m["clips"][0]["tempo"]["segments"]:
+            if s["start_sec"] < 7 and s["end_sec"] > 5:
+                s["speed"] = "cepat"
+        errors = tempo_errors(m)
+        self.assertTrue(any("sangat_cepat" in e for e in errors),
+                        errors)
+
+    def test_delivery_dialog_lambat_gagal(self):
+        line = self._line(delivery="normal")
+        errors = tempo_errors(self._manifest_dialog(line))
+        self.assertTrue(any("delivery" in e for e in errors),
+                        errors)
+
+    def test_kamera_dialog_pelan_gagal(self):
+        line = self._line(camera_motion="orbit sangat pelan")
+        errors = tempo_errors(self._manifest_dialog(line))
+        self.assertTrue(any("tidak boleh pelan" in e
+                            for e in errors), errors)
+
+    def test_kontak_kurang_dari_6_gagal(self):
+        m = manifest(tempo_sah())
+        m["clips"][0]["beats"][0]["contact_at_sec"] = [0.3, 0.8]
+        errors = tempo_errors(m)
+        self.assertTrue(any("kontak tempo" in e for e in errors),
+                        errors)
+
+    def test_render_memuat_tempo_kilat(self):
+        from manifest_lib import render_clip
+        m = self._manifest_dialog(self._line())
+        prompt = render_clip(m, m["clips"][0])
+        self.assertIn("TEMPO KILAT", prompt)
+        self.assertIn("dialogue rides the exchange", prompt)
 
     def test_tanpa_gate_hanya_peringatan(self):
         m = manifest(None, tempo_gate=False)

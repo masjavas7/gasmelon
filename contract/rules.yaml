@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.10.0"
+version: "1.11.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -97,14 +97,21 @@ finishing_watermark:
   main: "https://www.facebook.com/masjavas"
   credit: "https://lajutube.my.id/"
 
-# v1.9.0 tempo gerak aksi (studi referensi publik 2026-12-20):
-# dampak tiap 3-6 dtk, skala berubah maks tiap 3 dtk, hold maks
-# 3 dtk diapit burst, kamera selalu bergerak. Detail: skill
-# tempo-gerak-aksi.
+# v1.9.0 tempo gerak aksi (studi referensi publik 2026-12-20).
+# v1.11.0 DIALOG KILAT (vonis pilot pemilik 2026-12-20: dialog
+# membuat laga terasa lambat): dialog menumpang pertukaran,
+# bukan menggantikannya. [DIGANTI: dampak tiap 3-6 dtk, min 2
+# dampak/klip, hold maks 3 dtk] Detail: skill tempo-gerak-aksi.
 tempo_gerak:
-  impact_interval_sec: [3, 6]
+  impact_interval_sec: [1.5, 3]
   scale_change_max_interval_sec: 3
-  hold_max_sec: 3
+  hold_max_sec: 1.5
+  hold_silence_story_max_sec: 3
   burst_sec: [3, 6]
-  min_impacts_per_10s_clip: 2
+  min_impacts_per_10s_clip: 4
+  contacts_per_combat_clip: [6, 9]
+  dialogue_segment_speed: sangat_cepat
+  dialogue_segment_requires_impact: true
+  dialogue_delivery: cepat
   camera_always_moving: true
+  camera_slow_during_dialogue: false
