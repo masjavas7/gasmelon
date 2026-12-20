@@ -1,13 +1,19 @@
 # Changelog
 
-## Belum dirilis — 2026-12-20
+## 1.8.1 — 2026-12-20
 
 Perbaikan inkonsistensi: kunci `audio:` ganda di
 `contract/rules.yaml` digabung jadi satu blok (nilai tidak
 berubah); `INSTALL.md` kini menyebut 14 skill; daftar skill
 lengkap dan routing `finishing-film` di `AGENTS.md` dilengkapi
 (routing reverse-engineering tidak lagi mencantumkan
-finishing-film). Hash skill dan versi tidak berubah.
+finishing-film). Ducking musik/ambience disamakan ke duck
+lembut 2-6 dB + EQ pocket 1-2 kHz di semua skill aktif
+(gerbang-audio-narasi, micro-drama-sinematik,
+narasi-micro-drama, standar-produksi-video), contoh
+director's book, dan `contract/rules.yaml`
+(`audio.music_ducking_db: [2, 6]`); aturan >=12 dB tinggal
+sebagai catatan [DIGANTI]. Hash skill diperbarui.
 
 ## 1.8.0 — 2026-12-20
 

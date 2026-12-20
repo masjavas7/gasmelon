@@ -24,4 +24,4 @@ Gunakan template ini sebelum menyusun `manifest.json` untuk proyek layar lebar (
 1. **Room Tone:** Angin fajar rendah menembus celah papan kayu.
 2. **Spatial Foley:** Langkah kaki di papan basah, derit rantai lampu, kain sarung berkelebat, benturan kayu.
 3. **Sub-Bass / LFE:** Dengung rendah (`45–60 Hz`) masuk 1 detik sebelum jarum jam membeku.
-4. **Score & Keheningan:** Musik merunduk `>=12 dB` saat dialog; keheningan total `0.8s` tepat sebelum pukulan penentu.
+4. **Score & Keheningan:** Musik merunduk lembut `2-6 dB` + EQ pocket saat dialog; keheningan total `0.8s` tepat sebelum pukulan penentu.

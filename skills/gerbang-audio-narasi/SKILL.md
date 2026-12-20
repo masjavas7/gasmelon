@@ -75,11 +75,12 @@ description: "Gerbang audio narasi/dialog video: dua jalur TTS per baris dan dia
   - Loudness = integrated loudness (pyloudnorm via
     `tools/qc_video.py`) atas file final utuh; true peak dari alat
     yang sama. Sebut alat + versi di laporan.
-  - Ducking = stem musik solo saat ucapan turun ≥ 12 dB dibanding
-    tepat sebelum ucapan (`AGENTS.md` Bagian 5); ukur mean stem
-    musik tepat sebelum jendela ucapan vs mean selama jendela
-    ucapan. Target kerja 12–16 dB; attack ≤ 50 ms, release
-    300–600 ms, lalu musik kembali ke level semula.
+  - Ducking = stem musik solo saat ucapan turun 2-6 dB dibanding
+    tepat sebelum ucapan, disertai EQ pocket 1-2 kHz -3..-5 dB
+    (tabel ambang di atas; [DIGANTI target >=12 dB, 2026-12-20]);
+    ukur mean stem musik tepat sebelum jendela ucapan vs mean
+    selama jendela ucapan. Attack 20 ms, release 600-1000 ms,
+    lalu musik kembali ke level semula.
   - Segmen = jendela dialog/narasi terukur, atau potongan 10 dtk
     bila tidak ada ucapan (`AGENTS.md` Bagian 5).
   - Sunyi = `silencedetect` ambang −45 dB; laporkan timestamp tiap

@@ -40,7 +40,7 @@ description: "Skill mandiri produksi micro-drama sinematik vertikal ±60 detik d
 | Pilot | SATU klip risiko tertinggi menurut urutan: (1) state permanen baru, (2) dialog tersulit, (3) kontak/keroyokan terberat, (4) entrance/cliffhanger. Seri = pilih klip paling akhir. Skor tiap kandidat ditulis di manifest; pilot lolos menjadi klip produksi. |
 | Cold viewer | Agent/worker yang TIDAK menulis naskah, hanya menerima kartu beat + dialog (tanpa bible). Simulasi oleh penulis sendiri tidak sah sebagai gerbang. |
 | Lolos QC | Semua gerbang terukur hijau; kuning hanya sah bila peringatan + angkanya ditulis di laporan. Satu gerbang merah/FATAL = gagal QC, apa pun kesan visualnya. Vonis lolos rilis/selera tetap milik pemilik. |
-| Loudness | Target rilis −14,0 ±1,0 LUFS terintegrasi, true peak ≤−1,0 dBTP. Di luar ±1,0 tetapi dalam −16..−12 LUFS = kuning (remix, kecuali pemilik menerima tertulis); di luar −16..−12 = merah. Metode: `tools/qc_video.py` dari root repo (pyloudnorm untuk LUFS, filter loudnorm ffmpeg untuk true peak). Mean volume tiap baris dialog −18..−13 dB, spread antarbaris ≤2,5 dB, ducking musik/ambience ≥12 dB saat dialog. |
+| Loudness | Target rilis −14,0 ±1,0 LUFS terintegrasi, true peak ≤−1,0 dBTP. Di luar ±1,0 tetapi dalam −16..−12 LUFS = kuning (remix, kecuali pemilik menerima tertulis); di luar −16..−12 = merah. Metode: `tools/qc_video.py` dari root repo (pyloudnorm untuk LUFS, filter loudnorm ffmpeg untuk true peak). Mean volume tiap baris dialog −18..−13 dB, spread antarbaris ≤2,5 dB, ducking musik/ambience lembut 2-6 dB + EQ pocket saat dialog. |
 | Kuota | Maks 6 generate video SUKSES per instruksi pemilik yang mengizinkan generate, termasuk pilot dan retake; still/keyframe tidak terhitung. "Batch 6" = kuota per instruksi, BUKAN izin generate paralel. Token agent bukan kuota video. |
 | Berhenti 403 | Generator menolak (403/kuota/wilayah): berhenti mengulang permintaan yang sama pada giliran yang sama, laporkan teks error persis, jangan ganti fallback diam-diam; lanjut hanya sesudah sinyal/izin pemilik. |
 
@@ -651,7 +651,7 @@ larangan kehadiran; catat pemadatan di prompt pack.
   bawah dialog, naik bertahap menuju cliffhanger, berhenti
   mendadak bersama potongan wajah terakhir. Musik tidak pernah
   menutupi kata.
-- **Ducking terukur:** musik turun ≥12 dB saat dialog, pulih
+- **Ducking terukur:** musik turun lembut 2-6 dB + EQ pocket saat dialog, pulih
   bertahap sesudahnya (sidechain atau otomasi volume terukur).
 - **Normalisasi dialog per klip/baris:** ukur level tiap baris
   sumber sebelum mix; baris di bawah −20 dB mean volume adalah
@@ -666,7 +666,7 @@ larangan kehadiran; catat pemadatan di prompt pack.
   luar toleransi, merah di luar itu), true peak ≤−1,0 dBTP
   (pasang limiter; dua final terdahulu melanggar −0,15/−0,88
   dBTP), mean volume tiap baris dialog −18..−13 dB, spread
-  ≤2,5 dB, ducking ≥12 dB, nol sunyi interior ≥0,5 detik yang
+  ≤2,5 dB, ducking lembut 2-6 dB + EQ pocket, nol sunyi interior ≥0,5 detik yang
   tidak disengaja. Metode `tools/qc_video.py` dari root repo
   (glosarium). Detail gerbang audio:
   `skills/gerbang-audio-narasi/SKILL.md`.
@@ -746,7 +746,7 @@ manusia karena detektor kecil melewatkan drift/artefak halus.
 | Sunyi interior | 0 sunyi ≥0,5 dtk tak disengaja |
 | Loudness/true peak | −14,0 ±1,0 LUFS (kuning −16..−12, merah di luarnya), metode tools/qc_video.py dari root repo; true peak ≤ −1,0 dBTP |
 | Level segmen dialog | Mean volume −18 s.d. −13 dB; di bawah −20 dB gagal mix ulang |
-| Ducking musik | Turun ≥12 dB saat dialog, terukur |
+| Ducking musik | Turun lembut 2-6 dB + EQ pocket saat dialog, terukur |
 | Subtitle | Semua baris ikut audio terucap; cakupan token ≥95%, offset median ≤0,35 dtk, nol cue <1 dtk, zona 72–88% tinggi frame |
 | Dialog final | Transkrip final membuktikan semua baris + cliffhanger terucap |
 | Identitas/entrance/eyeline/mulut | Lolos 12.1 tiap klip, termasuk klip penutup |

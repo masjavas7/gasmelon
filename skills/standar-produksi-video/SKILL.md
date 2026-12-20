@@ -104,7 +104,8 @@ description: "Standar umum produksi video AI (lapis 4 presedensi AGENTS.md Bagia
 | 2026-12-18 | Subtitle mengikuti audio terucap | subtitle teks naskah (3.9, 12.6, 18.2.10, template Bagian 9) |
 | 2026-12-18 | Default hard cut/match cut; xfade hanya lompatan waktu/lokasi disengaja 0,25–0,4 dtk | xfade antar-scene cerita sebagai default (11.2) |
 | 2026-12-18 | Satuan baku 10 dtk; 2×30 hanya pilihan eksplisit pemilik | 2×30 sebagai format baku micro-drama/genre (20.1, 20.2) |
-| 2026-12-18 | Atempo narasi maks 1,15×; bed awal 0,70 + ducking terukur ≥12 dB | atempo 1,4× (3.8); bed tetap 0,75 |
+| 2026-12-20 | Ducking musik/ambience lembut 2-6 dB + EQ pocket 1-2 kHz | ducking terukur ≥12 dB (baris 2026-12-18 di bawah) |
+| 2026-12-18 | Atempo narasi maks 1,15×; bed awal 0,70 + ducking terukur ≥12 dB [DIGANTI 2026-12-20: duck lembut 2-6 dB] | atempo 1,4× (3.8); bed tetap 0,75 |
 | 2026-12-18 | Loudness −16,0..−12,0 LUFS target −14,0, TP ≤ −1,0 dBTP | "sekitar/±−14 LUFS" tanpa rentang |
 | 2026-12-18 | 12.9 hanya Jalur A narasi/edukasi; micro-drama nol narator, serial dialog-led | narasi A-dialog-narasi B tiap scene semua genre |
 | 2026-12-18 | Batas 2 tokoh hanya klip dialog face-to-face; tempur/keroyokan ikut skill genre, satu pembicara dominan per baris | maks 2 tokoh semua klip (19.3 sebagai hukum umum) |
@@ -464,7 +465,7 @@ Pemisahan suara adalah aturan terpenting tahap ini:
 |---|---|---|
 | Dialog tokoh yang mulutnya terlihat | **Native dari prompt video** | Tidak pernah diganti/ditempel TTS |
 | Narasi / suara hati / pembingkai | **TTS** (`/opt/hatch/bin/tts`), satu suara konsisten satu serial | Off-screen; tak butuh bibir |
-| Bunyi lingkungan | Trek asli video sebagai bed (volume awal 0,70) | Selalu di bawah narasi; ducking terukur ≥12 dB saat ucapan |
+| Bunyi lingkungan | Trek asli video sebagai bed (volume awal 0,70) | Selalu di bawah narasi; ducking lembut terukur 2-6 dB + EQ pocket saat ucapan |
 
 - Persona narator Jalur A edukasi/dokumenter: datar-serius yang
   kontras dengan kekacauan visual boleh sebagai persona **narator**
@@ -1374,7 +1375,7 @@ Aturan sinkron yang tidak bisa ditawar:
 |---|---|---|
 | Dialog tokoh terlihat | Native di prompt video | Tidak pernah diganti/ditempel TTS |
 | Narasi/suara hati | TTS satu suara konsisten satu serial | Hanya di celah bebas-dialog terukur |
-| Ambien/musik/SFX | Trek asli video sebagai bed awal 0,70 | Ducking terukur ≥12 dB saat ucapan |
+| Ambien/musik/SFX | Trek asli video sebagai bed awal 0,70 | Ducking lembut terukur 2-6 dB + EQ pocket saat ucapan |
 
 Prosedur wajib, urutan tidak boleh dibalik:
 1. Rakit sementara scene lulus → transkrip dialog native dengan whisper
@@ -1391,7 +1392,7 @@ Prosedur wajib, urutan tidak boleh dibalik:
 5. Penempatan: narasi mulai ≥0,3 detik setelah dialog sebelumnya berakhir
    dan selesai ≥0,5 detik sebelum dialog berikutnya. Punchline mendarat di
    scene pemiliknya; narasi boleh menjembatani cut.
-6. Mix bed awal 0,70 + ducking terukur ≥12 dB saat ucapan (stem
+6. Mix bed awal 0,70 + ducking lembut terukur 2-6 dB + EQ pocket saat ucapan (stem
    musik solo saat ucapan vs tepat sebelum ucapan) + narasi 1,0 +
    SFX beat di bawah kata; loudness target −14,0 LUFS rentang
    −16,0..−12,0, true peak ≤ −1,0 dBTP terukur di file final; ukur

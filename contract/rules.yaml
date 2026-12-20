@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.8.0"
+version: "1.8.1"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -41,7 +41,7 @@ audio:
   true_peak_max_dbtp: -1.0
   dialogue_mean_volume_db: [-18.0, -13.0]
   dialogue_spread_max_db: 2.5
-  music_ducking_min_db: 12
+  music_ducking_db: [2, 6]  # duck lembut + EQ pocket; [DIGANTI >=12 dB, 2026-12-20]
   narration_gap_after_dialogue_sec: 0.3
   narration_gap_before_dialogue_sec: 0.5
   # v1.1.0: limiter rakit + deteksi dialog tenggelam.
