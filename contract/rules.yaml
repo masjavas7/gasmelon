@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.3.0"
+version: "1.4.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -82,3 +82,10 @@ audio:
 # v1.2.0: dialogue_alive_gate (pertukaran dua pembicara +
 # baris biasa wajib episode >=6 klip, subteks diperingatkan);
 # fase bible+sheet sebelum naskah; rubrik_episode.py.
+
+# v1.4.0 finishing: subtitle berjalan ASS karaoke, watermark,
+# kredit, skor film cue sheet; ducking lembut 2-6 dB + EQ pocket
+# menggantikan >=12 dB.
+finishing:
+  duck_db: [2, 6]
+  eq_pocket_hz: [1000, 2000]

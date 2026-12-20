@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 — 2026-12-20
+
+Finishing + skor film (riset ReelCue, Sonilo video-to-music,
+MUSICAWORLD, chatmonteur): skill baru `finishing-film` (L6,
+fase 8-10) — subtitle berjalan ASS karaoke per kata
+(`tools/subtitle_berjalan.py`), watermark safe-zone, kredit
+berjalan, backsound digenerate dari music bible + cue sheet
+per klip sesuai genre/konteks, gerbang lisensi rute musik,
+deliverable bersih/posting/soft-sub. `finishing_gate` di
+checker. Aturan ducking >=12 dB [DIGANTI] EQ pocket 1-2 kHz
++ duck lembut 2-6 dB.
+
 ## 1.3.0 — 2026-12-20
 
 Arsitektur orkestrasi 7 lapis (L0 tata kelola, L1 canon,

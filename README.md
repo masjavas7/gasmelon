@@ -42,7 +42,7 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 | L5 gerbang · fase 8 | `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |
 | L6 operasi · fase 0,7–10 | `standar-produksi-video` | Standar umum produksi, routing jalur, QC |
 | L6 operasi · fase 6 | `orkestrasi-worker-paralel` | Worker paralel tanpa memutus rantai serial |
-| L7 meta | `reverse-engineering` | Bedah cara kerja, susun skill sendiri |
+| L7 meta | `finishing-film`, `reverse-engineering` | Bedah cara kerja, susun skill sendiri |
 
 ## Anti-drift
 

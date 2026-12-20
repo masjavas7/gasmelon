@@ -2,7 +2,7 @@
 # navigasi. Lapis: skill hanya bergantung ke lapis <= dirinya;
 # komunikasi antar-lapis lewat manifest (L4). Fase 0-10 wajib
 # punya pemilik. Divalidasi tools/cek_orkestrasi.py.
-version: "1.3.0"
+version: "1.4.0"
 layers:
   L0: tata-kelola
   L1: canon
@@ -25,6 +25,7 @@ skills:
   gerbang-audio-narasi: {layer: L5, phases: [8], depends_on: [kompilator-narasi-prompt], input: manifest+audio, output: vonis-audio}
   standar-produksi-video: {layer: L6, phases: [0, 7, 8, 9, 10], depends_on: [kompilator-narasi-prompt, gerbang-audio-narasi], input: klip, output: film+paket-posting}
   orkestrasi-worker-paralel: {layer: L6, phases: [6], depends_on: [gerbang-janji-produksi-video], input: batch, output: hasil-paralel}
+  finishing-film: {layer: L6, phases: [8, 9, 10], depends_on: [kompilator-narasi-prompt, gerbang-audio-narasi], input: film+manifest, output: deliverable-rilis}
   reverse-engineering: {layer: L7, phases: [], depends_on: [], input: referensi, output: skill-baru}
 phases:
   0: standar-produksi-video
@@ -35,6 +36,6 @@ phases:
   5: gerbang-janji-produksi-video
   6: orkestrasi-worker-paralel
   7: standar-produksi-video
-  8: gerbang-audio-narasi
+  8: finishing-film
   9: standar-produksi-video
   10: standar-produksi-video

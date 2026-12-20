@@ -131,6 +131,15 @@
     },
     "dialogue_alive_gate": {
      "type": "boolean"
+    },
+    "finishing_gate": {
+     "type": "boolean"
+    },
+    "finishing": {
+     "type": "object"
+    },
+    "music_bible": {
+     "type": "object"
     }
    }
   },

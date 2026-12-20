@@ -1,56 +1,60 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "skills": {
     "bible-master": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "bcb12a8c1627b21c80880f2657d4d0b5440f54eff54a3fc29c26a598302e2633"
     },
+    "finishing-film": {
+      "version": "1.4.0",
+      "sha256": "a400554a8d135dc17a6e5d46f57d97950a857d14edb647a7a5ac43660a14052f"
+    },
     "gerbang-audio-narasi": {
-      "version": "1.3.0",
-      "sha256": "781a8892100e506ce455a2f77e6a833704fec53c6c60505a7cb31dcf0b7ac95d"
+      "version": "1.4.0",
+      "sha256": "6a608125b0ae594fb99eb3c6b83f3fea80335c348f7d6d6090e127ca9bba2af0"
     },
     "gerbang-janji-produksi-video": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "07cc8f387ec376c64a2a25659f37228c741087cfae2d9c21ff20c9a8d3c1f105"
     },
     "kompilator-narasi-prompt": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "68f431193a698536146ce2b831adc387ae9265e3da32612744b4766f68c3cc0a"
     },
     "micro-drama-sinematik": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "7fc8779254bd0336eb3da2a4177a01671bcca1178b5bb244703e985916973933"
     },
     "motion-control-referensi": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "75d03b402973c7616568e9265745d4a3a961c693bdd4adf28c00d1c6c80a3247"
     },
     "narasi-micro-drama": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "a2e3f6dc728161332324948dbc84610072ae8c593065bdddd586e1246bae8828"
     },
     "orkestrasi-worker-paralel": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "99b866ac39d89de159c293398d25c3a3ca4cbc2e22d61772a86fa81f0d568ffe"
     },
     "reverse-engineering": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "3ecafa1b09567fdf3f4c2316c3b5ab076f5f07f37db5e40a60efd4310a599126"
     },
     "serial-pahlawan": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "dc86edb97643778da1bdded6cb5f4dd7606c96f9f93fa3e840689c910369bb80"
     },
     "standar-produksi-video": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "83c1a3e428b0bd97391d7396f6c379ef9367e9eaf4e37fb2607fe762b5cc7b51"
     },
     "sutradara-film": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "3b3c24e8cb23a10de7a98255db72da0ab83a4392cfb3cb19044bc55b984df427"
     },
     "tempur-sinematik": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "sha256": "b1ae3e67527ccf11452eb15af1cf1712cd7268c818d84083d4a6cc19a2749805"
     }
   }

@@ -48,7 +48,7 @@ validator DAG: `contract/skills.registry.yaml`,
 | naskah jadi manifest/prompt pack/perbaiki prompt | `kompilator-narasi-prompt` | skill genre adegannya |
 | berkelahi/duel/bela diri/tempur | `tempur-sinematik` | `kompilator-narasi-prompt`, kedua gerbang |
 | gerak sama persis seperti video ini | `motion-control-referensi` | `standar-produksi-video` QC adegan |
-| bedah cara kerja X, buat skill sendiri | `reverse-engineering` | `standar-produksi-video` bila hasil skill video |
+| bedah cara kerja X, buat skill sendiri | `finishing-film`, `reverse-engineering` | `standar-produksi-video` bila hasil skill video |
 | narator tenggelam/suara tidak jelas | `gerbang-audio-narasi` | `standar-produksi-video` audio |
 | generator menolak/403/kuota habis | `gerbang-janji-produksi-video` | — |
 | produksi lambat/paralel/worker | `orkestrasi-worker-paralel` | skill domain tugasnya |

@@ -2195,6 +2195,28 @@ def check_manifest(manifest, manifest_path=None):
             warnings.append("dialogue_alive_gate: tidak ada baris ber-subteks; "
                             "yang dikatakan selalu sama dengan yang dimaksud")
 
+    # --- Gerbang finishing + skor film (riset 2026-12-20) ---
+    if project.get("finishing_gate"):
+        fin = project.get("finishing") or {}
+        for key in ("subtitle_berjalan", "watermark", "kredit",
+                    "backsound"):
+            if not fin.get(key):
+                errors.append(f"finishing_gate: finishing.{key} wajib "
+                              "dinyatakan (atau penolakan tertulis pemilik "
+                              "di finishing.penolakan)")
+        cues = [(c.get("story") or {}).get("score_cue") for c in clips]
+        if clips and not any(cues):
+            errors.append("finishing_gate: tidak ada cue sheet skor "
+                          "(story.score_cue) per klip")
+        intensities = [c.get("intensity") for c in cues
+                       if isinstance(c, dict) and c.get("intensity") is not None]
+        if len(intensities) >= 6 and len(set(intensities)) == 1:
+            errors.append("finishing_gate: intensitas skor datar di semua "
+                          "klip; skor harus mengikuti emosi adegan")
+        if fin.get("backsound") and not (project.get("music_bible") or {}).get("license"):
+            errors.append("finishing_gate: music_bible.license wajib "
+                          "(rute generate + status komersial)")
+
     # --- Gerbang bible + kejelasan cerita (evaluasi episode blockbuster,
     # 2026-12-20): master bible & character sheet sebelum naskah,
     # aturan dunia + keadilan antagonis dibawa dialog awal, ledger

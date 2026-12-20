@@ -117,3 +117,17 @@ class OrkestrasiTest(unittest.TestCase):
     def test_registry_dag_valid(self):
         import cek_orkestrasi
         self.assertEqual(cek_orkestrasi.check(), [])
+
+
+class FinishingGateTest(unittest.TestCase):
+    def test_finishing_wajib_dinyatakan(self):
+        m = base_manifest()
+        m["project"]["finishing_gate"] = True
+        errors, _ = check_manifest(m)
+        self.assertTrue(any("finishing_gate" in e for e in errors))
+
+    def test_subtitle_berjalan_ass(self):
+        import subtitle_berjalan
+        ass = subtitle_berjalan.build_ass(base_manifest())
+        self.assertIn("\\kf", ass)
+        self.assertIn("Dialogue:", ass)

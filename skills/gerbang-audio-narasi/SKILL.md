@@ -1,6 +1,6 @@
 ---
 name: "gerbang-audio-narasi"
-description: "Gerbang audio narasi/dialog video: dua jalur TTS per baris dan dialog native menyatu, voice bible per tokoh, ukur sumber per baris, normalisasi per baris, ducking musik minimal 12 dB, QC pembicara, mean volume per segmen dan loudness target -14,0 LUFS rentang -16,0 s.d. -12,0 LUFS sebelum kirim. Pakai pada setiap mix video bernarasi/dialog dan setiap keluhan narator tenggelam/tidak jelas. Jangan pakai untuk menulis naskah; register dialog itu narasi-micro-drama."
+description: "Gerbang audio narasi/dialog video: dua jalur TTS per baris dan dialog native menyatu, voice bible per tokoh, ukur sumber per baris, normalisasi per baris, EQ pocket + duck lembut 2-6 dB, QC pembicara, mean volume per segmen dan loudness target -14,0 LUFS rentang -16,0 s.d. -12,0 LUFS sebelum kirim. Pakai pada setiap mix video bernarasi/dialog dan setiap keluhan narator tenggelam/tidak jelas. Jangan pakai untuk menulis naskah; register dialog itu narasi-micro-drama."
 ---
 
 # Gerbang Audio Narasi Video
@@ -59,7 +59,7 @@ description: "Gerbang audio narasi/dialog video: dua jalur TTS per baris dan dia
 | Selisih segmen terkeras−terpelan | ≤ 2,5 dB | — | > 2,5 dB (mix ulang) |
 | Loudness final terintegrasi | target −14,0 LUFS, rentang −16,0 s.d. −12,0 LUFS (`AGENTS.md` Bagian 3/5) | — | di luar −16,0 s.d. −12,0 LUFS |
 | True peak final | ≤ −1,0 dBTP | — | > −1,0 dBTP |
-| Ducking musik (bila ada musik) | ≥ 12 dB (target kerja 12–16 dB; > 16 dB dicatat, bukan gagal) | — | < 12 dB |
+| Ducking musik (bila ada musik) | EQ pocket 1-2 kHz -3..-5 dB + duck lembut 2-6 dB [DIGANTI aturan >=12 dB, riset 2026-12-20: over-duck membunuh musik] | duck 6-9 dB | duck >9 dB atau tanpa EQ pocket |
 | Sunyi interior tak terencana | < 0,5 dtk | — | ≥ 0,5 dtk di bawah −45 dB |
 
 - Selisih ≤ 2,5 dB berlaku semua genre dialog/narasi.
@@ -131,7 +131,7 @@ description: "Gerbang audio narasi/dialog video: dua jalur TTS per baris dan dia
 - Kompresi ringan (rasio maks 3:1) dan normalisasi tiap baris
   satu per satu sampai seragam: mean antarbaris dalam rentang
   2,5 dB, target tiap baris −16 ± 1 dB sebelum musik masuk.
-- Ducking musik ≥ 12 dB selama narasi/dialog (definisi + attack/
+- Ducking musik lembut 2-6 dB + EQ pocket selama narasi/dialog (definisi + attack/
   release di tabel ambang).
 - Loudness akhir target −14,0 LUFS rentang −16,0 s.d. −12,0 LUFS
   (terukur di file final sesudah encode), true peak ≤ −1,0 dBTP, tanpa
@@ -184,7 +184,7 @@ Dua mode ambang di bawah tidak boleh dicampur.
 - Loudness terintegrasi target −14,0 LUFS, rentang lolos
   −16,0 s.d. −12,0 LUFS; true peak ≤ −1,0 dBTP; mean volume
   segmen ucapan −18,0 s.d. −13,0 dB; selisih segmen ≤2,5 dB;
-  ducking ≥12 dB. Di luar ambang = **GAGAL**, bukan peringatan
+  duck lembut 2-6 dB + EQ pocket. Di luar ambang = **GAGAL**, bukan peringatan
   (identik `AGENTS.md` Bagian 5; bila tool QC memberi status
   lebih longgar, vonis mengikuti ambang ini).
 - Diukur pada file final sesudah encode, alat + versi + jendela
