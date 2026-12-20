@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.0 — 2026-12-20
+
+Skill baru `tempo-gerak-aksi` (L3, fase 3) dari bedah video aksi
+publik ±44 detik tanpa login: peta gerak bertimestamp, dampak
+tiap 3-6 detik, perubahan skala kamera maks tiap ±3 detik,
+kamera tidak pernah diam, hold maks ±3 detik diapit burst,
+template tempo per klip 10 detik, dan QC motion index. Yang
+diambil pola tempo/mekaniknya; tokoh, kostum, dialog, musik, dan
+aset referensi tidak disalin. Ambang terkunci di
+`contract/rules.yaml` (`tempo_gerak`); registry, routing
+AGENTS, README, INSTALL, validator (15 skill), dan lockfile
+diperbarui.
+
 ## 1.8.1 — 2026-12-20
 
 Perbaikan inkonsistensi: kunci `audio:` ganda di

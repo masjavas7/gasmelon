@@ -52,6 +52,7 @@ validator DAG: `contract/skills.registry.yaml`,
 | naskah jadi manifest/prompt pack/perbaiki prompt | `kompilator-narasi-prompt` | skill genre adegannya |
 | berkelahi/duel/bela diri/tempur | `tempur-sinematik` | `kompilator-narasi-prompt`, kedua gerbang |
 | gerak sama persis seperti video ini | `motion-control-referensi` | `standar-produksi-video` QC adegan |
+| tiru kecepatan gerakan/aksi video contoh, tempo aksi terukur | `tempo-gerak-aksi` | `sutradara-film`, `tempur-sinematik`, `kompilator-narasi-prompt` |
 | bedah cara kerja X, buat skill sendiri | `reverse-engineering` | `standar-produksi-video` bila hasil skill video |
 | narator tenggelam/suara tidak jelas | `gerbang-audio-narasi` | `standar-produksi-video` audio |
 | generator menolak/403/kuota habis | `gerbang-janji-produksi-video` | — |
@@ -67,13 +68,14 @@ Tie-break: `serial-pahlawan` > `motion-control-referensi` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
-Daftar skill lengkap (14): `bible-master`, `finishing-film`,
+Daftar skill lengkap (15): `bible-master`, `finishing-film`,
 `gerbang-audio-narasi`, `gerbang-janji-produksi-video`,
 `kompilator-narasi-prompt`,
 `micro-drama-sinematik`, `motion-control-referensi`,
 `narasi-micro-drama`, `orkestrasi-worker-paralel`,
 `reverse-engineering`, `serial-pahlawan`,
-`standar-produksi-video`, `sutradara-film`, `tempur-sinematik`.
+`standar-produksi-video`, `sutradara-film`, `tempur-sinematik`,
+`tempo-gerak-aksi`.
 
 ## Fase 0–10 (tidak dilompati)
 

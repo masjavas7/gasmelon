@@ -38,6 +38,7 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 | L3 sutradara · fase 3 | `micro-drama-sinematik` | Produksi drama vertikal dialog-led |
 | L3 sutradara · fase 3 | `tempur-sinematik` | Koreografi duel dan jarak tempur J0–J4 |
 | L3 sutradara · fase 3 | `motion-control-referensi` | Gerak mengikuti driving video |
+| L3 sutradara · fase 3 | `tempo-gerak-aksi` | Tempo kecepatan gerakan/aksi terukur dari referensi, peta gerak per klip |
 | L4 kompilasi · fase 4 | `kompilator-narasi-prompt` | Manifest sumber kebenaran, checker, renderer |
 | L5 gerbang · fase 5–6 | `gerbang-janji-produksi-video` | Pilot, kuota, janji, penolakan generator |
 | L5 gerbang · fase 8 | `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |

@@ -32,12 +32,13 @@ installer Python yang sama.
    `skills.lock.json`; tidak cocok = berhenti sebelum menyalin.
 2. Cadangkan skill lama ke `.<nama>.bak-<timestamp>` di folder
    tujuan (tidak menghapus).
-3. Salin 14 skill: `gerbang-audio-narasi`,
+3. Salin 15 skill: `gerbang-audio-narasi`,
    `gerbang-janji-produksi-video`, `kompilator-narasi-prompt`,
    `micro-drama-sinematik`, `motion-control-referensi`,
    `narasi-micro-drama`, `orkestrasi-worker-paralel`,
    `finishing-film`, `reverse-engineering`, `serial-pahlawan`, `bible-master`,
-   `standar-produksi-video`, `sutradara-film`, `tempur-sinematik`.
+   `standar-produksi-video`, `sutradara-film`, `tempur-sinematik`,
+   `tempo-gerak-aksi`.
 4. Verifikasi hash hasil salin, jalankan
    `tools/validate_skills.py` dan smoke test
    `tools/check_prompts.py examples/onboarding-smoke-test.json`.

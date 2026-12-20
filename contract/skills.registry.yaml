@@ -2,7 +2,7 @@
 # navigasi. Lapis: skill hanya bergantung ke lapis <= dirinya;
 # komunikasi antar-lapis lewat manifest (L4). Fase 0-10 wajib
 # punya pemilik. Divalidasi tools/cek_orkestrasi.py.
-version: "1.8.1"
+version: "1.9.0"
 layers:
   L0: attention-war + tata-kelola
   L8: distribusi-paket-posting
@@ -21,6 +21,7 @@ skills:
   micro-drama-sinematik: {layer: L3, phases: [3], depends_on: [narasi-micro-drama], input: naskah, output: shot-list}
   tempur-sinematik: {layer: L3, phases: [3], depends_on: [narasi-micro-drama], input: naskah, output: koreografi}
   motion-control-referensi: {layer: L3, phases: [3], depends_on: [bible-master], input: driving-video, output: gerak-terkunci}
+  tempo-gerak-aksi: {layer: L3, phases: [3], depends_on: [sutradara-film, tempur-sinematik], input: video-referensi+shot-list, output: peta-gerak+tempo-klip}
   kompilator-narasi-prompt: {layer: L4, phases: [4], depends_on: [bible-master, narasi-micro-drama, sutradara-film], input: naskah+shot-list, output: manifest+prompt-pack}
   gerbang-janji-produksi-video: {layer: L5, phases: [5, 6], depends_on: [kompilator-narasi-prompt], input: manifest, output: izin-generate}
   gerbang-audio-narasi: {layer: L5, phases: [8], depends_on: [kompilator-narasi-prompt], input: manifest+audio, output: vonis-audio}
