@@ -22,6 +22,7 @@ def seg(start, end, **kw):
         "speed": "sangat_cepat", "camera": "tracking rendah",
         "scale": "medium-full", "impact": False, "hold": False,
         "pose_in": "terlempar miring", "pose_out": "mendarat jongkok",
+        "altitude": "udara",
     }
     base.update(kw)
     return base
@@ -43,7 +44,7 @@ def tempo_sah():
             camera="tracking cepat", scale="medium-wide"),
         seg(9, 10, action="menahan pose mengumpulkan tenaga",
             speed="lambat", camera="push cepat", scale="medium",
-            hold=True),
+            hold=True, altitude="tanah"),
     ]}
 
 
@@ -92,7 +93,9 @@ def tempo_errors(m):
             or "dampak" in e.lower() or "hold" in e.lower()
             or "kamera diam" in e.lower() or "bark" in e.lower()
             or "bergerak" in e.lower() or "J3/J4" in e
-            or "kontak" in e.lower() or "delivery" in e.lower()]
+            or "kontak" in e.lower() or "delivery" in e.lower()
+            or "udara" in e.lower() or "altitude" in e.lower()
+            or "mengitari tanah" in e.lower()]
 
 
 class TestTempoGate(unittest.TestCase):
@@ -248,7 +251,42 @@ class TestTempoGate(unittest.TestCase):
         m = self._manifest_dialog(self._line())
         prompt = render_clip(m, m["clips"][0])
         self.assertIn("TEMPO KILAT", prompt)
-        self.assertIn("dialogue rides the exchange", prompt)
+        self.assertIn("dialogue rides aerial", prompt)
+        self.assertIn("TEMPUR UDARA", prompt)
+        self.assertIn("@udara", prompt)
+
+    def test_segmen_udara_kurang_gagal(self):
+        tempo = tempo_sah()
+        for s in tempo["segments"]:
+            s["altitude"] = "tanah"
+        errors = tempo_errors(manifest(tempo))
+        self.assertTrue(any("segmen udara" in e for e in errors),
+                        errors)
+
+    def test_altitude_hilang_gagal(self):
+        tempo = tempo_sah()
+        del tempo["segments"][0]["altitude"]
+        errors = tempo_errors(manifest(tempo))
+        self.assertTrue(any("altitude wajib" in e for e in errors),
+                        errors)
+
+    def test_mengitari_tanah_berlebihan_gagal(self):
+        tempo = tempo_sah()
+        for s in tempo["segments"][:2]:
+            s["altitude"] = "tanah"
+            s["action"] = "mengitari lawan di tanah"
+        errors = tempo_errors(manifest(tempo))
+        self.assertTrue(any("mengitari tanah" in e
+                            for e in errors), errors)
+
+    def test_dialog_tanpa_udara_gagal(self):
+        m = self._manifest_dialog(self._line())
+        for s in m["clips"][0]["tempo"]["segments"]:
+            if s["start_sec"] < 7 and s["end_sec"] > 5:
+                s["altitude"] = "tanah"
+        errors = tempo_errors(m)
+        self.assertTrue(any("tanpa gerak udara" in e
+                            for e in errors), errors)
 
     def test_tanpa_gate_hanya_peringatan(self):
         m = manifest(None, tempo_gate=False)

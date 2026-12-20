@@ -145,9 +145,9 @@ Terjemahan pola Bagian 3 ke satu klip produksi orisinal:
 | Detik | Isi wajib |
 |---|---|
 | 0–2 | Mulai di tengah dampak: tokoh meluncur/terlempar/menyerang melintasi frame, kamera tracking rendah, debu/puing ikut |
-| 2–5 | Pergulatan/pertukaran dekat, kamera orbit, anggota badan menyapu horizontal dengan blur |
-| 5–7 | Hard cut lompat skala: aerial/top-down jatuh atau sangat lebar terlempar |
-| 7–9 | Dampak dengan ledakan debu/puing atau tabrakan terbaca |
+| 2–5 | Pertukaran di udara: terbang/meluncur (glide/dive), benturan udara, kamera aerial/top-down atau tracking vertikal |
+| 5–7 | Hard cut lompat skala: jatuh terkendali dari udara, bangkit sebelum menyentuh tanah, atau sangat lebar terlempar |
+| 7–9 | Serangan dari atas/bawah, dampak dengan ledakan debu/puing atau tabrakan udara terbaca |
 | 9–10 | Burst penutup atau hold maks 1,5 detik: pose menahan tenaga, kamera tetap bergerak cepat [DIGANTI: hold akhir dengan kamera bergerak pelan, v1.11.0] |
 
 Ambang lolos per klip aksi penuh:
@@ -158,6 +158,9 @@ Ambang lolos per klip aksi penuh:
   bukan sinonim pertukaran tuntas). [DIGANTI: minimal 2 dampak
   per klip, v1.11.0 — vonis pilot pemilik: 2 dampak membuat
   dialog menggantikan pertukaran dan laga terasa lambat.]
+- TEMPUR UDARA (v1.12.0): klip tempur fantasi/pahlawan wajib
+  min 2 segmen `altitude=udara`; mengitari di tanah maks 1
+  segmen transisi singkat. Detail Bagian 6.
 - Perubahan skala/angle kamera minimal tiap ±3 detik.
 - Kamera bergerak di semua segmen; shot terkunci diam = gagal
   untuk genre aksi penuh.
@@ -187,14 +190,16 @@ klip aksi (mode tempur/cepat/keroyokan/blockbuster/gang/duel/
 hook/cliffhanger) wajib `clip.tempo.segments[]` dengan field
 `start_sec`, `end_sec`, `action`, `speed`
 (lambat|normal|cepat|sangat_cepat), `camera`, `scale`, `impact`,
-`hold`, `pose_in`, `pose_out` (skema:
+`hold`, `pose_in`, `pose_out`, `altitude`
+(tanah|udara|jatuh) (skema:
 `contract/manifest.schema.json`). `tools/check_prompts.py`
 menegakkan: segmen menutup durasi klip tanpa celah >0,5 detik,
 segmen maks 3,5 detik, hold maks 1,5 detik (keheningan cerita
 tertulis maks 3), minimal 4 dampak per klip aksi 10 detik,
 6–9 kontak per klip tempur, segmen dialog `sangat_cepat`
-ber-impact dengan delivery `cepat` dan kamera tidak pelan,
-kamera tidak diam. Renderer wajib mencetak baris `TEMPO KILAT`
+ber-impact dan ber-udara/jatuh dengan delivery `cepat` dan
+kamera tidak pelan, min 2 segmen udara per klip tempur,
+mengitari tanah maks 1 segmen, kamera tidak diam. Renderer wajib mencetak baris `TEMPO KILAT`
 ke prompt — tempo yang hanya diaudit checker tidak sampai ke
 generator dan pilot terbukti lambat karenanya. Manifest lama
 genre tempur tanpa gate hanya peringatan migrasi. Checker
@@ -267,6 +272,42 @@ checker saat `tempo_gate=true` pada klip tempur/aksi:
 maks 3 detik, kamera orbit sangat pelan saat dialog, min 2
 dampak/klip — v1.10.0.]
 
+**TEMPUR UDARA MANUSIA SUPER (v1.12.0, vonis klip 1 pemilik
+2026-12-20).** Klip 1 tempo kilat diloloskan dengan catatan:
+ini pertarungan manusia super, bukan cuma muter-muter seperti
+anak kecil; seharusnya bertarung di atas sambil terbang dan
+meluncur seperti referensi. Diagnosis: dialog kilat menaikkan
+kecepatan, tetapi pola geraknya masih mengitari di tanah.
+Aturan ruang vertikal untuk klip tempur fantasi/pahlawan,
+ditegakkan checker saat `tempo_gate=true`:
+
+1. Duel wajib memakai ruang vertikal: terbang, meluncur
+   (glide/dive), benturan di udara, jatuh terkendali dan
+   bangkit lagi, serangan dari atas/bawah. Tanah adalah tempat
+   dampak dan pijakan sesaat, bukan arena utama.
+2. Field segmen `altitude` wajib: `tanah|udara|jatuh`. Klip
+   tempur wajib minimal 2 segmen `udara` per klip 10 detik
+   (`aerial_segments_min`); segmen `jatuh` adalah transisi
+   vertikal dan tidak menggantikan segmen udara.
+3. Mengitari di tanah hanya transisi singkat: maks 1 segmen
+   `altitude=tanah` yang aksinya mengitari/circling per klip
+   (`circling_ground_max_segments`), dan tidak boleh jadi pola
+   utama dialog. Pola dialog utama adalah meluncur/terbang
+   mengitari di udara, kejar sejajar udara, atau benturan udara.
+4. Segmen dialog kilat tetap `sangat_cepat` ber-impact dan
+   sekarang juga wajib gerak vertikal/udara: minimal satu
+   segmen tumpang tindih baris wajib `altitude=udara|jatuh`
+   (`dialogue_segment_requires_air`). Tokoh pendukung non-
+   petarung tidak ikut terbang; yang wajib udara adalah duelnya.
+5. Kamera mengikuti ruang vertikal: aerial/top-down, tracking
+   vertikal, tilt mengikuti jatuh/bangkit; orbit tanah datar
+   sepanjang klip = gagal pola.
+6. Prompt hasil render wajib memuat hukum tempur udara di baris
+   TEMPO KILAT beserta penanda altitude per segmen; hukum yang
+   tidak sampai ke generator dianggap tidak direncanakan.
+[DIGANTI: mengitari di tanah sebagai pola utama dialog bergerak
+dan template pertukaran dekat di tanah — v1.10.0/v1.11.0.]
+
 Kategori baris (`kind` di manifest, ditegakkan checker saat
 `tempo_gate=true`):
 
@@ -277,8 +318,13 @@ Kategori baris (`kind` di manifest, ditegakkan checker saat
 | `batin`/`komunikasi` | bebas | hemat, info panjang saja | aksi penuh jalan terus, kamera bergerak |
 
 Pola baku, urut aman untuk generator:
-1. **Mengitari:** tetap J3 tetapi berjalan melingkar saling
-   mengawasi, kamera orbit. Pengganti langsung diam berhadapan.
+1. **Meluncur mengitari di udara:** tetap J3 tetapi terbang/
+   meluncur melingkar saling mengawasi di atas tanah, kamera
+   aerial/tracking vertikal. [DIGANTI: mengitari berjalan di
+   tanah sebagai pola utama dialog, v1.12.0 — vonis pemilik:
+   pertarungan manusia super bertarung di atas sambil terbang
+   dan meluncur, bukan muter-muter di tanah. Mengitari tanah
+   hanya transisi maks 1 segmen per klip.]
 2. **Terpotong dampak:** kalimat mulai sebelum serangan, terpotong
    tangkisan/tabrak, selesai sesudahnya; dua baris sebab-akibat,
    bukan satu baris panjang di jeda.
@@ -304,14 +350,15 @@ tetap berlaku: wajah pembicara terbaca di awal/akhir baris, blur
 di anggota badan, bukan di wajah. Lip-sync saat bergerak adalah
 risiko pilot klip pertama, bukan janji.
 
-Contoh klip 10 detik dialog kilat: 0-2 dampak pembuka, lawan
-bicara sambil mengejar tokoh yang meluncur, kontak membingkai
-baris; 2-5 grapple + bark kontak, dua dampak; 5-7 pisah ke J3
-sambil mengitari sangat_cepat, jawaban dialog dengan dampak
-tongkat ke batu di segmen yang sama; 7-9 serangan balasan dua
-kontak; 9-10 burst penutup atau hold <=1,5 detik. Tiga baris
-terucap, >=4 dampak, 6-9 kontak, nol detik adegan berhenti dan
-nol segmen dialog tanpa kejadian.
+Contoh klip 10 detik dialog kilat udara: 0-2 benturan udara
+pembuka, lawan bicara sambil meluncur mengejar, kontak
+membingkai baris; 2-5 grapple udara + bark kontak, jatuh
+terkendali, dua dampak; 5-7 pisah ke J3 sambil terbang
+mengitari sangat_cepat, jawaban dialog dengan benturan udara
+di segmen yang sama; 7-9 serangan dari atas, dua kontak,
+bangkit dari jatuh; 9-10 burst penutup atau hold <=1,5 detik.
+Tiga baris terucap, >=4 dampak, 6-9 kontak, >=2 segmen udara,
+nol detik adegan berhenti dan nol segmen dialog tanpa kejadian.
 
 ## 7. QC tempo sesudah generate
 
@@ -320,6 +367,10 @@ nol segmen dialog tanpa kejadian.
   rencana = klip terasa lambat walau promptnya "cepat".
 - Periksa frame 1 fps: dampak terbaca, blur gerak ada, skala
   berubah sesuai jadwal, hold tidak molor, kamera tidak diam.
+- QC tempur udara: frame sampel membuktikan terbang/meluncur/
+  benturan udara/jatuh-bangkit terbaca; klip yang isinya hanya
+  mengitari di tanah = cacat ruang vertikal walau motion index
+  tinggi, dicatat sebagai vonis pemilik.
 - QC dialog kilat: pada detik dialog terucap, kontak/dampak
   tetap terjadi di segmen yang sama dan gerak tidak melambat
   dibanding segmen tanpa dialog; dialog yang memperlambat laga

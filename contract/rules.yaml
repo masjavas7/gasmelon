@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.11.0"
+version: "1.12.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -115,3 +115,9 @@ tempo_gerak:
   dialogue_delivery: cepat
   camera_always_moving: true
   camera_slow_during_dialogue: false
+  # v1.12.0 TEMPUR UDARA MANUSIA SUPER (vonis klip 1 pemilik
+  # 2026-12-20: bukan cuma muter-muter di tanah; bertarung di
+  # atas sambil terbang/meluncur seperti referensi).
+  aerial_segments_min: 2
+  circling_ground_max_segments: 1
+  dialogue_segment_requires_air: true

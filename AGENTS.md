@@ -114,7 +114,12 @@ di hulu diperbaiki di hulu, bukan ditambal edit.
   — segmen dialog sangat_cepat ber-impact, min 4 dampak/klip
   aksi, 6–9 kontak/klip tempur, hold tempur maks 1,5 detik,
   delivery cepat, kamera cepat selama dialog (skill
-  `tempo-gerak-aksi` Bagian 6); dua tokoh diam berhadapan hanya
+  `tempo-gerak-aksi` Bagian 6); TEMPUR UDARA MANUSIA SUPER
+  (v1.12.0): klip tempur fantasi/pahlawan wajib ruang vertikal
+  — min 2 segmen `altitude=udara` (terbang/meluncur/benturan
+  udara/jatuh-bangkit), mengitari di tanah maks 1 segmen transisi
+  dan bukan pola utama dialog, segmen dialog kilat wajib
+  udara/jatuh; dua tokoh diam berhadapan hanya
   untuk dialog dilarang
   di klip aksi [DIGANTI: kontak dulu, pisah, baru dialog diam,
   2026-12-20]; micro-drama non-tempur tepat 2 baris 6–9

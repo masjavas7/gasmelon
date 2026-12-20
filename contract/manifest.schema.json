@@ -146,7 +146,7 @@
     },
     "tempo_gate": {
      "type": "boolean",
-     "description": "Skill tempo-gerak-aksi: klip aksi wajib clip.tempo.segments bertimestamp; checker menegakkan DIALOG KILAT v1.11.0: min 4 dampak/klip aksi 10 dtk, 6-9 kontak, segmen dialog sangat_cepat ber-impact, hold maks 1,5 dtk (keheningan cerita maks 3), kamera bergerak cepat."
+     "description": "Skill tempo-gerak-aksi: klip aksi wajib clip.tempo.segments bertimestamp; checker menegakkan DIALOG KILAT v1.11.0 + TEMPUR UDARA v1.12.0: min 4 dampak/klip aksi 10 dtk, 6-9 kontak, segmen dialog sangat_cepat ber-impact dan ber-udara, min 2 segmen udara/klip tempur, mengitari tanah maks 1 segmen, hold maks 1,5 dtk (keheningan cerita maks 3), kamera bergerak cepat."
     },
     "attention": {
      "type": "object"
@@ -410,6 +410,15 @@
          "silence_story_beat": {
           "type": "boolean",
           "description": "Beat keheningan cerita tertulis: hold boleh s.d. 3 dtk; tanpa ini hold klip tempur maks 1,5 dtk."
+         },
+         "altitude": {
+          "type": "string",
+          "enum": [
+           "tanah",
+           "udara",
+           "jatuh"
+          ],
+          "description": "TEMPUR UDARA v1.12.0: ruang vertikal segmen. Klip tempur tempo_gate wajib min 2 segmen udara; mengitari di tanah maks 1 segmen; segmen dialog wajib udara/jatuh."
          },
          "pose_in": {
           "type": "string",

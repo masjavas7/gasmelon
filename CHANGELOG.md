@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.12.0 — 2026-12-20
+
+TEMPUR UDARA MANUSIA SUPER (vonis klip 1 pemilik: pertarungan
+manusia super, bukan cuma muter-muter seperti anak kecil;
+seharusnya bertarung di atas sambil terbang dan meluncur seperti
+referensi). Klip tempur `tempo_gate` wajib memakai ruang
+vertikal: field segmen `altitude` (tanah|udara|jatuh), min 2
+segmen udara per klip tempur, mengitari di tanah maks 1 segmen
+transisi, segmen dialog kilat wajib udara/jatuh selain
+sangat_cepat ber-impact; renderer mencetak hukum tempur udara
+ke baris TEMPO KILAT. [DIGANTI: mengitari di tanah sebagai pola
+utama dialog bergerak — v1.10.0/v1.11.0.] Ambang
+`aerial_segments_min`, `circling_ground_max_segments`,
+`dialogue_segment_requires_air` di `contract/rules.yaml`.
+
 ## 1.11.0 — 2026-12-20
 
 DIALOG KILAT (vonis pilot pemilik: pilot dialog-bergerak

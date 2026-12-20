@@ -225,7 +225,8 @@ def _state_line(state):
     return "; ".join(parts)
 
 
-def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None):
+def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None,
+                      compact=False):
     """Render dasar satu prompt; facts_per_beat memangkas fakta fisik
     per beat (kompresi budget), ledger_line disisipkan sebelum
     STATE OUT bila diberikan."""
@@ -312,12 +313,18 @@ def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None):
                 mark += "!"
             if seg.get("hold"):
                 mark += "hold"
+            if seg.get("altitude"):
+                mark += f"@{seg['altitude']}"
             marks.append(mark)
         lines.append(
-            "TEMPO KILAT: dialogue rides the exchange, never "
-            "slows it; 4+ impacts, 6-9 contacts; dialogue "
-            "sangat_cepat+impact, fast camera, hold<=1.5s; seg(!) "
-            + " ".join(marks) + ".")
+            "TEMPO KILAT + TEMPUR UDARA: superhuman aerial duel "
+            "above ground: fly/glide/dive, mid-air collisions, "
+            "fall+recover, attacks above/below; NO ground-"
+            "circling fight (max 1 brief ground seg); dialogue "
+            "rides aerial exchange, never slows it; 4+ impacts, "
+            "6-9 contacts, 2+ udara segs; dialogue sangat_cepat+"
+            "impact+udara, aerial fast camera, hold<=1.5s; "
+            "seg(!) " + " ".join(marks) + ".")
     lines.append("BEATS:")
     for beat in clip.get("beats", []):
         scale = beat.get("scale_pct")
@@ -344,7 +351,15 @@ def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None):
                 for n in line.get("non_speakers", []))
             target = assets.get(line.get("target_id"), {})
             gate_txt = ""
-            if line.get("trigger") or line.get("effect"):
+            if compact and (line.get("trigger") or line.get("effect")):
+                # Kompresi budget: metadata 5 pintu tetap di
+                # manifest/checker; prompt cukup target+eyeline.
+                gate_txt = (f" [target: "
+                            f"{target.get('name', line.get('target_id', ''))}"
+                            + (f", eyeline {line['eyeline']}"
+                               if line.get("eyeline") else "")
+                            + "]")
+            elif line.get("trigger") or line.get("effect"):
                 gate_txt = (f" [trigger: {line.get('trigger', '')}; "
                             f"target: {target.get('name', line.get('target_id', ''))}"
                             + (f", eyeline {line['eyeline']}"
@@ -358,7 +373,7 @@ def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None):
                 f"\"{line.get('text', '')}\"{gate_txt}"
                 + (f" Non: {non}." if non else ""))
         sounds = beat.get("sound", [])
-        if sounds:
+        if sounds and not compact:
             lines.append("  Sound: " + "; ".join(sounds) + ".")
     if ledger_line:
         lines.append(ledger_line)
@@ -428,7 +443,10 @@ def render_clip(manifest, clip):
                 manifest, clip, facts_per_beat=facts_per_beat)
             if len(prompt) <= max_chars:
                 return prompt
-        return prompt
+        # Tahap terakhir: metadata dialog dipadatkan, hukum
+        # tempo/tempur udara dan teks dialog tetap utuh.
+        return _render_clip_base(manifest, clip, facts_per_beat=0,
+                                 compact=True)
     ledger = _ledger_line(clip)
     if not ledger:
         return _render_clip_base(manifest, clip)
@@ -2425,12 +2443,14 @@ def check_manifest(manifest, manifest_path=None):
                         "vertikal 9:16 belum direncanakan/diuji")
 
     # Tempo gerak aksi (skill tempo-gerak-aksi, v1.9.0; DIALOG
-    # KILAT v1.11.0 dari vonis pilot pemilik: dialog membuat laga
-    # lambat). project.tempo_gate menyala = tiap klip aksi wajib
-    # clip.tempo.segments bertimestamp yang menutup durasi klip,
-    # min 4 dampak/10 dtk, 6-9 kontak, segmen dialog sangat_cepat
-    # ber-impact, hold maks 1,5 dtk; manifest lama genre tempur
-    # tanpa gate hanya peringatan migrasi.
+    # KILAT v1.11.0; TEMPUR UDARA v1.12.0 dari vonis klip 1
+    # pemilik: manusia super bertarung di atas sambil terbang/
+    # meluncur, bukan muter-muter di tanah). tempo_gate menyala =
+    # segmen bertimestamp menutup durasi, min 4 dampak/10 dtk,
+    # 6-9 kontak, segmen dialog sangat_cepat ber-impact ber-udara,
+    # min 2 segmen udara/klip tempur, mengitari tanah maks 1
+    # segmen, hold maks 1,5 dtk; manifest lama tanpa gate hanya
+    # peringatan migrasi.
     tempo_gate = bool(project.get("tempo_gate"))
     if not tempo_gate and genre in ("tempur", "horor_aksi"):
         warnings.append(
@@ -2513,6 +2533,11 @@ def check_manifest(manifest, manifest_path=None):
                 if seg.get("speed") not in _speeds:
                     err(f"{where}: speed wajib salah satu "
                         f"{sorted(_speeds)}, dapat {seg.get('speed')!r}")
+                if mode in _tempo_modes and seg.get("altitude") \
+                        not in ("tanah", "udara", "jatuh"):
+                    err(f"{where}: altitude wajib tanah|udara|jatuh "
+                        "di klip tempur tempo_gate (tempur udara "
+                        f"v1.12.0), dapat {seg.get('altitude')!r}")
                 if str(seg.get("camera") or "").strip().lower() \
                         in _static_cam:
                     err(f"{where}: kamera diam dilarang di klip aksi "
@@ -2541,6 +2566,26 @@ def check_manifest(manifest, manifest_path=None):
                     err(f"clip {cid}: kontak tempo {len(contacts)} "
                         "di luar 6-9 kontak terbaca per klip "
                         "tempur (dialog kilat)")
+                # TEMPUR UDARA v1.12.0: ruang vertikal wajib.
+                aerial = [s for s in segments
+                          if s.get("altitude") == "udara"]
+                if len(aerial) < 2:
+                    err(f"clip {cid}: segmen udara tempo "
+                        f"{len(aerial)} di bawah minimum 2 per "
+                        "klip tempur (tempur udara manusia super: "
+                        "terbang/meluncur/benturan udara, bukan "
+                        "muter-muter di tanah)")
+                circling_ground = [
+                    s for s in segments
+                    if s.get("altitude") == "tanah"
+                    and any(w in str(s.get("action", "")).lower()
+                            for w in ("mengitari", "circling",
+                                      "melingkar"))]
+                if len(circling_ground) > 1:
+                    err(f"clip {cid}: segmen mengitari tanah "
+                        f"{len(circling_ground)} melebihi maks 1 "
+                        "transisi singkat (tempur udara: pola "
+                        "utama dialog adalah meluncur di udara)")
                 # Segmen dialog: sangat_cepat + impact di segmen
                 # yang sama, delivery cepat, kamera tidak pelan.
                 # Instan kontak tetap di luar jendela baris +-0,2
@@ -2588,6 +2633,14 @@ def check_manifest(manifest, manifest_path=None):
                                 "tanpa impact (dialog kilat: "
                                 "dialog menumpang pertukaran, "
                                 "bukan menggantikannya)")
+                        if not any(s.get("altitude") in
+                                   ("udara", "jatuh")
+                                   for s in overlap):
+                            err(f"{lwhere}: segmen dialog tempo "
+                                "tanpa gerak udara/jatuh (tempur "
+                                "udara: dialog kilat wajib "
+                                "terbang/meluncur, bukan mengitari "
+                                "di tanah)")
                         if kind == "dialog" and str(
                                 line.get("delivery", "")
                                 ).strip().lower() != "cepat":
