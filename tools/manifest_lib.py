@@ -79,6 +79,12 @@ Skema ringkas:
   Kata look-AI di style_lock fotorealistik = error. Compiler
   menolak render klip tokoh fotorealistik yang melanggar gate
   ini bahkan dengan --force.
+  Skala terukur (2026-12-20, keyframe v1 gagal skala): subjek
+  raksasa (genre folklore_epik atau scale_anchor menyebut
+  raksasa/giant) wajib scale_anchor memuat perbandingan tubuh
+  berbatas, mis. petani utuh <= lengan bawah raksasa; frasa
+  bebas tanpa batas tubuh = error. Craft still/keyframe:
+  skill still-keyframe-storyboard Bagian 6.
 """
 import hashlib
 import json
@@ -981,6 +987,36 @@ def _realism_gate(manifest, manifest_path=None, clip_ids=None,
         errors.append("project.scale_anchor wajib pada mode "
                       "fotorealistik (pembanding skala tetap "
                       "antar-klip)")
+    # Skala terukur subjek raksasa: perbandingan tubuh berbatas
+    # wajib tertulis, bukan frasa bebas. Pelajaran keyframe v1
+    # 2026-12-20: "petani foreground pembanding" tanpa batas
+    # tubuh menghasilkan petani terlalu besar dan pematang
+    # sebesar jalan. Lihat still-keyframe-storyboard Bagian 6.
+    _genre = _norm_str(project.get("genre_primary")) or \
+        _norm_str(project.get("genre"))
+    _anchor_text = scale_anchor if isinstance(scale_anchor, str) \
+        else ""
+    if _genre == "folklore_epik" or re.search(
+            r"raksasa|giant", _anchor_text, re.IGNORECASE):
+        _bound_body = re.search(
+            r"(≤|<=|tidak lebih|maksimal|maks\.?|setinggi|"
+            r"sebesar|lebih kecil)[^.;]{0,60}"
+            r"(lengan|tangan|mata kaki|betis|telapak|kaki)"
+            r"[^.;]{0,30}raksasa",
+            _anchor_text, re.IGNORECASE)
+        _ratio_human = re.search(
+            r"\d+\s*(x|kali)[^.;]{0,40}(manusia|petani)|"
+            r"(manusia|petani)[^.;]{0,40}\d+\s*(x|kali)",
+            _anchor_text, re.IGNORECASE)
+        if not (_bound_body or _ratio_human):
+            errors.append(
+                "project.scale_anchor subjek raksasa wajib "
+                "memuat perbandingan tubuh berbatas terukur, "
+                "mis. 'petani utuh <= lengan bawah raksasa, "
+                "setinggi mata kaki raksasa'; frasa bebas "
+                "seperti 'petani foreground pembanding' "
+                "ditolak (still-keyframe-storyboard Bagian 6), "
+                f"dapat {scale_anchor!r}")
     if _has_main_character_clip(manifest) and (
             project.get("character_lock_gate") is False
             or "character_lock_gate" in na_suppressed):

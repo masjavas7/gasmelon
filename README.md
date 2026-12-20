@@ -1,7 +1,7 @@
 # gasmelon
 
-Paket skill dan tools produksi film untuk agent (versi 1.14.0,
-21 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
+Paket skill dan tools produksi film untuk agent (versi 1.15.0,
+22 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
 lebih dulu, lalu memasang skill dengan satu perintah.
 
 ## Visi & Misi
@@ -31,7 +31,9 @@ sebelum generate pertama:
 
 1. Membaca ulang aturan repo: `AGENTS.md` utuh,
    `contract/rules.yaml`, skill genre terpilih,
-   `realisme-sinematik` untuk klip fotorealistik, dan
+   `still-keyframe-storyboard` (character/scene still,
+   storyboard panel, keyframe final), `realisme-sinematik`
+   untuk klip fotorealistik, dan
    `standar-produksi-video` bagian relevan — lalu mentaatinya.
    Repo ini punya banyak aturan; kegagalan pilot 2026-12-20
    terjadi karena agent tidak membacanya saat generate
@@ -39,10 +41,15 @@ sebelum generate pertama:
 2. Menyusun prompting dulu: manifest lengkap lolos
    `tools/check_prompts.py`, prompt hanya hasil render
    `tools/compile_prompts.py` dari manifest itu.
-3. Menyiapkan semua bahan dulu: `reference_file` + sha256 +
-   `human_design` tiap tokoh, dan keyframe foto realistis per
-   klip tokoh yang lolos QC mata (`keyframe_qc` 8 aspek,
-   `approved_by`/`approved_at` tercatat).
+3. Menyiapkan semua bahan dulu lewat
+   `still-keyframe-storyboard`: character still + scene still
+   terkunci, storyboard panel berurutan, `reference_file` +
+   sha256 + `human_design` tiap tokoh (termasuk pembanding
+   skala), dan keyframe final per klip tokoh yang lolos QC
+   mata + uji skala terukur (`keyframe_qc` 8 aspek,
+   `approved_by`/`approved_at` tercatat). Keputusan shot
+   (ukuran, sudut kamera, lensa, skala berbatas tubuh, audit
+   foreground) tertulis sebelum prompt still apa pun.
 4. Baru generate, dan hanya image-to-video
    (`generate_mode: image_to_video`) dengan gerakan kamera
    ringan untuk klip tokoh fotorealistik.
@@ -94,6 +101,7 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 | L3 genre · fase 3 | `anime-sinematik` | Anime murni & anime-ke-live-action: style bible, cadence, energi |
 | L3 genre · fase 3 | `superhero-sinematik` | Orang biasa vs supervillain, power system, destruction ledger |
 | L3 realisme · fase 1,3,7 | `realisme-sinematik` | Keyframe foto realistis dulu, gate QC "terlihat AI?", larangan text-to-video klip tokoh |
+| L3 still · fase 1,3 | `still-keyframe-storyboard` | Character/scene still, storyboard panel, keyframe final: keputusan shot, skala terukur, audit foreground |
 | L4 kompilasi · fase 4 | `kompilator-narasi-prompt` | Manifest sumber kebenaran, checker, renderer |
 | L5 gerbang · fase 5–6 | `gerbang-janji-produksi-video` | Pilot, kuota, janji, penolakan generator |
 | L5 gerbang · fase 8 | `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |

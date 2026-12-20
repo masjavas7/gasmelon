@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.14.0"
+version: "1.15.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -243,7 +243,7 @@ realism:
   dialogue_native_photoreal: error  # dialog keluar klip
   model_tier_enum: ["lite", "omni"]
   credit_budget: "bilangan bulat >=0, batas kredit tertulis"
-  scale_anchor: "angka >0 atau string; clips[].scale_anchor wajib sama persis antar-klip"
+  scale_anchor: "angka >0 atau string; clips[].scale_anchor wajib sama persis antar-klip; subjek raksasa wajib perbandingan tubuh berbatas (mis. petani utuh <= lengan bawah raksasa) — frasa bebas tanpa batas tubuh = error (still-keyframe-storyboard Bagian 6)"
   motion_utama: "satu gerakan utama tertulis per klip tokoh fotorealistik"
   human_design: "assets.<tokoh>.human_design {umur, wajah, pakaian_terkunci, ciri_stabil[]} wajib lengkap tokoh non-crowd fotorealistik"
   qc_realism_aspects: ["kulit", "mata", "tangan", "pakaian",

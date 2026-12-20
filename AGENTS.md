@@ -32,7 +32,9 @@ agent WAJIB:
 
 1. Membaca ulang aturan repo ini — file ini utuh,
    `contract/rules.yaml`, skill genre terpilih,
-   `realisme-sinematik` (klip fotorealistik), dan
+   `still-keyframe-storyboard` (character/scene still,
+   storyboard panel, keyframe final), `realisme-sinematik`
+   (klip fotorealistik), dan
    `standar-produksi-video` bagian relevan — dan mentaatinya.
    Aturan repo banyak; yang gagal bukan aturannya, melainkan
    agent yang tidak membacanya saat generate. Bukti:
@@ -41,9 +43,14 @@ agent WAJIB:
    `tools/check_prompts.py` hijau, prompt hasil render
    `tools/compile_prompts.py`. Prompt karangan bebas di luar
    manifest dilarang.
-3. Menyiapkan semua bahan dulu: `reference_file` + sha256 +
-   `human_design` tiap tokoh; keyframe foto realistis per klip
-   tokoh lolos QC mata 8 aspek (`keyframe_qc`,
+3. Menyiapkan semua bahan dulu lewat
+   `still-keyframe-storyboard`: keputusan shot tertulis
+   (ukuran, sudut kamera, lensa, skala berbatas tubuh, audit
+   foreground), character still + scene still terkunci,
+   storyboard panel berurutan, `reference_file` + sha256 +
+   `human_design` tiap tokoh termasuk pembanding skala;
+   keyframe final per klip tokoh lolos QC mata 8 aspek +
+   uji skala terukur (`keyframe_qc`,
    `approved_by`/`approved_at`).
 4. Baru generate: klip tokoh fotorealistik hanya
    `generate_mode: image_to_video`, satu shot, satu gerakan
@@ -115,7 +122,8 @@ validator DAG: `contract/skills.registry.yaml`,
 | komedi laga/insert lokal/fisika kartun | `komedi-laga` | `tempur-sinematik`, `tempo-gerak-aksi`, `kompilator-narasi-prompt` |
 | anime/anime live-action/energi aura | `anime-sinematik` | `tempur-sinematik`, `sutradara-film`, `kompilator-narasi-prompt` |
 | superhero/supervillain/orang biasa melawan | `superhero-sinematik` | `tempur-sinematik`, `kompilator-narasi-prompt`, kedua gerbang |
-| realistis/fotorealistik/jangan terlihat AI/keyframe | `realisme-sinematik` | `bible-master`, `kompilator-narasi-prompt`, kedua gerbang |
+| realistis/fotorealistik/jangan terlihat AI | `realisme-sinematik` | `still-keyframe-storyboard`, `bible-master`, `kompilator-narasi-prompt`, kedua gerbang |
+| character still/scene still/storyboard/keyframe/first frame/skala shot | `still-keyframe-storyboard` | `bible-master`, `sutradara-film`; `realisme-sinematik` bila fotorealistik |
 | perbaiki/tambah aturan skill | skill pemilik aturan | perbarui routing + CHANGELOG bersamaan |
 
 Tie-break: `serial-pahlawan` > `motion-control-referensi` >
@@ -124,7 +132,7 @@ Tie-break: `serial-pahlawan` > `motion-control-referensi` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
-Daftar skill lengkap (21): `anime-sinematik`, `bible-master`,
+Daftar skill lengkap (22): `anime-sinematik`, `bible-master`,
 `finishing-film`, `folklore-epik`, `gerbang-audio-narasi`,
 `gerbang-janji-produksi-video`, `komedi-laga`,
 `kompilator-narasi-prompt`, `micro-drama-sinematik`,
@@ -132,6 +140,7 @@ Daftar skill lengkap (21): `anime-sinematik`, `bible-master`,
 `orkestrasi-worker-paralel`, `realisme-sinematik`,
 `reverse-engineering`,
 `serial-pahlawan`, `standar-produksi-video`,
+`still-keyframe-storyboard`,
 `superhero-sinematik`, `sutradara-film`,
 `sutradara-lintas-genre`, `tempo-gerak-aksi`,
 `tempur-sinematik`.

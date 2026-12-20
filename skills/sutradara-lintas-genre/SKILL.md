@@ -155,9 +155,9 @@ mesin inti memimpin sisanya. Pemilik fase mengikuti
 | Fase | Isi | Pemilik | Peran pack terpilih |
 |---|---|---|---|
 | 0 | Brief tertulis + keputusan routing + attention brief | router ini + L0 | memberi sinyal janji genre |
-| 1 | Master bible + character sheet tokoh/grup/lokasi/properti | `bible-master` | dunia, era, siluet, dan aturan genre masuk bible |
+| 1 | Master bible + character sheet tokoh/grup/lokasi/properti + character/scene still terkunci | `bible-master` + `still-keyframe-storyboard` | dunia, era, siluet, dan aturan genre masuk bible |
 | 2 | Naskah: beat, dialog hidup, cliffhanger | `narasi-micro-drama` (serial: `serial-pahlawan`) | struktur beat dan payoff khas genre |
-| 3 | Shot list, blocking, koreografi, tempo | `sutradara-film` + `tempur-sinematik`/`tempo-gerak-aksi`/`motion-control-referensi` bila relevan | bahasa kamera dan gerak khas genre |
+| 3 | Shot list, blocking, koreografi, tempo + storyboard panel + keyframe final per klip | `sutradara-film` + `still-keyframe-storyboard` + `tempur-sinematik`/`tempo-gerak-aksi`/`motion-control-referensi` bila relevan | bahasa kamera dan gerak khas genre |
 | 4 | Manifest + checker hijau + prompt render + hash | `kompilator-narasi-prompt` | field genre dan gate genre menyala di manifest |
 | 5 | Pilot klip risiko terbesar, vonis pemilik | `gerbang-janji-produksi-video` | pilot membuktikan janji genre, bukan klip termudah |
 | 6 | Generate batch dalam kuota, rantai frame serial | `orkestrasi-worker-paralel` | — |
@@ -287,7 +287,7 @@ yang berpindah agar tidak ada fase mulai dari ingatan:
 | Fase 0 → 1 | keputusan routing tertulis + attention brief + `ip_status` |
 | Fase 1 → 2 | master bible + character sheet + aturan dunia/genre terkunci |
 | Fase 2 → 3 | naskah terkunci: beat, dialog, cliffhanger, payoff primer |
-| Fase 3 → 4 | shot list/blocking/koreografi/tempo per klip |
+| Fase 3 → 4 | shot list/blocking/koreografi/tempo + storyboard panel + keyframe final lolos QC per klip |
 | Fase 4 → 5 | manifest lolos checker + prompt render + hash + rencana pilot |
 | Fase 5 → 6 | vonis pilot pemilik + perbaikan hulu bila pilot gagal |
 | Fase 6 → 7 | klip mentah terdaftar (file, durasi, rantai frame) |

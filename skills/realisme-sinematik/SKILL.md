@@ -192,7 +192,9 @@ arketipe:
 Urutan baku mode fotorealistik, tidak dilompati:
 
 1. **Character sheet** manusia Bagian 2 terkunci di bible.
-2. **Keyframe gambar fotorealistik** per klip: satu gambar adalah
+2. **Keyframe gambar fotorealistik** per klip, dibuat lewat
+   `still-keyframe-storyboard` (keputusan shot, skala terukur
+   berbatas tubuh, audit foreground, QC uji ukur): satu gambar adalah
    frame pertama persis klipnya, bukan poster. Keyframe membekukan
    momen **sebelum** aksi utama, sehingga prompt video tinggal
    menggerakkannya. Variasi dan kegagalan ditampung di tahap gambar

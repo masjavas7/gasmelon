@@ -86,7 +86,7 @@
     "dialogue_mode": "voiceover_finishing",
     "model_tier": "lite",
     "credit_budget": 44,
-    "scale_anchor": "8x tinggi gubuk sawah, kepala setinggi pucuk kelapa, petani foreground pembanding"
+    "scale_anchor": "petani utuh <= lengan bawah raksasa, setinggi mata kaki raksasa; satu kaki raksasa melintasi beberapa petak, pematang lebih sempit dari telapak kaki raksasa; gubuk setinggi mata kaki raksasa, kepala setinggi pucuk kelapa"
   },
   "assets": {
     "C01": {
@@ -120,6 +120,27 @@
       "geography_lock": "Pematang diagonal kiri ke kanan, gubuk kecil di latar kanan, gunung berkabut di belakang",
       "reference_file": "referensi/lokasi.webp",
       "sha256": "3543966f1d933f819e04c7d2f668b6834a3e4dd464e7eefaa528a7061fc217d0"
+    },
+    "C02": {
+      "type": "character",
+      "name": "Petani Pembanding",
+      "reference_role": "support",
+      "do_not_inherit": [],
+      "passport": "Petani Indonesia biasa bertopi caping membawa keranjang bibit, manusia normal pembanding skala raksasa",
+      "voice_passport": "Suara petani biasa, jarang bicara",
+      "action_signature": "Berdiri di pematang sempit menatap ke atas, keranjang bibit di tangan",
+      "ip_status": "orisinal",
+      "reference_file": "referensi/tokoh-pendamping.webp",
+      "sha256": "444aed0551ce3072725e091a1dc8cc090e82af903eedeeb5712cd475774232ab",
+      "human_design": {
+        "umur": "50 tahun",
+        "wajah": "wajah petani Indonesia biasa, kulit belang matahari",
+        "pakaian_terkunci": "topi caping, kemeja kerja lusuh, celana digulung betis, kaki telanjang berlumpur",
+        "ciri_stabil": [
+          "topi caping",
+          "keranjang bibit di tangan"
+        ]
+      }
     }
   },
   "clips": [
@@ -130,7 +151,8 @@
       "mode": "duel",
       "asset_refs": [
         "C01",
-        "S01"
+        "S01",
+        "C02"
       ],
       "depends_on": [],
       "status": "planned",
@@ -261,10 +283,11 @@
       "generate_mode": "image_to_video",
       "motion_utama": "Satu langkah lambat bermassa, berat badan berpindah bertahap di pematang",
       "first_frame": {
-        "prompt": "Laki-laki Indonesia biasa berskala raksasa berdiri di pematang sawah pagi, petani kecil foreground menatap ke atas, gubuk dan kelapa pembanding skala",
+        "prompt": "Laki-laki Indonesia biasa berskala raksasa melintasi petak-petak sawah kecil pagi hari, satu kaki melintasi beberapa petak, pematang garis tipis; petani sangat kecil setinggi mata kaki raksasa menatap ke atas; gubuk setinggi mata kaki, kelapa pembanding skala; tanpa foreground daun besar dekat kamera",
         "status": "approved",
         "asset_refs": [
-          "C01"
+          "C01",
+          "C02"
         ],
         "keyframe_file": "referensi/tokoh-utama.webp",
         "approved_by": "contoh-placeholder (bukan owner; persetujuan mata owner asli wajib sebelum generate)",

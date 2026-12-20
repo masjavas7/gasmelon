@@ -102,3 +102,40 @@ seharusnya dicegah gerbang, bukan disesali sesudahnya.
    gagal.
 6. Laporkan vonis apa adanya. Klip yang terlihat AI dinyatakan
    gagal, bukan diloloskan dengan bahasa halus.
+7. Keyframe lolos alur belum tentu lolos skala: keputusan shot,
+   rasio berbatas tubuh, dan audit foreground diperiksa dan
+   diukur sebelum keyframe dinyatakan lolos (bagian berikut).
+
+## Pelajaran lanjutan: keyframe lolos alur, gagal skala (1.15.0)
+
+Sesudah protokol 1.14.0 dipasang, keyframe folklore v1 dibuat
+dengan alur yang benar (gambar dulu, manusia biasa realistis,
+tanpa kredit video) — dan tetap GAGAL menurut pemilik, kali ini
+skalanya: petani foreground terlalu besar (seharusnya sangat
+kecil, tidak lebih besar dari lengan bawah raksasa) dan
+pematang sawah terlalu besar skalanya sehingga raksasa tampak
+berdiri di pematang. Akar masalahnya: `scale_anchor` contoh
+hanya berbunyi "8x tinggi gubuk sawah, kepala setinggi pucuk
+kelapa, petani foreground pembanding" — rasio terhadap benda
+ada, batas ukuran pembanding terhadap tubuh raksasa tidak ada;
+petani pembanding bukan aset terkunci; perspektif foreground
+membesarkannya. Keyframe v2 mengoreksi petani/petak menjadi
+kecil, tetapi padi di depan kamera berukuran sangat besar
+sehingga skala terasa tebal/rusak: foreground framing raksasa
+(daun padi out-of-focus dekat kamera) bertabrakan dengan skala
+subjek raksasa — penonton membaca daun raksasa = dunia ikut
+membesar.
+
+Perbaikan 1.15.0: skill baru `still-keyframe-storyboard`
+(character still, scene still, storyboard panel, keyframe
+final; keputusan shot sebelum prompt; skala terukur berbatas
+tubuh; audit foreground; QC uji ukur). Checker menolak
+`scale_anchor` subjek raksasa tanpa perbandingan tubuh
+berbatas. Contoh folklore diperbarui: petani pembanding jadi
+aset terkunci, `scale_anchor` berbatas tubuh, prompt keyframe
+tanpa foreground daun besar. Aturan folklore soal foreground
+daun padi diamendemen `[DIGANTI]`: foreground framing besar
+dilarang untuk subjek berskala raksasa kecuali disengaja dan
+terukur. Pelajaran umumnya: keyframe saja bisa sudah salah —
+mulai dari shot-nya dilihat dari mana, cara pengambilan, dan
+skala; itu keputusan tertulis sebelum prompt, bukan kata sifat.

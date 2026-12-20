@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.15.0 — 2026-12-20
+
+SKILL STILL/KEYFRAME/STORYBOARD (vonis pemilik atas keyframe
+folklore v1: lolos realisme, gagal skala — petani foreground
+terlalu besar, seharusnya tidak lebih besar dari lengan bawah
+raksasa; pematang terlalu besar, raksasa tampak berdiri di
+pematang. Keyframe v2: petani/petak kecil, tetapi padi depan
+kamera sangat besar sehingga skala terasa tebal/rusak —
+foreground framing raksasa bertabrakan dengan skala subjek).
+Akar masalah: tidak ada skill pemilik craft still; keputusan
+shot (wide/drone/sudut kamera), cara pengambilan, dan skala
+tidak diputuskan tertulis sebelum prompt; `scale_anchor` frasa
+bebas tanpa batas tubuh; pembanding bukan aset terkunci.
+Perbaikan: skill baru (22 total) `still-keyframe-storyboard` —
+character still, scene still, storyboard panel per shot,
+keyframe final first frame; keputusan shot sebelum prompt;
+skala terukur berbatas tubuh (petani utuh <= lengan bawah
+raksasa, kaki melintasi beberapa petak, gubuk setinggi mata
+kaki); audit foreground dekat kamera (foreground framing besar
+dilarang untuk subjek raksasa kecuali disengaja terukur); QC
+uji ukur; iterasi satu variabel; serah-terima image-to-video.
+Gate mesin: checker menolak `scale_anchor` subjek raksasa
+tanpa perbandingan tubuh berbatas + tesnya. Protokol pintu
+depan README/AGENTS dan routing menyebut skill still sebagai
+langkah wajib; rujukan di realisme, folklore (aturan foreground
+diamendemen), kompilator, router lintas genre, bible, standar.
+Contoh folklore: petani pembanding aset terkunci, scale_anchor
+berbatas tubuh. Catatan skala di
+`docs/PELAJARAN-2026-12-20-PILOT-TEXT-ONLY.md`.
+
 ## 1.14.0 — 2026-12-20
 
 REALISME + KEYFRAME-FIRST DITEGAKKAN MESIN (vonis pemilik atas

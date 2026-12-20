@@ -1938,7 +1938,9 @@ fotorealistik (style lock proyek yang menentukan). Proyek
 aturan realisme utuhnya (keyframe-first, larangan text-to-video klip
 tokoh, dialog voiceover finishing, QC terlihat-AI); Bagian 16 ini
 standar umum pendukungnya dan tidak mengizinkan jalan pintas melewati
-gerbang keyframe itu. "Smooth/
+gerbang keyframe itu. Pembuatan character/scene still, storyboard
+panel, dan keyframe final mengikuti `still-keyframe-storyboard`
+(keputusan shot, skala terukur, audit foreground). "Smooth/
 profesional" bukan vonis; vonis dari daftar periksa 16.5/16.6.
 
 ### 16.1 Kunci realisme (wajib di prompt fotorealistik/sinematik)

@@ -358,7 +358,7 @@
        "minLength": 1
       }
      ],
-     "description": "Pembanding skala tetap antar-klip (angka rasio atau frasa pembanding); clips[].scale_anchor bila terisi wajib sama persis. Wajib pada mode fotorealistik."
+     "description": "Pembanding skala tetap antar-klip (angka rasio atau frasa pembanding); clips[].scale_anchor bila terisi wajib sama persis. Wajib pada mode fotorealistik. Subjek raksasa wajib perbandingan tubuh berbatas terukur (mis. petani utuh <= lengan bawah raksasa); frasa bebas tanpa batas tubuh ditolak checker."
     },
     "style_lock": {
      "type": "string",

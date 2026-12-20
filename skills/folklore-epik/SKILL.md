@@ -195,15 +195,30 @@ Skala adalah tokoh utama. Aturan yang tidak bisa ditawar:
   membosankan. Frasa material makhluk (batu, lumut, akar, kayu) di
   prompt/style lock genre ini adalah cacat desain FATAL sebelum
   generate.
-- **Referensi skala wajib di tiap shot raksasa.** Setiap frame yang memuat
-  raksasa wajib memuat minimal satu pembanding yang ukurannya diketahui
-  penonton: manusia petani, gubuk, pohon kelapa, tiang listrik desa, atau
-  petak sawah berpematang. Shot raksasa tanpa pembanding = skala tidak
-  terbaca = FATAL, seindah apa pun rendernya.
-- **Tiga lapis kedalaman selalu.** Foreground dekat kamera (daun padi,
-  pematang, bahu petani), midground aksi (petak, gubuk, jalan tanah),
-  background skala (kabut, bukit, siluet raksasa). Frame datar satu lapis
-  membunuh rasa besar.
+- **Referensi skala wajib di tiap shot raksasa, berbatas tubuh.**
+  Setiap frame yang memuat raksasa wajib memuat minimal satu pembanding
+  yang ukurannya diketahui penonton: manusia petani, gubuk, pohon
+  kelapa, tiang listrik desa, atau petak sawah berpematang. Batas
+  pemilik 2026-12-20: petani utuh tidak lebih besar dari lengan bawah
+  raksasa dan hanya setinggi mata kakinya, sebidang tanah dengan kaki
+  raksasa; pematang garis tipis lebih sempit dari telapak kaki raksasa
+  (raksasa tidak berdiri di pematang); satu kaki melintasi beberapa
+  petak; gubuk setinggi mata kaki. Pembanding adalah aset terkunci
+  sendiri. Shot raksasa tanpa pembanding, atau pembanding melanggar
+  batas tubuh, = skala tidak terbaca = FATAL, seindah apa pun
+  rendernya. Cara membuat dan mengukurnya:
+  `still-keyframe-storyboard` Bagian 6 dan 9.
+- **Tiga lapis kedalaman selalu, foreground diaudit skalanya**
+  [DIGANTI: foreground framing besar dilarang untuk subjek raksasa,
+  2026-12-20]. Midground aksi (petak, gubuk, jalan tanah) dan
+  background skala (kabut, bukit, siluet raksasa) wajib; foreground
+  dekat kamera hanya elemen kecil yang membuktikan kedalaman tanpa
+  membesar. Daun padi out-of-focus berukuran sangat besar di depan
+  kamera DILARANG: penonton membaca daun raksasa = dunia ikut
+  membesar, skala raksasa runtuh (kegagalan keyframe v2). Audit dan
+  uji ukur foreground mengikuti `still-keyframe-storyboard`
+  Bagian 6 dan 9. Frame datar satu lapis membunuh rasa besar,
+  tetapi foreground raksasa membunuh skalanya lebih cepat.
 - **Kabut dan atmosfer adalah alat skala, bukan hiasan.** Kabut memisahkan
   lapis, menyembunyikan sebagian tubuh agar imajinasi memperbesar sisanya,
   dan memberi jalan masuk/keluar sosok tanpa teleportasi visual. Kabut

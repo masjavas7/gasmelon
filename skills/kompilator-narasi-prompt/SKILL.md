@@ -242,7 +242,11 @@ spesifikasi beat/persen/fakta yang mengencerkan sinyal visual.
 Dialog native tidak dirender ke klip realisme; dialog dicatat
 sebagai voiceover finishing. Penolakan ini gerbang, bukan peringatan:
 manifest yang belum memenuhi (a)+(b) diperbaiki di hulunya
-(sheet/keyframe), bukan dipaksa render.
+(sheet/keyframe), bukan dipaksa render. Still/keyframe itu dibuat
+lewat `still-keyframe-storyboard` (keputusan shot, skala terukur
+berbatas tubuh di `scale_anchor`, audit foreground); checker
+menolak `scale_anchor` subjek raksasa tanpa perbandingan tubuh
+berbatas.
 
 ## 8. QC sesudah generate dan repair
 

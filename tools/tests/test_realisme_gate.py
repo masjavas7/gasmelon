@@ -82,7 +82,8 @@ class TestRealismeGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "referensi").mkdir()
-            for name in ("tokoh-utama.webp", "lokasi.webp"):
+            for name in ("tokoh-utama.webp", "tokoh-pendamping.webp",
+                         "lokasi.webp"):
                 shutil.copy(ROOT / "examples" / "referensi" / name,
                             tmp / "referensi" / name)
             target = tmp / "manifest.json"
@@ -101,7 +102,8 @@ class TestRealismeGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "referensi").mkdir()
-            for name in ("tokoh-utama.webp", "lokasi.webp"):
+            for name in ("tokoh-utama.webp", "tokoh-pendamping.webp",
+                         "lokasi.webp"):
                 shutil.copy(ROOT / "examples" / "referensi" / name,
                             tmp / "referensi" / name)
             target = tmp / "manifest.json"
@@ -185,6 +187,21 @@ class TestRealismeGate(unittest.TestCase):
         errors, _warnings = check_manifest(
             manifest, manifest_path=str(KOMEDI))
         self.assertEqual(errors, [])
+
+    def test_scale_anchor_raksasa_tanpa_batas_tubuh_ditolak(self):
+        manifest = base_manifest()
+        manifest["project"]["scale_anchor"] = (
+            "8x tinggi gubuk sawah, kepala setinggi pucuk "
+            "kelapa, petani foreground pembanding")
+        errors = errors_of(manifest)
+        self.assertTrue(any("perbandingan tubuh berbatas" in e
+                            for e in errors), errors)
+
+    def test_scale_anchor_raksasa_berbatas_tubuh_lolos(self):
+        manifest = base_manifest()
+        self.assertIn("lengan bawah raksasa",
+                      manifest["project"]["scale_anchor"])
+        self.assertEqual(errors_of(manifest), [])
 
     def test_paritas_schema_rules_checker(self):
         schema = json.loads(

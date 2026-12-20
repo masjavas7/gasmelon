@@ -87,7 +87,9 @@ tokoh fotorealistik adalah cacat hulu. Setiap tokoh yang muncul
 berulang — termasuk rival/villain — wajib sheet fotorealistiknya
 sendiri; tokoh tanpa aset dikarang generator menjadi arketipe
 generik. Desain manusia biasa dan gate IP visual pra-generate
-mengikuti `realisme-sinematik` Bagian 2.
+mengikuti `realisme-sinematik` Bagian 2. Cara membuat still/sheet
+itu sendiri (staging, skala terukur, panel, keyframe) milik
+`still-keyframe-storyboard`; bible menetapkan isi wajibnya.
 
 ## Urutan fase
 
