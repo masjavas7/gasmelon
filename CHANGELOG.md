@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.10.0 — 2026-12-20
+
+Dialog bergerak (keputusan pemilik): adegan aksi tidak berhenti
+untuk bicara. Aturan 2 dari 3 bergerak (pembicara, lawan,
+kamera); dialog penuh tetap J3/J4 tetapi sambil mengitari/kejar/
+menyerang/menghindar; bark kontak <=3 kata boleh J0-J4, menimpa
+kontak, dan bukan turn dialog; batin/komunikasi untuk info
+panjang. Ditegakkan checker saat `tempo_gate=true` lewat field
+baris `kind`, `motion`, `moving_elements`, `camera_motion`,
+`distance` (skema + `tools/manifest_lib.py` + tes). Skill
+`tempo-gerak-aksi` Bagian 6, amendemen `tempur-sinematik` dan
+gerbang mutlak `AGENTS.md` [DIGANTI: pisah lalu dialog diam].
+
 ## 1.9.1 — 2026-12-20
 
 Skill `tempo-gerak-aksi` diperbaiki dari prosa menjadi gerbang

@@ -73,7 +73,8 @@ def tempo_errors(m):
     errors, _warnings = check_manifest(m)
     return [e for e in errors if "tempo" in e.lower()
             or "dampak" in e.lower() or "hold" in e.lower()
-            or "kamera diam" in e.lower()]
+            or "kamera diam" in e.lower() or "bark" in e.lower()
+            or "bergerak" in e.lower() or "J3/J4" in e]
 
 
 class TestTempoGate(unittest.TestCase):
@@ -118,6 +119,66 @@ class TestTempoGate(unittest.TestCase):
         tempo["segments"][1]["start_sec"] = 3
         self.assertTrue(any("celah" in e
                             for e in tempo_errors(manifest(tempo))))
+
+    def _manifest_dialog(self, line):
+        m = manifest(tempo_sah())
+        m["assets"]["C02"] = {"type": "character", "name": "Lawan",
+                              "passport": "wajah dan kostum terkunci"}
+        clip = m["clips"][0]
+        clip["asset_refs"] = ["C01", "C02"]
+        clip["beats"] = [{
+            "id": "B1", "start_sec": 0, "end_sec": 10,
+            "function": "tempur", "framing": "medium-wide",
+            "camera": "orbit", "action": "mengitari sambil bicara",
+            "dialogue": [line],
+        }]
+        return m
+
+    def _line(self, **kw):
+        line = {
+            "line_id": "L1", "speaker_id": "C01",
+            "text": "Aku tidak lari, aku mengukurmu",
+            "language": "id-ID", "delivery": "normal",
+            "trigger": "lawan mengejek", "target_id": "C02",
+            "effect": "lawan menyerang", "target_visible": True,
+            "eyeline": "ke lawan", "start_sec": 5.0, "end_sec": 7.0,
+            "kind": "dialog", "motion": "mengitari",
+            "moving_elements": ["pembicara", "lawan", "kamera"],
+            "camera_motion": "orbit mengikuti", "distance": "J3",
+        }
+        line.update(kw)
+        return line
+
+    def test_dialog_bergerak_sah(self):
+        errors = tempo_errors(self._manifest_dialog(self._line()))
+        self.assertEqual(
+            [e for e in errors if "bergerak" in e or "bark" in e], [])
+
+    def test_dialog_diam_gagal(self):
+        line = self._line(motion="diam",
+                          moving_elements=["kamera"])
+        errors = tempo_errors(self._manifest_dialog(line))
+        self.assertTrue(any("bergerak" in e for e in errors), errors)
+
+    def test_bark_kontak_sah_dan_bukan_turn(self):
+        line = self._line(text="Lepas sekarang!", kind="bark",
+                          motion="grapple", distance="J0",
+                          start_sec=2.0, end_sec=3.0)
+        errors = tempo_errors(self._manifest_dialog(line))
+        self.assertEqual(
+            [e for e in errors if "bark" in e or "bergerak" in e], [])
+
+    def test_bark_panjang_gagal(self):
+        line = self._line(text="Lepas tanganku sekarang juga kawan",
+                          kind="bark", motion="grapple",
+                          distance="J0", start_sec=2.0, end_sec=4.0)
+        errors = tempo_errors(self._manifest_dialog(line))
+        self.assertTrue(any("bark" in e for e in errors), errors)
+
+    def test_dialog_penuh_jarak_rapat_gagal(self):
+        line = self._line(distance="J1")
+        errors = tempo_errors(self._manifest_dialog(line))
+        self.assertTrue(any("J3/J4" in e for e in errors), errors)
 
     def test_tanpa_gate_hanya_peringatan(self):
         m = manifest(None, tempo_gate=False)

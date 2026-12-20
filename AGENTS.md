@@ -105,9 +105,14 @@ di hulu diperbaiki di hulu, bukan ditambal edit.
   termasuk pilot+retake; still tidak terhitung; retake maks
   2×/scene sebelum eskalasi. Angka resmi: `contract/rules.yaml`.
 - Dialog per genre (matriks; angka datar hanya serial/tempur):
-  serial/tempur maks 2 baris/klip ≤8 kata/baris, dialog musuh
-  hanya jarak J3/J4 full-body celah terbaca, kontak dulu, pisah,
-  baru dialog; micro-drama non-tempur tepat 2 baris 6–9
+  serial/tempur maks 2 baris/klip ≤8 kata/baris, dialog penuh
+  hanya jarak J3/J4 full-body celah terbaca TETAPI sambil bergerak
+  (mengitari/kejar/menyerang/menghindar; aturan 2 dari 3 bergerak:
+  pembicara, lawan, kamera — skill `tempo-gerak-aksi`); bark
+  kontak ≤3 kata boleh J0-J4 dan menimpa kontak, bukan turn
+  dialog; dua tokoh diam berhadapan hanya untuk dialog dilarang
+  di klip aksi [DIGANTI: kontak dulu, pisah, baru dialog diam,
+  2026-12-20]; micro-drama non-tempur tepat 2 baris 6–9
   kata/klip (kecuali klip reaksi ditandai); Jalur A narasi
   ≤5 kata/baris maks 1 baris/scene. Detail: `narasi-micro-drama`.
 - Frame akhir klip N = anchor awal N+1. Rantai serial tidak

@@ -909,12 +909,19 @@ def check_manifest(manifest, manifest_path=None):
             for trans in beat.get("prop_transitions", []):
                 prop_transitions.add(trans.get("prop_id"))
             for line in beat.get("dialogue", []):
-                dialogue_turns += 1
+                # Dialog bergerak (skill tempo-gerak-aksi, v1.10.0):
+                # bark kontak <=3 kata adalah kategori sendiri, bukan
+                # turn dialog; dialog penuh tetap J3/J4 tetapi wajib
+                # bergerak (2 dari 3: pembicara, lawan, kamera).
+                line_kind = str(line.get("kind") or "dialog").strip().lower()
+                if line_kind != "bark":
+                    dialogue_turns += 1
                 lwhere = f"{bwhere} dialog {line.get('line_id', '?')}"
                 if line.get("line_id") in line_ids:
                     err(f"{lwhere}: line_id duplikat")
                 line_ids.add(line.get("line_id"))
-                total_dialogue_turns += 1
+                if line_kind != "bark":
+                    total_dialogue_turns += 1
                 norm_text = " ".join(normalize_tokens(
                     str(line.get("text", ""))))
                 if norm_text and not line.get("allow_repeat"):
@@ -943,7 +950,8 @@ def check_manifest(manifest, manifest_path=None):
                         wajib(f"{lwhere}: field dialog nyambung "
                               f"{field} kosong (uji 5 pintu)")
                 if episode_baru:
-                    if line.get("target_visible") is not True:
+                    if line_kind in ("dialog", "bark") and \
+                            line.get("target_visible") is not True:
                         err(f"{lwhere}: target_visible wajib true "
                             "(sasaran hadir terlihat saat baris diucapkan)")
                     if _blank(line.get("eyeline")):
@@ -1010,7 +1018,50 @@ def check_manifest(manifest, manifest_path=None):
                                 and (le - ls) < 2.4:
                             err(f"{lwhere}: baris {words} kata wajib "
                                 f"jendela >=2,4s, dapat {le - ls:g}s")
-                        dialogue_windows.append((lwhere, ls, le))
+                        if line_kind == "bark" and words > 3:
+                            err(f"{lwhere}: bark kontak {words} kata "
+                                "melebihi maks 3 kata (dialog bergerak)")
+                        if line_kind != "bark":
+                            dialogue_windows.append((lwhere, ls, le))
+                if project.get("tempo_gate"):
+                    _motions = {"mengitari", "menyerang", "menghindar",
+                                "grapple", "kejar_sejajar", "terlempar",
+                                "meluncur", "jatuh", "hold", "aksi_penuh"}
+                    if line_kind not in ("dialog", "bark", "batin",
+                                         "komunikasi"):
+                        err(f"{lwhere}: kind dialog bergerak wajib "
+                            "dialog|bark|batin|komunikasi, dapat "
+                            f"{line.get('kind')!r}")
+                    if _blank(line.get("kind")):
+                        err(f"{lwhere}: kind wajib saat tempo_gate=true "
+                            "(dialog bergerak)")
+                    if line.get("motion") not in _motions:
+                        err(f"{lwhere}: motion dialog bergerak wajib "
+                            f"salah satu {sorted(_motions)} (diam "
+                            f"dilarang), dapat {line.get('motion')!r}")
+                    _moving = line.get("moving_elements")
+                    if not isinstance(_moving, list) or len(
+                            set(_moving) & {"pembicara", "lawan",
+                                            "kamera"}) < 2:
+                        err(f"{lwhere}: moving_elements dialog bergerak "
+                            "wajib >=2 dari pembicara|lawan|kamera "
+                            "(aturan 2 dari 3 bergerak)")
+                    if _blank(line.get("camera_motion")):
+                        err(f"{lwhere}: camera_motion wajib saat "
+                            "tempo_gate=true (dialog bergerak)")
+                    _dist_line = line.get("distance")
+                    if line_kind == "dialog" and _dist_line not in (
+                            "J3", "J4"):
+                        err(f"{lwhere}: dialog penuh wajib jarak J3/J4 "
+                            f"sambil bergerak, dapat {_dist_line!r}")
+                    if line_kind == "bark" and _dist_line not in (
+                            "J0", "J1", "J2", "J3", "J4"):
+                        err(f"{lwhere}: bark wajib jarak J0-J4, dapat "
+                            f"{_dist_line!r}")
+                    if line_kind == "bark" and len(normalize_tokens(
+                            str(line.get("text", "")))) > 3:
+                        err(f"{lwhere}: bark kontak melebihi maks 3 "
+                            "kata (dialog bergerak)")
         if beats and abs(cursor - CLIP_DURATION) > 1e-9:
             err(f"{where}: timeline berakhir {cursor:g}s, harus tepat {CLIP_DURATION:g}s")
         if dialogue_turns > 2:

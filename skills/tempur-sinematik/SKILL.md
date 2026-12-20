@@ -1127,8 +1127,14 @@ Rasio episode n klip (checker, persis): klip kontak
 
 Pola beat baku:
 1. **Serangan** yang menciptakan pertanyaan/kebutuhan info.
-2. **Jeda napas dialog sebab** antar-pertukaran: jarak terbuka,
-   senjata menahan, eyeline ke sasaran. Musuh membocorkan aturan
+2. **Jeda napas dialog sebab** antar-pertukaran: jarak terbuka
+   J3/J4 tetapi badan tetap bergerak (mengitari, kejar sejajar,
+   menyerang/menghindar; aturan 2 dari 3 bergerak di skill
+   `tempo-gerak-aksi`), senjata menahan, eyeline ke sasaran.
+   Jeda napas bukan berhenti: dua tokoh diam berhadapan hanya
+   untuk dialog dilarang di klip aksi. Bark kontak <=3 kata
+   boleh saat grapple/kontak dan bukan turn dialog
+   [DIGANTI: pisah lalu dialog diam, 2026-12-20]. Musuh membocorkan aturan
    karena sombong/menagih; sekutu memperingatkan kelemahan yang
    baru terlihat; hero menyebut nama/harga/misi spesifik.
 3. **Serangan balasan** yang membuktikan atau membantah dialog

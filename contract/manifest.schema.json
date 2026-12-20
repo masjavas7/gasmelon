@@ -207,7 +207,48 @@
      "minLength": 1
     },
     "distance": {
-     "$ref": "#/$defs/dialogueDistance"
+     "$ref": "#/$defs/distance",
+     "description": "Dialog penuh wajib J3/J4 sambil bergerak; bark kontak boleh J0-J4 maks 3 kata. Checker menegakkan per kind saat tempo_gate=true."
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "dialog",
+      "bark",
+      "batin",
+      "komunikasi"
+     ]
+    },
+    "motion": {
+     "type": "string",
+     "enum": [
+      "mengitari",
+      "menyerang",
+      "menghindar",
+      "grapple",
+      "kejar_sejajar",
+      "terlempar",
+      "meluncur",
+      "jatuh",
+      "hold",
+      "aksi_penuh"
+     ]
+    },
+    "moving_elements": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "string",
+      "enum": [
+       "pembicara",
+       "lawan",
+       "kamera"
+      ]
+     }
+    },
+    "camera_motion": {
+     "type": "string",
+     "minLength": 1
     },
     "start_sec": {
      "type": "number",

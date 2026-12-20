@@ -201,7 +201,60 @@ generate; tempo tidak dinegosiasikan di prompt.
    sebelum batch: klip dengan dampak + lompat skala + hold dalam
    10 detik adalah pilot yang jujur untuk tempo ini.
 
-## 6. QC tempo sesudah generate
+## 6. Dialog bergerak — adegan tidak berhenti untuk bicara
+
+Bottleneck lama: dialog wajib pisah ke J3/J4 lalu dua tokoh diam
+berhadapan, sehingga aksi berhenti tiap ada baris. Amendemen
+2026-12-20 (keputusan pemilik): dialog dipindah ke dalam gerakan.
+
+**Aturan 2 dari 3 bergerak.** Saat baris terucap, minimal dua
+dari tiga ini bergerak: badan pembicara, badan lawan, kamera.
+Dua tokoh diam berhadapan hanya untuk dialog = gagal di klip
+aksi, kecuali hold yang ditandai dan <=3 detik.
+
+Kategori baris (`kind` di manifest, ditegakkan checker saat
+`tempo_gate=true`):
+
+| kind | Jarak | Batas | Gerakan sah |
+|---|---|---|---|
+| `dialog` | J3/J4 | <=8 kata tempur, <=2,0 dtk | mengitari, kejar sejajar, menyerang, menghindar, terlempar, meluncur |
+| `bark` | J0-J4 | <=3 kata, bukan turn dialog | grapple, menyerang, menghindar, jatuh; boleh menimpa kontak |
+| `batin`/`komunikasi` | bebas | hemat, info panjang saja | aksi penuh jalan terus, kamera bergerak |
+
+Pola baku, urut aman untuk generator:
+1. **Mengitari:** tetap J3 tetapi berjalan melingkar saling
+   mengawasi, kamera orbit. Pengganti langsung diam berhadapan.
+2. **Terpotong dampak:** kalimat mulai sebelum serangan, terpotong
+   tangkisan/tabrak, selesai sesudahnya; dua baris sebab-akibat,
+   bukan satu baris panjang di jeda.
+3. **Tanya-jawab lintas gerakan:** A bicara sambil menyerang, B
+   menjawab sambil menghindar/terlempar. Potongan mengikuti yang
+   bergerak, bukan two-shot diam.
+4. **Bark kontak:** seruan 1-3 kata saat grapple/kontak; mulut
+   tidak wajib lip-sync sempurna di tengah blur.
+5. **Grapple berbisik:** badan terkunci tetapi berjuang (kaki
+   bergeser, debu naik), kamera orbit dekat, ancaman pelan.
+6. **Kejar sejajar:** berlari/terbang searah berdampingan sambil
+   bicara, kamera tracking samping, wajah profil terbaca.
+7. **Jawaban berupa aksi:** ejekan dijawab serangan, pertanyaan
+   dijawab bukti visual. Separuh dialog hilang, tempo naik.
+
+Field wajib tiap baris saat `tempo_gate=true`: `kind`, `motion`
+(mengitari|menyerang|menghindar|grapple|kejar_sejajar|terlempar|
+meluncur|jatuh|hold|aksi_penuh), `moving_elements` minimal 2
+dari pembicara|lawan|kamera, `camera_motion`, dan `distance`.
+Checker menolak motion diam, moving_elements <2, bark >3 kata,
+dan dialog penuh di luar J3/J4. Uji 5 pintu dan speaker-lock
+tetap berlaku: wajah pembicara terbaca di awal/akhir baris, blur
+di anggota badan, bukan di wajah. Lip-sync saat bergerak adalah
+risiko pilot klip pertama, bukan janji.
+
+Contoh klip 10 detik: 0-2 lawan bicara sambil mengejar tokoh
+yang meluncur; 2-5 grapple + bark kontak; 5-7 pisah ke J3 sambil
+mengitari, jawaban dialog; 7-9 serangan balasan sebagai akibat;
+9-10 hold napas. Tiga baris terucap, nol detik adegan berhenti.
+
+## 7. QC tempo sesudah generate
 
 - Ukur klip hasil dengan `tools/motion_index.py`; bandingkan
   per segmen dengan peta gerak rencana. Motion jauh di bawah
@@ -215,7 +268,7 @@ generate; tempo tidak dinegosiasikan di prompt.
   perubahan skala, durasi hold, motion index per segmen, dan
   versi skill dari `skills.lock.json`.
 
-## 7. Batas kejujuran
+## 8. Batas kejujuran
 
 - Timestamp dari video tanpa timecode adalah ± toleransi yang
   dinyatakan; jangan menulis presisi palsu.
