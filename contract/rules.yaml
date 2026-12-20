@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.0.1"
+version: "1.2.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -62,3 +62,23 @@ ensemble:
 qc:
   red_blocks_delivery: true
   yellow_requires_numeric_warning: true
+
+# Gerbang bible + kejelasan cerita (v1.1.0, evaluasi episode
+# blockbuster 2026-12-20): bible_gate mewajibkan master bible +
+# sheet semua aset; story_clarity_gate mewajibkan world_rule dan
+# antagonist_justice dibawa dialog 3 klip pertama, >=1 beat
+# keraguan hero, dan kemenangan pendukung pada episode >=6 klip.
+# Ledger character_state injuries/damage monoton; hilang hanya
+# lewat beat heals. Limiter rakit ceiling -2,5 dBTP.
+story_clarity:
+  carrier_max_clip_index: 3
+  supporting_win_min_clips: 6
+bible:
+  sheet_required_all_assets: true
+audio:
+  limiter_ceiling_dbtp: -2.5
+  dialogue_buried_below_integrated_lu: 6.0
+
+# v1.2.0: dialogue_alive_gate (pertukaran dua pembicara +
+# baris biasa wajib episode >=6 klip, subteks diperingatkan);
+# fase bible+sheet sebelum naskah; rubrik_episode.py.

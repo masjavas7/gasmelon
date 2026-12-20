@@ -320,6 +320,10 @@ def main(argv=None) -> int:
                     help="lewati loudnorm dua tahap + verifikasi audio final")
     ap.add_argument("--subtitle", type=Path, default=None,
                     help="file .srt dibakar safe-zone di atas watermark")
+    ap.add_argument("--subtitle-auto", type=Path, default=None,
+                    metavar="MANIFEST",
+                    help="bangkitkan SRT dari dialog manifest (offset "
+                         "10 dtk/klip) lalu bakar seperti --subtitle")
     ap.add_argument("--watermark", default=wm.MAIN_TEXT,
                     help=f"teks watermark bold (default {wm.MAIN_TEXT!r})")
     ap.add_argument("--kredit", default=None,
@@ -354,6 +358,25 @@ def main(argv=None) -> int:
     if args.tanpa_watermark:
         args.kredit_url = None
 
+    if args.subtitle_auto and not args.subtitle:
+        import json as _j
+        _m = _j.loads(args.subtitle_auto.read_text(encoding="utf-8"))
+        def _ts(t):
+            return (f"{int(t//3600):02d}:{int(t%3600//60):02d}:"
+                    f"{t%60:06.3f}").replace(".", ",")
+        _lines, _n = [], 0
+        for _ci, _clip in enumerate(_m.get("clips", [])):
+            for _beat in _clip.get("beats", []) or []:
+                for _l in _beat.get("dialogue", []) or []:
+                    _n += 1
+                    _off = _ci * 10.0
+                    _lines.append(f"{_n}\n{_ts(_off+float(_l.get('start_sec',0)))}"
+                                  f" --> {_ts(_off+float(_l.get('end_sec',0)))}\n"
+                                  f"{_l.get('text','')}\n")
+        args.subtitle = args.out.with_suffix(".auto.srt")
+        args.subtitle.parent.mkdir(parents=True, exist_ok=True)
+        args.subtitle.write_text("\n".join(_lines), encoding="utf-8")
+        print(f"Subtitle otomatis: {args.subtitle} ({_n} baris)")
     clips = list(args.klip)
     if args.folder:
         clips += sorted(args.folder.glob("klip*.mp4"))

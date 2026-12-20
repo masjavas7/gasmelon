@@ -32,7 +32,7 @@ TRUE_PEAK_MAX = -1.0
 LUFS_WARN_MIN, LUFS_WARN_MAX = -18.0, -10.0
 TRUE_PEAK_WARN_MAX = 0.0
 # Headroom limiter saat ingest/rakit agar encode AAC tidak menembus TP.
-LIMITER_CEILING_DBTP = -1.5
+LIMITER_CEILING_DBTP = -2.5  # Episode blockbuster 2026-12-20: -1,5 masih tembus TP 0,09 sesudah AAC
 
 MODES = ("final", "klip-mentah")
 
@@ -143,6 +143,30 @@ def loudnorm_filter(measured: dict, target_lufs: float = TARGET_LUFS,
     else:
         base = f"loudnorm=I={target_lufs:g}:TP={ceiling_dbtp:g}:LRA=11"
     return f"{base},alimiter=limit={limit_linear:.4f},aresample=48000"
+
+
+def measure_dialogue_windows(path, windows):
+    """Ukur LUFS tiap jendela dialog [(start,end,label)] via loudnorm
+    per segmen. Kembalikan list dict + status tenggelam bila jendela
+    >6 LU di bawah integrated file (bukti produksi 2026-12-20: 4/12 dialog
+    tenggelam walau integrated sehat)."""
+    integrated = measure_loudness(path)["integrated_lufs"]
+    out = []
+    for start, end, label in windows:
+        p = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-nostdin", "-ss", str(start),
+             "-to", str(end), "-i", str(path), "-vn",
+             "-af", "loudnorm=print_format=json", "-f", "null", "-"],
+            capture_output=True, text=True)
+        m = re.search(r'\{\s*"input_i".*?\}', p.stderr, re.S)
+        ln = json.loads(m.group(0)) if m else {}
+        lufs = _finite(ln.get("input_i"))
+        buried = (lufs is None or integrated is None
+                  or lufs < integrated - 6.0)
+        out.append({"label": label, "start": start, "end": end,
+                    "lufs": lufs, "integrated_lufs": integrated,
+                    "status": "TENGGELAM" if buried else "LULOS"})
+    return out
 
 
 if __name__ == "__main__":

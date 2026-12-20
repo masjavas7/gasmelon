@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.2.0 — 2026-12-20
+
+Koreksi hulu-ke-hilir dari analisis tajam film 2 menit
+(dialog benar tetapi belum hidup 5,5/10), agar film
+berikutnya profesional sejak bible, bukan ditambal edit:
+
+- Fase produksi diurutkan ulang: master bible + character
+  sheet (fase 1) sebelum naskah (fase 2).
+- `dialogue_alive_gate`: episode >=6 klip wajib pertukaran
+  dua pembicara + baris biasa/manusiawi; subteks
+  diperingatkan. Skill narasi-micro-drama: bagian Dialog Hidup.
+- `tools/rubrik_episode.py`: skor kesiapan dramatis 8 dimensi
+  dari manifest sebelum generate.
+
+## 1.1.0 — 2026-12-20
+
+Dari evaluasi produksi episode blockbuster 12 klip (58 lolos /
+34 sebagian / 8 gagal); tiap kegagalan jadi gerbang:
+
+- Skill baru `bible-master`: master bible + character sheet
+  semua tokoh/grup/lokasi/properti sebagai gerbang fase sebelum
+  naskah/manifest/generate; QC siluet anti-tertukar.
+- Checker: `bible_gate` (master bible + sheet semua aset),
+  `story_clarity_gate` (world_rule + antagonist_justice dibawa
+  dialog 3 klip pertama, beat keraguan hero, kemenangan
+  pendukung), ledger `character_state` injuries/damage monoton,
+  `group_lock.headcount_exact`, jembatan zona pada Join
+  Contract, peringatan 16:9 tanpa crop_plan. Character-lock
+  menerima group_sheet.
+- Audio: limiter ceiling -2,5 dBTP (rakit sebelumnya tembus
+  true peak), `measure_dialogue_windows` mendeteksi dialog
+  tenggelam >6 LU di bawah integrated.
+- Rakit: `--subtitle-auto MANIFEST` membangkitkan SRT dari
+  dialog manifest. Safe-zone: pratinjau crop916 dari master
+  16:9. Voice report: sebaran level per pembicara.
+
 ## 1.0.1 — 2026-12-20
 
 Audit konsistensi + perbaikan gerbang (keputusan kanonis tercatat

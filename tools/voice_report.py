@@ -166,6 +166,7 @@ def load_lines(path: Path) -> list[dict]:
             "teks": str(get("teks", "text", "dialog", "narasi") or ""),
             "start": float(get("start", "mulai")) if get("start", "mulai") is not None else None,
             "end": float(get("end", "selesai")) if get("end", "selesai") is not None else None,
+            "speaker": str(get("speaker", "speaker_id", "pembicara") or ""),
             "emosional": str(emo).lower() in ("1", "true", "ya", "yes") if emo is not None else False,
             "timing_perkiraan": False,
         })
@@ -282,6 +283,15 @@ def main() -> int:
                      if words and ln["durasi"] > 0 else None)
         ln["sunyi"] = ln["rms_aktif_db"] == -math.inf or ln["peak_db"] < -40.0
 
+    # Konsistensi per pembicara: sebaran level antar-baris speaker sama.
+    _by_speaker = {}
+    for ln in lines:
+        if ln.get("speaker") and not ln["sunyi"]:
+            _by_speaker.setdefault(ln["speaker"], []).append(ln["rms_aktif_db"])
+    speaker_spread = {k: round(max(v) - min(v), 1)
+                      for k, v in _by_speaker.items() if len(v) > 1}
+    for ln in lines:
+        ln["speaker_spread_db"] = speaker_spread.get(ln.get("speaker"))
     audible = [ln for ln in lines if not ln["sunyi"]]
     ref_db = (statistics.median(ln["rms_aktif_db"] for ln in audible)
               if audible else None)

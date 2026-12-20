@@ -710,3 +710,16 @@ Agar cerita tidak terasa berbelit-belit atau hanya dipahami pembaca bible (pelaj
 - **Uji penonton awam:** sesudah klip 3, 6, 9, dan 12 penonton
   baru bisa menyebut siapa menginginkan apa, siapa menghalangi,
   dan apa harga kegagalannya. Bila tidak, naskah diperbaiki.
+
+## DIALOG HIDUP (koreksi evaluasi 2026-12-20)
+
+Dialog yang benar belum tentu hidup. Dua belas baris slogan
+satu arah menyampaikan plot tetapi tidak menghidupkan relasi.
+Episode >=6 klip wajib: (1) minimal satu pertukaran
+tanya-jawab dua pembicara yang mengubah keputusan, bukan dua
+slogan berurutan; (2) minimal satu baris biasa/manusiawi
+sebelum baris besar — kontras yang membuat baris besar
+meledak; (3) baris kunci ber-subteks: yang dikatakan tidak
+sama persis dengan yang dimaksud. Delivery dibedakan per
+tokoh di voice bible; register deklarasi seragam untuk semua
+tokoh adalah cacat naskah. Ditegakkan `dialogue_alive_gate`.

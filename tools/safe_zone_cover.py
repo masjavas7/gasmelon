@@ -174,7 +174,16 @@ def process(path, outdir):
     tile = make_tile(img)
     sheet = contact_sheet(overlay, crop34, tile,
                           f"{stem}  ({img.width}x{img.height})")
+    # Pratinjau crop vertikal 9:16 dari master apa pun (uji safe-zone
+    # distribusi Reels/TikTok sebelum generate, bukan sesudah).
+    cw = int(img.height * 9 / 16)
+    if cw < img.width:
+        x0 = (img.width - cw) // 2
+        crop916 = make_overlay(img.crop((x0, 0, x0 + cw, img.height)))
+    else:
+        crop916 = overlay
     outputs = {
+        "crop916": crop916,
         "safezone": overlay,
         "crop34": crop34,
         "tile120": tile,

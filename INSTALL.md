@@ -36,7 +36,7 @@ installer Python yang sama.
    `gerbang-janji-produksi-video`, `kompilator-narasi-prompt`,
    `micro-drama-sinematik`, `motion-control-referensi`,
    `narasi-micro-drama`, `orkestrasi-worker-paralel`,
-   `reverse-engineering`, `serial-pahlawan`,
+   `reverse-engineering`, `serial-pahlawan`, `bible-master`,
    `standar-produksi-video`, `sutradara-film`, `tempur-sinematik`.
 4. Verifikasi hash hasil salin, jalankan
    `tools/validate_skills.py` dan smoke test

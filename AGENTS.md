@@ -45,6 +45,7 @@ Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
 | produksi lambat/paralel/worker | `orkestrasi-worker-paralel` | skill domain tugasnya |
 | episode hidup/latar jangan sama/shot list | `sutradara-film` | `narasi-micro-drama`; `serial-pahlawan` bila serial |
 | episode berikutnya/tokoh serial sama | `serial-pahlawan` | `sutradara-film`, `tempur-sinematik`, `kompilator-narasi-prompt` |
+| master bible/character sheet tokoh baru | `bible-master` | `sutradara-film`, `serial-pahlawan` |
 | perbaiki/tambah aturan skill | skill pemilik aturan | perbarui routing + CHANGELOG bersamaan |
 
 Tie-break: `serial-pahlawan` > `motion-control-referensi` >
@@ -52,7 +53,7 @@ Tie-break: `serial-pahlawan` > `motion-control-referensi` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
-Daftar skill lengkap: `gerbang-audio-narasi`,
+Daftar skill lengkap: `bible-master`, `gerbang-audio-narasi`,
 `gerbang-janji-produksi-video`, `kompilator-narasi-prompt`,
 `micro-drama-sinematik`, `motion-control-referensi`,
 `narasi-micro-drama`, `orkestrasi-worker-paralel`,
@@ -61,13 +62,20 @@ Daftar skill lengkap: `gerbang-audio-narasi`,
 
 ## Fase 0–10 (tidak dilompati)
 
-0 brief tertulis → 1 naskah → 2 bible canon terkunci →
-3 shot list/blocking → 4 manifest + `tools/check_prompts.py`
+0 brief tertulis → 1 master bible + character sheet semua
+tokoh/grup/lokasi/properti (`bible-master`, gerbang gaya) →
+2 naskah (dialog hidup: pertukaran tanya-jawab, baris biasa
+sebelum baris besar, subteks) → 3 shot list/blocking →
+4 manifest (`bible_gate` + `story_clarity_gate` +
+`dialogue_alive_gate` menyala) + `tools/check_prompts.py`
 hijau + prompt render + hash → 5 pilot klip risiko terbesar →
 vonis pemilik → 6 generate batch dalam kuota, rantai frame
-serial → 7 QC mentah per klip → 8 edit/grade/audio gate/
-subtitle → 9 QC final berangka → 10 paket posting + pembaruan
-bible. Kegagalan kembali ke fase pemiliknya.
+serial → 7 QC mentah per klip (frame, dialog per jendela,
+transkrip) → 8 edit/grade/audio gate/subtitle otomatis/motif
+musik → 9 QC final berangka + rubrik episode → 10 paket
+posting (thumbnail, vertikal teruji) + pembaruan bible.
+Kegagalan kembali ke fase pemiliknya; cacat hilir yang lahir
+di hulu diperbaiki di hulu, bukan ditambal edit.
 
 ## Gerbang mutlak
 

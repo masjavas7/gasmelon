@@ -1378,9 +1378,11 @@ def check_manifest(manifest, manifest_path=None):
             role = str(asset.get("reference_role") or "").lower()
             if "crowd" in role or "silhouette" in role:
                 continue
-            if not str(asset.get("reference_file") or "").strip():
+            sheet = (asset.get("reference_file") or asset.get("group_sheet")
+                     or asset.get("character_sheet"))
+            if not str(sheet or "").strip():
                 errors.append(
-                    f"assets.{aid}: wajib reference_file (sheet tokoh) saat character_lock_gate=true"
+                    f"assets.{aid}: wajib reference_file/group_sheet (sheet tokoh) saat character_lock_gate=true"
                 )
             if not str(asset.get("sha256") or "").strip():
                 errors.append(
@@ -2168,6 +2170,126 @@ def check_manifest(manifest, manifest_path=None):
             "mode chain/storyboard, dan continuity lock tidak "
             "ditegakkan checker. Episode baru wajib "
             "continuity_gate=true (riset kontinuitas 2026-12-19)")
+
+    # --- Gerbang dialog hidup (evaluasi 2026-12-20: 12 slogan
+    # satu arah = dialog benar tetapi belum hidup) ---
+    if project.get("dialogue_alive_gate"):
+        _all_lines = [(c, l) for c in clips
+                      for b in (c.get("beats") or []) if isinstance(b, dict)
+                      for l in (b.get("dialogue") or []) if isinstance(l, dict)]
+        _exchange = any(
+            len({l.get("speaker_id") for b in (c.get("beats") or [])
+                 if isinstance(b, dict)
+                 for l in (b.get("dialogue") or []) if isinstance(l, dict)}) >= 2
+            for c in clips)
+        if len(clips) >= 6 and not _exchange:
+            errors.append("dialogue_alive_gate: tidak ada satu pun klip "
+                          "pertukaran dua pembicara; dialog satu arah "
+                          "adalah slogan, bukan percakapan")
+        if len(clips) >= 6 and not any(
+                (c.get("story") or {}).get("ordinary_line") for c in clips):
+            errors.append("dialogue_alive_gate: wajib >=1 baris biasa/"
+                          "manusiawi (story.ordinary_line) sebelum baris "
+                          "besar agar kontras bekerja")
+        if len(clips) >= 6 and not any(l.get("subtext") for _, l in _all_lines):
+            warnings.append("dialogue_alive_gate: tidak ada baris ber-subteks; "
+                            "yang dikatakan selalu sama dengan yang dimaksud")
+
+    # --- Gerbang bible + kejelasan cerita (evaluasi episode blockbuster,
+    # 2026-12-20): master bible & character sheet sebelum naskah,
+    # aturan dunia + keadilan antagonis dibawa dialog awal, ledger
+    # luka berakibat, keraguan hero, kemenangan pendukung. Opt-in
+    # project.bible_gate / project.story_clarity_gate.
+    if project.get("bible_gate"):
+        bible = project.get("master_bible")
+        if not isinstance(bible, dict) or _blank(bible.get("file")):
+            err("project.master_bible.file wajib saat bible_gate=true; "
+                "master bible dibuat sebelum naskah/manifest")
+        for aid, asset in assets.items():
+            if not isinstance(asset, dict):
+                continue
+            sheet = (asset.get("reference_file") or asset.get("group_sheet")
+                     or asset.get("location_sheet") or asset.get("prop_sheet")
+                     or asset.get("character_sheet"))
+            if _blank(sheet):
+                err(f"assets.{aid}: wajib sheet (character/group/location/"
+                    "prop) saat bible_gate=true; sheet dibuat sebelum generate")
+            elif _blank(asset.get("sha256")):
+                err(f"assets.{aid}: wajib sha256 sheet saat bible_gate=true")
+    if project.get("story_clarity_gate"):
+        early_lines = {}
+        for ci, clip in enumerate(clips[:3]):
+            for beat in clip.get("beats", []) or []:
+                if isinstance(beat, dict):
+                    for line in beat.get("dialogue", []) or []:
+                        if isinstance(line, dict) and line.get("line_id"):
+                            early_lines[line["line_id"]] = ci
+        for field in ("world_rule", "antagonist_justice"):
+            spec = project.get(field)
+            if not isinstance(spec, dict) or _blank(spec.get("statement")):
+                err(f"project.{field}.statement wajib saat "
+                    "story_clarity_gate=true")
+            elif spec.get("carrier_line_id") not in early_lines:
+                err(f"project.{field}.carrier_line_id "
+                    f"{spec.get('carrier_line_id')!r} wajib dialog di "
+                    "3 klip pertama; aturan tersirat visual tidak cukup")
+        doubt = [c for c in clips if isinstance(c.get("story"), dict)
+                 and c["story"].get("hero_doubt_beat")]
+        if not doubt:
+            err("story_clarity_gate: wajib >=1 klip story.hero_doubt_beat; "
+                "hero yang tak pernah ragu membuat pilihan tak terasa berat")
+        wins = [c for c in clips if isinstance(c.get("story"), dict)
+                and c["story"].get("supporting_win_beat")]
+        if len(clips) >= 6 and not wins:
+            err("story_clarity_gate: episode >=6 klip wajib >=1 "
+                "story.supporting_win_beat; pendukung tanpa kemenangan "
+                "terasa dekorasi")
+        if _blank(project.get("audio_motif")):
+            warnings.append("project.audio_motif kosong; tanpa motif musik "
+                            "emosi klimaks bertumpu efek saja")
+    # Ledger luka/kerusakan: monoton antar-klip bila dinyatakan.
+    _prev_state = {}
+    for clip in clips:
+        state = clip.get("character_state")
+        if not isinstance(state, dict):
+            continue
+        healed = set()
+        for beat in clip.get("beats", []) or []:
+            if isinstance(beat, dict):
+                for h in beat.get("heals", []) or []:
+                    healed.add(str(h))
+        for aid, spec in state.items():
+            if not isinstance(spec, dict):
+                continue
+            for kind in ("injuries", "damage"):
+                now = set(spec.get(kind) or [])
+                gone = _prev_state.get((aid, kind), set()) - now
+                for item in sorted(gone):
+                    if item not in healed and f"{aid}:{item}" not in healed:
+                        err(f"clip {clip.get('clip_id')}: {kind} {item!r} "
+                            f"pada {aid} hilang tanpa beat heals; luka "
+                            "wajib berakibat/berlanjut")
+                _prev_state[(aid, kind)] = now
+    # Jumlah figuran persis.
+    for aid, asset in assets.items():
+        if isinstance(asset, dict) and isinstance(asset.get("group_lock"), dict):
+            n = asset["group_lock"].get("headcount_exact")
+            if n is not None and (not isinstance(n, int) or isinstance(n, bool) or n <= 0):
+                err(f"assets.{aid}: group_lock.headcount_exact wajib bilangan positif")
+            elif isinstance(n, int) and f"exactly {n}" not in str(asset.get("passport") or "").lower():
+                warnings.append(f"assets.{aid}: passport belum memuat 'exactly {n}' "
+                                "sesuai group_lock.headcount_exact")
+    # Jembatan geografis antar-zona.
+    for j, join in enumerate(manifest.get("joins") or [], 1):
+        if isinstance(join, dict) and join.get("zone_change"):
+            bridge = str(join.get("bridge") or "").lower()
+            if "establishing" not in bridge and _blank(join.get("sound_bridge")):
+                err(f"joins[{j}]: zone_change wajib bridge establishing "
+                    "atau sound_bridge; lompatan zona tanpa jembatan "
+                    "membingungkan orientasi")
+    if episode_baru and fmt.get("aspect_ratio") == "16:9" and not capability.get("crop_plan"):
+        warnings.append("format 16:9 tanpa capability.crop_plan; safe-zone "
+                        "vertikal 9:16 belum direncanakan/diuji")
 
     return errors, warnings
 

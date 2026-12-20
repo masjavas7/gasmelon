@@ -30,6 +30,7 @@ Detail: `INSTALL.md`.
 | `narasi-micro-drama` | Mesin cerita dan dialog sebelum prompt |
 | `micro-drama-sinematik` | Produksi drama vertikal dialog-led |
 | `serial-pahlawan` | Serial bersambung, tokoh terkunci antar-episode |
+| `bible-master` | Master bible + character sheet sebelum naskah/manifest |
 | `sutradara-film` | Progresi lokasi, shot, blocking, intensitas |
 | `tempur-sinematik` | Koreografi duel dan jarak tempur J0–J4 |
 | `kompilator-narasi-prompt` | Manifest sumber kebenaran, checker, renderer |
