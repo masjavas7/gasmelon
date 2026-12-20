@@ -32,13 +32,14 @@ installer Python yang sama.
    `skills.lock.json`; tidak cocok = berhenti sebelum menyalin.
 2. Cadangkan skill lama ke `.<nama>.bak-<timestamp>` di folder
    tujuan (tidak menghapus).
-3. Salin 20 skill: `anime-sinematik`, `bible-master`,
+3. Salin 21 skill: `anime-sinematik`, `bible-master`,
    `finishing-film`, `folklore-epik`,
    `gerbang-audio-narasi`, `gerbang-janji-produksi-video`,
    `komedi-laga`, `kompilator-narasi-prompt`,
    `micro-drama-sinematik`, `motion-control-referensi`,
    `narasi-micro-drama`, `orkestrasi-worker-paralel`,
-   `reverse-engineering`, `serial-pahlawan`,
+   `realisme-sinematik`, `reverse-engineering`,
+   `serial-pahlawan`,
    `standar-produksi-video`, `superhero-sinematik`,
    `sutradara-film`, `sutradara-lintas-genre`,
    `tempo-gerak-aksi`, `tempur-sinematik`.

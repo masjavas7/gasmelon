@@ -25,6 +25,36 @@ ber-gate, tidak ada fase yang dilompati; (3) tokoh selalu
 orisinal atau berlisensi sah (`ip_status` ditegakkan checker);
 (4) manifest diperiksa mesin sebelum kuota generate terbakar.
 
+## Protokol wajib generate (gerbang sebelum kuota terbakar)
+
+Sebelum generate gambar/video pertama pada tugas apa pun,
+agent WAJIB:
+
+1. Membaca ulang aturan repo ini — file ini utuh,
+   `contract/rules.yaml`, skill genre terpilih,
+   `realisme-sinematik` (klip fotorealistik), dan
+   `standar-produksi-video` bagian relevan — dan mentaatinya.
+   Aturan repo banyak; yang gagal bukan aturannya, melainkan
+   agent yang tidak membacanya saat generate. Bukti:
+   `docs/PELAJARAN-2026-12-20-PILOT-TEXT-ONLY.md`.
+2. Menyusun prompting dulu sampai tuntas: manifest lengkap,
+   `tools/check_prompts.py` hijau, prompt hasil render
+   `tools/compile_prompts.py`. Prompt karangan bebas di luar
+   manifest dilarang.
+3. Menyiapkan semua bahan dulu: `reference_file` + sha256 +
+   `human_design` tiap tokoh; keyframe foto realistis per klip
+   tokoh lolos QC mata 8 aspek (`keyframe_qc`,
+   `approved_by`/`approved_at`).
+4. Baru generate: klip tokoh fotorealistik hanya
+   `generate_mode: image_to_video`, satu shot, satu gerakan
+   utama, bahasa kamera nyata.
+
+DILARANG KERAS: text-to-video murni klip tokoh fotorealistik;
+generate sebelum prompt+bahan siap; membakar kuota coba-coba
+tanpa gate; mengakali penolakan checker/compiler (termasuk
+`--force`). Kuota yang terbakar untuk klip yang pasti gagal
+adalah kegagalan agent, bukan kegagalan generator.
+
 ## Presedensi
 
 1. Keselamatan dan izin pemilik pada tugas ini.
@@ -85,6 +115,7 @@ validator DAG: `contract/skills.registry.yaml`,
 | komedi laga/insert lokal/fisika kartun | `komedi-laga` | `tempur-sinematik`, `tempo-gerak-aksi`, `kompilator-narasi-prompt` |
 | anime/anime live-action/energi aura | `anime-sinematik` | `tempur-sinematik`, `sutradara-film`, `kompilator-narasi-prompt` |
 | superhero/supervillain/orang biasa melawan | `superhero-sinematik` | `tempur-sinematik`, `kompilator-narasi-prompt`, kedua gerbang |
+| realistis/fotorealistik/jangan terlihat AI/keyframe | `realisme-sinematik` | `bible-master`, `kompilator-narasi-prompt`, kedua gerbang |
 | perbaiki/tambah aturan skill | skill pemilik aturan | perbarui routing + CHANGELOG bersamaan |
 
 Tie-break: `serial-pahlawan` > `motion-control-referensi` >
@@ -93,12 +124,13 @@ Tie-break: `serial-pahlawan` > `motion-control-referensi` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
-Daftar skill lengkap (20): `anime-sinematik`, `bible-master`,
+Daftar skill lengkap (21): `anime-sinematik`, `bible-master`,
 `finishing-film`, `folklore-epik`, `gerbang-audio-narasi`,
 `gerbang-janji-produksi-video`, `komedi-laga`,
 `kompilator-narasi-prompt`, `micro-drama-sinematik`,
 `motion-control-referensi`, `narasi-micro-drama`,
-`orkestrasi-worker-paralel`, `reverse-engineering`,
+`orkestrasi-worker-paralel`, `realisme-sinematik`,
+`reverse-engineering`,
 `serial-pahlawan`, `standar-produksi-video`,
 `superhero-sinematik`, `sutradara-film`,
 `sutradara-lintas-genre`, `tempo-gerak-aksi`,

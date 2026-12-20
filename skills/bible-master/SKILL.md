@@ -72,6 +72,23 @@ akibat) semuanya lahir di bible yang belum lengkap.
 - Sheet lolos = file + sha256 masuk manifest; ganti sheet =
   versi baru, hash baru, pilot ulang klip tersulit tokoh itu.
 
+## Sheet fotorealistik (mode `realism_mode: fotorealistik`)
+
+Bila proyek/genre mengadopsi `realisme-sinematik`, sheet tokoh
+fotorealistik bukan sheet stilisasi: isinya **foto keyframe lolos
+mata pemilik** (file + sha256 + siapa menyetujui + kapan, tercatat di
+bible/manifest) ditambah **ciri manusiawi stabil** tertulis (umur
+terbaca, wajah/asimetri wajar, kulit hidup, dua-tiga ciri khas
+manusiawi) dan **pakaian terkunci** persisnya (kain, warna, noda,
+cara digulung/dipakai; tanpa teks/logo pada pakaian). Sheet
+stilisasi (panel kartun/anime, emblem fantasi, material makhluk)
+hanya sah untuk genre non-realisme; memakainya sebagai referensi
+tokoh fotorealistik adalah cacat hulu. Setiap tokoh yang muncul
+berulang — termasuk rival/villain — wajib sheet fotorealistiknya
+sendiri; tokoh tanpa aset dikarang generator menjadi arketipe
+generik. Desain manusia biasa dan gate IP visual pra-generate
+mengikuti `realisme-sinematik` Bagian 2.
+
 ## Urutan fase
 
 Bible -> sheet semua tokoh/zona -> naskah -> manifest

@@ -14,10 +14,16 @@
         "safe_zone_pct": 80
       }
     },
-    "style_lock": "Photorealistic Indonesian folklore cinema, misty rice terraces at dawn, moss-covered stone giant, natural skin, fine film grain",
+    "style_lock": "Photorealistic Indonesian rice field at dawn, ordinary giant man in faded blue work shirt, documentary witness camera, natural uneven morning light, fine film grain",
     "negative_lock": [
       "cartoon",
-      "flat lighting",
+      "anime",
+      "CGI render",
+      "plastic skin",
+      "statue",
+      "stone body",
+      "glowing eyes",
+      "aura",
       "text overlay",
       "watermark"
     ],
@@ -68,7 +74,19 @@
         "poster tokoh orisinal"
       ],
       "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
-    }
+    },
+    "realism_mode": "fotorealistik",
+    "character_lock_gate": true,
+    "camera_language": "dokumenter",
+    "imperfection_set": [
+      "kulit belang matahari dan keringat di leher",
+      "kemeja biru pudar bernoda keringat di punggung",
+      "langit pagi sedikit overexposed, kabut tidak merata"
+    ],
+    "dialogue_mode": "voiceover_finishing",
+    "model_tier": "lite",
+    "credit_budget": 44,
+    "scale_anchor": "8x tinggi gubuk sawah, kepala setinggi pucuk kelapa, petani foreground pembanding"
   },
   "assets": {
     "C01": {
@@ -76,10 +94,22 @@
       "name": "Penjaga Pematang",
       "reference_role": "hero",
       "do_not_inherit": [],
-      "passport": "Raksasa batu berlumut setinggi pohon kelapa, wajah tua berkerut batu, mata teduh, tangan sebesar perahu kecil",
-      "voice_passport": "Suara dalam lambat seperti gesekan batu dan angin sawah",
-      "action_signature": "Melangkah sangat lambat, tanah bergetar, tangan melindungi pematang",
-      "ip_status": "orisinal"
+      "passport": "Laki-laki Indonesia 45 tahun berskala raksasa, kemeja biru pudar, handuk kecil di bahu, uban pelipis kiri, kulit belang matahari",
+      "voice_passport": "Suara laki-laki dewasa biasa, pelan dan lelah, napas terdengar",
+      "action_signature": "Melangkah sangat lambat bermassa, satu langkah penuh, tangan melindungi pematang",
+      "ip_status": "orisinal",
+      "reference_file": "referensi/tokoh-utama.webp",
+      "sha256": "a522ad436265baae17ec612e99a7bedf6720c26cc3489b1ef2f5aeeaea217d9b",
+      "human_design": {
+        "umur": "45 tahun",
+        "wajah": "wajah laki-laki Indonesia biasa, garis dahi dan senyum wajar, uban pelipis kiri, mata lelah teduh",
+        "pakaian_terkunci": "kemeja biru pudar lengan digulung siku, celana gelap digulung betis, handuk kecil di bahu, kaki telanjang berdebu lumpur kering",
+        "ciri_stabil": [
+          "uban pelipis kiri",
+          "handuk kecil di bahu",
+          "kemeja biru pudar bernoda keringat punggung"
+        ]
+      }
     },
     "S01": {
       "type": "location",
@@ -87,7 +117,9 @@
       "reference_role": "zone1",
       "do_not_inherit": [],
       "passport": "Sawah terasering hijau berkabut fajar dengan pematang sempit dan gubuk bambu",
-      "geography_lock": "Pematang diagonal kiri ke kanan, gubuk kecil di latar kanan, gunung berkabut di belakang"
+      "geography_lock": "Pematang diagonal kiri ke kanan, gubuk kecil di latar kanan, gunung berkabut di belakang",
+      "reference_file": "referensi/lokasi.webp",
+      "sha256": "3543966f1d933f819e04c7d2f668b6834a3e4dd464e7eefaa528a7061fc217d0"
     }
   },
   "clips": [
@@ -115,7 +147,7 @@
       "color_mood": "act1_cold_mist",
       "continuity": {
         "first_frame_ref": "establishing sawah berkabut",
-        "cause_effect": "Pintu didobrak -> Javas menangkis serangan pertama -> saluran air tertutup lumpur",
+        "cause_effect": "Pintu didobrak -> Penjaga Pematang menangkis serangan pertama -> saluran air tertutup lumpur",
         "screen_direction": "left_to_right"
       },
       "combat_evidence": {
@@ -126,8 +158,8 @@
         "type": "longsor",
         "level": "medium",
         "hero_counter": "Menahan longsor dan mengalihkan lumpur ke parit kosong",
-        "near_win": "Longsor pertama tertahan sebelum bayangan raksasa kedua muncul",
-        "enemy_cost": "Tangan batu retak kecil dan pematang terbelah sebagian",
+        "near_win": "Longsor pertama tertahan sebelum lumpur mencapai saluran utama",
+        "enemy_cost": "Telapak tangan lecet dan pematang terbelah sebagian",
         "hero_dignity": "Tetap berdiri tenang melindungi pematang sawah desa tanpa panik"
       },
       "story": {
@@ -156,9 +188,9 @@
           "exchanges": 0,
           "contact_at_sec": [],
           "physical_facts": [
-            "kabut menyapu lantai",
-            "lampu minyak berayun",
-            "debu jatuh dari balok"
+            "kabut tipis tidak merata di atas air sawah",
+            "riak kecil mulai di sekitar kaki raksasa",
+            "daun padi foreground buram bergoyang pelan"
           ],
           "sound": [
             "angin fajar dan desau angin sawah"
@@ -188,7 +220,7 @@
           "function": "clash",
           "framing": "medium-wide",
           "camera": "45-degree orbital arc preserving 180-degree axis",
-          "action": "Penjaga Pematang menahan longsor dengan telapak tangan sebesar perahu",
+          "action": "Penjaga Pematang menahan longsor dengan telapak tangan raksasanya, lumpur mengalir di sela jari",
           "scale_pct": 42,
           "exchanges": 1,
           "contact_at_sec": [
@@ -200,7 +232,7 @@
             "pematang tanah bergetar"
           ],
           "sound": [
-            "gemuruh batu dan lumpur"
+            "gemuruh lumpur dan air sawah"
           ],
           "dialogue": []
         },
@@ -210,22 +242,55 @@
           "end_sec": 10.0,
           "function": "cliff",
           "framing": "close-up",
-          "camera": "85mm push-in to stone face",
-          "action": "Mata teduh Penjaga Pematang menatap bayangan raksasa kedua di kabut",
+          "camera": "locked tripod medium shot, wajah manusia raksasa terbaca tanpa close-up paksa",
+          "action": "Penjaga Pematang menunduk menatap petani kecil di pematang, napas pelan",
           "scale_pct": 75,
           "exchanges": 0,
           "contact_at_sec": [],
           "physical_facts": [
             "lumpur berhenti mengalir",
-            "embun di wajah batu",
-            "bayangan memanjang di lantai"
+            "keringat di dahi dan leher",
+            "bayangan panjang di air sawah"
           ],
           "sound": [
             "gemuruh lumpur berhenti mendadak"
           ],
           "dialogue": []
         }
-      ]
+      ],
+      "generate_mode": "image_to_video",
+      "motion_utama": "Satu langkah lambat bermassa, berat badan berpindah bertahap di pematang",
+      "first_frame": {
+        "prompt": "Laki-laki Indonesia biasa berskala raksasa berdiri di pematang sawah pagi, petani kecil foreground menatap ke atas, gubuk dan kelapa pembanding skala",
+        "status": "approved",
+        "asset_refs": [
+          "C01"
+        ],
+        "keyframe_file": "referensi/tokoh-utama.webp",
+        "approved_by": "contoh-placeholder (bukan owner; persetujuan mata owner asli wajib sebelum generate)",
+        "approved_at": "2026-12-20",
+        "keyframe_qc": {
+          "kulit": "belum_dinilai",
+          "mata": "belum_dinilai",
+          "tangan": "belum_dinilai",
+          "pakaian": "belum_dinilai",
+          "cahaya": "belum_dinilai",
+          "gerak": "belum_dinilai",
+          "latar": "belum_dinilai",
+          "skala": "belum_dinilai"
+        },
+        "catatan": "CONTOH PLACEHOLDER: file 1x1 di examples/referensi, bukan keyframe sungguhan dan belum dinilai mata owner."
+      },
+      "qc_realism": {
+        "kulit": "belum_dinilai",
+        "mata": "belum_dinilai",
+        "tangan": "belum_dinilai",
+        "pakaian": "belum_dinilai",
+        "cahaya": "belum_dinilai",
+        "gerak": "belum_dinilai",
+        "latar": "belum_dinilai",
+        "skala": "belum_dinilai"
+      }
     }
   ]
 }

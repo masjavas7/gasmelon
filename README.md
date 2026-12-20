@@ -1,7 +1,7 @@
 # gasmelon
 
-Paket skill dan tools produksi film untuk agent (versi 1.13.0,
-20 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
+Paket skill dan tools produksi film untuk agent (versi 1.14.0,
+21 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
 lebih dulu, lalu memasang skill dengan satu perintah.
 
 ## Visi & Misi
@@ -23,6 +23,35 @@ ber-gate, tidak ada fase yang dilompati; (3) tokoh selalu
 orisinal atau berlisensi sah (`ip_status` ditegakkan checker);
 (4) manifest diperiksa mesin sebelum kuota generate terbakar.
 
+
+## Protokol wajib generate (baca sebelum generate apa pun)
+
+Agent yang akan menggenerate gambar/video dari repo ini WAJIB,
+sebelum generate pertama:
+
+1. Membaca ulang aturan repo: `AGENTS.md` utuh,
+   `contract/rules.yaml`, skill genre terpilih,
+   `realisme-sinematik` untuk klip fotorealistik, dan
+   `standar-produksi-video` bagian relevan — lalu mentaatinya.
+   Repo ini punya banyak aturan; kegagalan pilot 2026-12-20
+   terjadi karena agent tidak membacanya saat generate
+   (`docs/PELAJARAN-2026-12-20-PILOT-TEXT-ONLY.md`).
+2. Menyusun prompting dulu: manifest lengkap lolos
+   `tools/check_prompts.py`, prompt hanya hasil render
+   `tools/compile_prompts.py` dari manifest itu.
+3. Menyiapkan semua bahan dulu: `reference_file` + sha256 +
+   `human_design` tiap tokoh, dan keyframe foto realistis per
+   klip tokoh yang lolos QC mata (`keyframe_qc` 8 aspek,
+   `approved_by`/`approved_at` tercatat).
+4. Baru generate, dan hanya image-to-video
+   (`generate_mode: image_to_video`) dengan gerakan kamera
+   ringan untuk klip tokoh fotorealistik.
+
+DILARANG: text-to-video murni untuk klip tokoh fotorealistik;
+generate sebelum prompt dan bahan siap; membakar kuota untuk
+coba-coba tanpa gate. Checker dan compiler menolak manifest
+yang melanggar — penolakan itu bukan hambatan untuk diakali,
+melainkan gerbang yang menyelamatkan kuota.
 
 ## Install (3 langkah)
 
@@ -64,6 +93,7 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 | L3 genre · fase 3 | `komedi-laga` | Komedi laga insert lokal, fisika kartun sebab-akibat, punchline |
 | L3 genre · fase 3 | `anime-sinematik` | Anime murni & anime-ke-live-action: style bible, cadence, energi |
 | L3 genre · fase 3 | `superhero-sinematik` | Orang biasa vs supervillain, power system, destruction ledger |
+| L3 realisme · fase 1,3,7 | `realisme-sinematik` | Keyframe foto realistis dulu, gate QC "terlihat AI?", larangan text-to-video klip tokoh |
 | L4 kompilasi · fase 4 | `kompilator-narasi-prompt` | Manifest sumber kebenaran, checker, renderer |
 | L5 gerbang · fase 5–6 | `gerbang-janji-produksi-video` | Pilot, kuota, janji, penolakan generator |
 | L5 gerbang · fase 8 | `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |
@@ -84,7 +114,9 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
   `tools/check_prompts.py`; checker merah = jangan generate.
 - Contoh kepatuhan penuh 4 mode goal di `examples/`
   (`contoh-manifest-folklore-epik.json`, `-komedi-laga`,
-  `-anime-laga`, `-superhero`) lolos checker nol peringatan;
+  `-anime-laga`, `-superhero`) lolos checker (folklore/
+  superhero 1 peringatan keyframe placeholder contoh yang
+  disengaja — keyframe contoh bukan persetujuan pemilik);
   contoh ilustratif lama boleh berperingatan (gate belum
   menyala di contoh itu; jangan salin mentah sebagai manifest
   episode baru). CI menjalankan validator + smoke test +

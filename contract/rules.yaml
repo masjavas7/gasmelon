@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.13.0"
+version: "1.14.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -169,7 +169,8 @@ not_applicable:
   # menekan peringatan gate-mati, tidak pernah error.
   gates: ["hero_kilat_gate", "ensemble_gate", "continuity_gate",
           "animatic_gate", "story_gate", "cut_gate",
-          "transition_gate", "scale_gate", "crop_plan", "tempo_gate"]
+          "transition_gate", "scale_gate", "crop_plan", "tempo_gate",
+          "character_lock_gate"]
   unknown_gate: error
   empty_reason: error
 attention_war_baru:
@@ -195,3 +196,69 @@ generate_budget:
   still_counts: false
   attempts_counted: false
   exceeded: error  # pesan menyebut kebutuhan vs budget
+
+# --- Gate realisme fotorealistik (2026-12-20) ---
+# Vonis pemilik: pilot 4 genre sangat terlihat AI, gagal total;
+# akar masalah alur text-to-video tanpa keyframe melanggar aturan
+# keyframe-first repo sendiri. Penegakan di mesin, bukan prosa.
+# CATATAN JUJUR sama seperti Fase 1 P0: checker belum membaca file
+# ini; nilai terduplikasi hardcode di tools/manifest_lib.py
+# (GENERATE_MODES, REALISM_MODES, CAMERA_LANGUAGES,
+# DIALOGUE_MODES, MODEL_TIERS, PHOTOREAL_DEFAULT_GENRES,
+# QC_REALISM_ASPECTS/VALUES, BANNED_STYLE_TERMS,
+# CONTRADICTORY_STYLE_PHRASES) dan schema $defs terkait. Paritas
+# diuji tools/tests/test_realisme_gate.py. Versi file tidak
+# dinaikkan di lane ini (bump = fase rilis, validator lockfile).
+realism:
+  realism_mode_enum: ["fotorealistik", "stilisasi"]
+  # Tanpa realism_mode eksplisit genre ini default fotorealistik.
+  # Komedi-laga/anime keputusan pemilik terpisah: contohnya
+  # ditandai stilisasi eksplisit, tidak dipaksa realisme.
+  default_photoreal_genres: ["folklore_epik", "superhero"]
+  explicit_stilisasi_overrides_default: true
+  generate_mode_enum: ["image_to_video", "text_to_video"]
+  generate_mode_field: "clips[].generate_mode, default project.generate_mode"
+  # Klip tokoh non-crowd fotorealistik (generate != false, mode
+  # bukan still/statis): text_to_video atau generate_mode kosong
+  # = error checker; compiler menolak render bahkan --force.
+  text_to_video_character_clip_photoreal: error
+  character_reference_required: "assets.<tokoh>.reference_file + sha256"
+  keyframe_field: "clips[].first_frame"
+  keyframe_required: ["status=approved", "keyframe_file",
+                      "approved_by", "approved_at",
+                      "keyframe_qc 8 aspek"]
+  # reference_file di first_frame adalah alias lama keyframe_file;
+  # keduanya terisi wajib sama persis.
+  keyframe_file_alias: first_frame.reference_file
+  character_lock_gate_default_photoreal: menyala
+  # false/not_applicable untuk klip tokoh utama fotorealistik =
+  # error; gate tetap efektif menyala.
+  character_lock_gate_disable_photoreal_main: error
+  project_fields_required_photoreal:
+    ["camera_language", "imperfection_set", "dialogue_mode",
+     "model_tier", "credit_budget", "scale_anchor",
+     "negative_lock (daftar lama, non-kosong)"]
+  camera_language_enum: ["hp_saksi", "dokumenter", "film"]
+  dialogue_mode_enum: ["voiceover_finishing", "native"]
+  dialogue_native_photoreal: error  # dialog keluar klip
+  model_tier_enum: ["lite", "omni"]
+  credit_budget: "bilangan bulat >=0, batas kredit tertulis"
+  scale_anchor: "angka >0 atau string; clips[].scale_anchor wajib sama persis antar-klip"
+  motion_utama: "satu gerakan utama tertulis per klip tokoh fotorealistik"
+  human_design: "assets.<tokoh>.human_design {umur, wajah, pakaian_terkunci, ciri_stabil[]} wajib lengkap tokoh non-crowd fotorealistik"
+  qc_realism_aspects: ["kulit", "mata", "tangan", "pakaian",
+                       "cahaya", "gerak", "latar", "skala"]
+  qc_realism_values: ["lolos", "gagal", "belum_dinilai"]
+  qc_gagal_plus_keyframe_approved: error
+  qc_belum_dinilai_plus_keyframe_approved: peringatan
+  # Kata penyebab look-AI di project.style_lock fotorealistik.
+  banned_style_terms: ["perfect", "flawless", "ultra detailed",
+                       "8k", "masterpiece", "hyper realistic",
+                       "hdr", "glass skin", "epic drone",
+                       "perfect gimbal"]
+  banned_style_terms_photoreal: error
+  # photorealistic + frasa ini dalam satu style_lock.
+  contradictory_style_phrases: ["cartoon physics",
+                                "anime-inspired"]
+  contradictory_style_photoreal: error
+  contradictory_style_non_photoreal: peringatan_keras

@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.14.0 — 2026-12-20
+
+REALISME + KEYFRAME-FIRST DITEGAKKAN MESIN (vonis pemilik atas
+pilot 4 genre: gagal total, sangat terlihat AI; raksasa harus
+manusia sangat realistis, yang membedakan hanya ukuran sangat
+besar; kata kunci: jangan sampai terlihat AI). Akar masalah:
+pilot text-to-video murni tanpa keyframe foto realistis,
+melanggar aturan keyframe-first repo sendiri, dan gate-nya
+opt-in sehingga bisa dilewati. Perbaikan: protokol wajib
+generate di pintu depan README + AGENTS (agent wajib membaca
+ulang aturan repo sebelum generate dan mentaatinya; prompting
+disusun dulu, semua bahan disiapkan dulu, baru generate;
+dilarang membakar kuota coba-coba). Skill baru (21 total):
+`realisme-sinematik`. Gate mesin: klip tokoh fotorealistik
+wajib `generate_mode: image_to_video` (text-to-video/kosong =
+error), `reference_file`+sha256+`human_design`,
+`first_frame` approved + `keyframe_file` + `approved_by/at` +
+`keyframe_qc` 8 aspek, `motion_utama`, `camera_language`,
+`imperfection_set`, `dialogue_mode`, `model_tier`,
+`credit_budget`, `scale_anchor`; `character_lock_gate`
+default menyala fotorealistik; kata look-AI terlarang = error;
+compiler menolak render melanggar bahkan `--force`.
+`folklore-epik` didefinisikan ulang: manusia biasa berskala
+sangat besar (patung batu/lumut dilarang). Contoh folklore/
+superhero gate fotorealistik penuh dengan keyframe placeholder
+jujur (1 peringatan disengaja), komedi/anime stilisasi
+eksplisit. Catatan pembelajaran:
+`docs/PELAJARAN-2026-12-20-PILOT-TEXT-ONLY.md`.
+
 ## 1.13.0 — 2026-12-20
 
 LINTAS GENRE (mandat pemilik: rumah produksi film AI sangat

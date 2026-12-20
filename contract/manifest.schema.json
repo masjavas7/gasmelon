@@ -94,14 +94,15 @@
        "transition_gate",
        "scale_gate",
        "crop_plan",
-       "tempo_gate"
+       "tempo_gate",
+       "character_lock_gate"
       ]
      },
      "additionalProperties": {
       "type": "string",
       "minLength": 1
      },
-     "description": "Gate yang dinyatakan tidak berlaku: {nama_gate: alasan non-kosong}. Hanya menekan peringatan gate-mati, tidak pernah error. Nama tak dikenal atau alasan kosong = error checker."
+     "description": "Gate yang dinyatakan tidak berlaku: {nama_gate: alasan non-kosong}. Hanya menekan peringatan gate-mati, tidak pernah error. Nama tak dikenal atau alasan kosong = error checker. character_lock_gate tidak boleh dinyatakan tidak berlaku untuk klip tokoh utama fotorealistik (error checker)."
     },
     "capability": {
      "type": "object",
@@ -127,7 +128,8 @@
      "type": "boolean"
     },
     "character_lock_gate": {
-     "type": "boolean"
+     "type": "boolean",
+     "description": "Default menyala pada realism_mode fotorealistik (termasuk default genre folklore_epik/superhero); false/not_applicable untuk klip tokoh utama fotorealistik = error checker."
     },
     "combat_distance_gate": {
      "type": "boolean"
@@ -310,11 +312,75 @@
        ]
       }
      }
+    },
+    "realism_mode": {
+     "$ref": "#/$defs/realismMode",
+     "description": "fotorealistik menyalakan gate keyframe-first penuh; stilisasi eksplisit untuk genre non-realisme (anime/komedi keputusan pemilik terpisah). Tanpa field ini genre folklore_epik/superhero default fotorealistik di checker."
+    },
+    "generate_mode": {
+     "$ref": "#/$defs/generateMode",
+     "description": "Default proyek; clips[].generate_mode menimpa per klip. Klip tokoh non-crowd fotorealistik wajib image_to_video, text_to_video ditolak checker."
+    },
+    "camera_language": {
+     "$ref": "#/$defs/cameraLanguage",
+     "description": "Identitas kamera saksi nyata; wajib pada mode fotorealistik."
+    },
+    "imperfection_set": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "description": "Imperfection terkendali 1-2 per frame, diulang antar-klip; wajib non-kosong pada mode fotorealistik."
+    },
+    "dialogue_mode": {
+     "$ref": "#/$defs/dialogueMode",
+     "description": "Mode fotorealistik wajib voiceover_finishing; native ditolak checker."
+    },
+    "model_tier": {
+     "$ref": "#/$defs/modelTier",
+     "description": "Kelas model generate; wajib pada mode fotorealistik."
+    },
+    "credit_budget": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Batas kredit tertulis sebelum generate; wajib pada mode fotorealistik."
+    },
+    "scale_anchor": {
+     "oneOf": [
+      {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      {
+       "type": "string",
+       "minLength": 1
+      }
+     ],
+     "description": "Pembanding skala tetap antar-klip (angka rasio atau frasa pembanding); clips[].scale_anchor bila terisi wajib sama persis. Wajib pada mode fotorealistik."
+    },
+    "style_lock": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Mode fotorealistik: kata look-AI (perfect, flawless, ultra detailed, 8K, masterpiece, hyper realistic, HDR, glass skin, epic drone, perfect gimbal) dan photorealistic+cartoon physics/anime-inspired = error checker."
+    },
+    "negative_lock": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "description": "Daftar negative terkunci verbatim (bentuk daftar lama dipertahankan, bukan boolean); wajib non-kosong."
     }
    }
   },
   "assets": {
-   "type": "object"
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/asset"
+   }
   },
   "clips": {
    "type": "array",
@@ -663,6 +729,305 @@
     "generate": {
      "type": "boolean",
      "description": "false = klip tidak butuh generate video (mis. still/edit saja) dan tidak dihitung generate_budget."
+    },
+    "generate_mode": {
+     "$ref": "#/$defs/generateMode",
+     "description": "Menimpa project.generate_mode. Klip tokoh non-crowd fotorealistik wajib image_to_video."
+    },
+    "motion_utama": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Satu gerakan utama tertulis; wajib pada klip tokoh fotorealistik."
+    },
+    "first_frame": {
+     "$ref": "#/$defs/firstFrame"
+    },
+    "qc_realism": {
+     "$ref": "#/$defs/qcRealism",
+     "description": "QC terlihat-AI klip hasil, bentuk sama dengan first_frame.keyframe_qc."
+    },
+    "scale_anchor": {
+     "oneOf": [
+      {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      {
+       "type": "string",
+       "minLength": 1
+      }
+     ],
+     "description": "Bila terisi wajib sama persis dengan project.scale_anchor."
+    },
+    "asset_refs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "realismMode": {
+   "type": "string",
+   "enum": [
+    "fotorealistik",
+    "stilisasi"
+   ]
+  },
+  "generateMode": {
+   "type": "string",
+   "enum": [
+    "image_to_video",
+    "text_to_video"
+   ]
+  },
+  "cameraLanguage": {
+   "type": "string",
+   "enum": [
+    "hp_saksi",
+    "dokumenter",
+    "film"
+   ]
+  },
+  "dialogueMode": {
+   "type": "string",
+   "enum": [
+    "voiceover_finishing",
+    "native"
+   ]
+  },
+  "modelTier": {
+   "type": "string",
+   "enum": [
+    "lite",
+    "omni"
+   ]
+  },
+  "qcRealism": {
+   "type": "object",
+   "description": "QC terlihat-AI 8 aspek; satu aspek gagal pada keyframe approved = error checker, belum_dinilai pada approved = peringatan.",
+   "required": [
+    "kulit",
+    "mata",
+    "tangan",
+    "pakaian",
+    "cahaya",
+    "gerak",
+    "latar",
+    "skala"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kulit": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    },
+    "mata": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    },
+    "tangan": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    },
+    "pakaian": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    },
+    "cahaya": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    },
+    "gerak": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    },
+    "latar": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    },
+    "skala": {
+     "type": "string",
+     "enum": [
+      "lolos",
+      "gagal",
+      "belum_dinilai"
+     ]
+    }
+   }
+  },
+  "humanDesign": {
+   "type": "object",
+   "description": "Desain manusia biasa tokoh fotorealistik; wajib lengkap untuk tokoh non-crowd klip fotorealistik.",
+   "required": [
+    "umur",
+    "wajah",
+    "pakaian_terkunci",
+    "ciri_stabil"
+   ],
+   "properties": {
+    "umur": {
+     "oneOf": [
+      {
+       "type": "string",
+       "minLength": 1
+      },
+      {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     ]
+    },
+    "wajah": {
+     "type": "string",
+     "minLength": 1
+    },
+    "pakaian_terkunci": {
+     "type": "string",
+     "minLength": 1
+    },
+    "ciri_stabil": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "firstFrame": {
+   "type": "object",
+   "description": "Keyframe still frame pertama klip. Klip tokoh fotorealistik wajib status approved + keyframe_file ada + approved_by + approved_at + keyframe_qc 8 aspek sebelum render prompt video. reference_file adalah alias lama keyframe_file; keduanya terisi wajib sama.",
+   "properties": {
+    "prompt": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "planned",
+      "approved"
+     ]
+    },
+    "asset_refs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "keyframe_file": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Path still keyframe relatif folder manifest."
+    },
+    "reference_file": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Alias lama keyframe_file."
+    },
+    "approved_by": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Penyetuju keyframe; contoh placeholder wajib ditandai contoh, bukan pemilik asli."
+    },
+    "approved_at": {
+     "type": "string",
+     "description": "Tanggal ISO persetujuan keyframe (YYYY-MM-DD)."
+    },
+    "keyframe_qc": {
+     "$ref": "#/$defs/qcRealism"
+    },
+    "catatan": {
+     "type": "string"
+    }
+   }
+  },
+  "asset": {
+   "type": "object",
+   "description": "Aset C01/S01/P01. Tokoh non-crowd klip fotorealistik wajib reference_file + sha256 + human_design lengkap.",
+   "properties": {
+    "type": {
+     "type": "string",
+     "enum": [
+      "character",
+      "location",
+      "prop"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "reference_role": {
+     "type": "string"
+    },
+    "passport": {
+     "type": "string"
+    },
+    "voice_passport": {
+     "type": "string"
+    },
+    "action_signature": {
+     "type": "string"
+    },
+    "geography_lock": {
+     "type": "string"
+    },
+    "do_not_inherit": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "reference_file": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "human_design": {
+     "$ref": "#/$defs/humanDesign"
+    },
+    "ip_status": {
+     "$ref": "#/$defs/ipStatus"
+    },
+    "ensemble_tier": {
+     "type": "string",
+     "enum": [
+      "A",
+      "B",
+      "C"
+     ]
     }
    }
   }

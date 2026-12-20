@@ -225,6 +225,25 @@ Storyboard grid adalah previz manusia; frame terpilih yang dipakai
 generate agar sheet ramai tidak memicu duplikasi tokoh. Still-first
 selektif karena memakan kuota gambar dan waktu persetujuan.
 
+**Mode fotorealistik (`realism_mode: fotorealistik`, aturan utuh
+`realisme-sinematik`): still-first bukan selektif, melainkan wajib
+untuk setiap klip tokoh.** Render prompt video klip tokoh
+fotorealistik **ditolak** bila belum ada: (a) `reference_file` +
+sha256 terverifikasi untuk setiap tokoh non-crowd di klip itu, dan
+(b) keyframe/first-frame berstatus disetujui mata pemilik dengan
+bukti tercatat (file still ada + `approved_by` pemilik +
+`approved_at`). Text-to-video untuk klip tokoh fotorealistik ditolak
+render; jalur sahnya image-to-video dari keyframe lolos itu. Prompt
+image-to-video hasil render mode ini pendek dan **fokus gerak**:
+satu gerakan utama, reaksi lingkungan terlambat, satu gerakan
+kamera, ambience, negative anti-CGI verbatim — tanpa mendeskripsikan
+ulang identitas/pakaian/lokasi secara panjang dan tanpa lembar
+spesifikasi beat/persen/fakta yang mengencerkan sinyal visual.
+Dialog native tidak dirender ke klip realisme; dialog dicatat
+sebagai voiceover finishing. Penolakan ini gerbang, bukan peringatan:
+manifest yang belum memenuhi (a)+(b) diperbaiki di hulunya
+(sheet/keyframe), bukan dipaksa render.
+
 ## 8. QC sesudah generate dan repair
 
 ```bash

@@ -29,6 +29,19 @@ Sonilo video-to-music, MUSICAWORLD, chatmonteur).
   subtitle/watermark safe-zone, loudness -14 LUFS hijau,
   true peak <=-1 dBTP, motif skor terdengar di klip jangkar.
 
+## Voiceover mode realisme (jalur dialog baku fotorealistik)
+
+Untuk proyek `realism_mode: fotorealistik` (`realisme-sinematik`
+Bagian 7), jalur dialog bakunya **voiceover off-screen di finishing**,
+bukan dialog native di dalam klip: narasi/dialog direkam atau
+digenerate terpisah, ambience generator menjadi bed di bawahnya
+(ducking lembut Bagian Mix), tokoh dalam frame tidak berbicara
+(mulut tertutup, gestur/napas/reaksi), dan subtitle mengikuti
+voiceover yang benar-benar terucap. Finishing tidak menambal klip
+yang bibirnya bergerak mengejar kata dan tidak mengarang dialog
+native baru di atas klip realisme; kebutuhan dialog yang belum ada
+suaranya kembali ke naskah/voiceover, bukan ke generate ulang klip.
+
 ## Subtitle berjalan
 ASS karaoke per kata: chunk <=4 kata, kata aktif highlight,
 margin di atas UI platform, burn filter ass=, soft-mux SRT

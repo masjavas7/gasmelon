@@ -17,7 +17,12 @@
     "style_lock": "Photorealistic superhero cinema, ruined city dust, green lightning, ordinary man in bucket hat against armored villain",
     "negative_lock": [
       "cartoon",
-      "flat lighting",
+      "anime",
+      "CGI render",
+      "plastic skin",
+      "text on clothing",
+      "superhero costume",
+      "glowing eyes",
       "text overlay",
       "watermark"
     ],
@@ -68,7 +73,19 @@
         "poster tokoh orisinal"
       ],
       "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
-    }
+    },
+    "realism_mode": "fotorealistik",
+    "character_lock_gate": true,
+    "camera_language": "hp_saksi",
+    "imperfection_set": [
+      "kaus hitam lusuh dan topi ember krem berdebu",
+      "cahaya siang keras tidak merata, langit overexposed",
+      "jalan retak dan puing tidak rapi"
+    ],
+    "dialogue_mode": "voiceover_finishing",
+    "model_tier": "lite",
+    "credit_budget": 44,
+    "scale_anchor": "skala manusia normal terhadap mobil dan pintu toko di jalan kota"
   },
   "assets": {
     "C01": {
@@ -79,7 +96,19 @@
       "passport": "Pria biasa Indonesia bertopi ember krem, kaus hitam, celana kargo cokelat, tanpa kostum pahlawan",
       "voice_passport": "Suara biasa bergetar tetapi berani, tidak berteriak heroik",
       "action_signature": "Berdiri gemetar lalu maju selangkah, pukulan manusia biasa tanpa kuasa",
-      "ip_status": "orisinal"
+      "ip_status": "orisinal",
+      "reference_file": "referensi/tokoh-utama.webp",
+      "sha256": "a522ad436265baae17ec612e99a7bedf6720c26cc3489b1ef2f5aeeaea217d9b",
+      "human_design": {
+        "umur": "38 tahun",
+        "wajah": "wajah laki-laki Indonesia biasa, lelah dan gugup, keringat di dahi",
+        "pakaian_terkunci": "topi ember krem tanpa tulisan, kaus hitam lusuh, celana kargo cokelat, sandal jepit",
+        "ciri_stabil": [
+          "topi ember krem tanpa tulisan",
+          "kaus hitam lusuh",
+          "postur gemetar tetapi maju selangkah"
+        ]
+      }
     },
     "S01": {
       "type": "location",
@@ -87,7 +116,9 @@
       "reference_role": "zone1",
       "do_not_inherit": [],
       "passport": "Jalan kota hancur berdebu dengan gedung runtuh, mobil terbalik, asap tipis",
-      "geography_lock": "Gedung runtuh di latar kiri, mobil terbalik kanan bawah, jalan retak di tengah"
+      "geography_lock": "Gedung runtuh di latar kiri, mobil terbalik kanan bawah, jalan retak di tengah",
+      "reference_file": "referensi/lokasi.webp",
+      "sha256": "3543966f1d933f819e04c7d2f668b6834a3e4dd464e7eefaa528a7061fc217d0"
     }
   },
   "clips": [
@@ -225,7 +256,40 @@
           ],
           "dialogue": []
         }
-      ]
+      ],
+      "generate_mode": "image_to_video",
+      "motion_utama": "Maju satu langkah gemetar menghadapi ancaman di jalan retak",
+      "first_frame": {
+        "prompt": "Pria biasa bertopi ember krem berdiri di jalan kota retak pagi hari, mobil dan pintu toko pembanding skala manusia normal",
+        "status": "approved",
+        "asset_refs": [
+          "C01"
+        ],
+        "keyframe_file": "referensi/tokoh-utama.webp",
+        "approved_by": "contoh-placeholder (bukan owner; persetujuan mata owner asli wajib sebelum generate)",
+        "approved_at": "2026-12-20",
+        "keyframe_qc": {
+          "kulit": "belum_dinilai",
+          "mata": "belum_dinilai",
+          "tangan": "belum_dinilai",
+          "pakaian": "belum_dinilai",
+          "cahaya": "belum_dinilai",
+          "gerak": "belum_dinilai",
+          "latar": "belum_dinilai",
+          "skala": "belum_dinilai"
+        },
+        "catatan": "CONTOH PLACEHOLDER: file 1x1 di examples/referensi, bukan keyframe sungguhan dan belum dinilai mata owner."
+      },
+      "qc_realism": {
+        "kulit": "belum_dinilai",
+        "mata": "belum_dinilai",
+        "tangan": "belum_dinilai",
+        "pakaian": "belum_dinilai",
+        "cahaya": "belum_dinilai",
+        "gerak": "belum_dinilai",
+        "latar": "belum_dinilai",
+        "skala": "belum_dinilai"
+      }
     }
   ]
 }

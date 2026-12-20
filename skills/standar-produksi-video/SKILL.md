@@ -80,6 +80,16 @@ description: "Standar umum produksi video AI (lapis 4 presedensi AGENTS.md Bagia
   risiko tertinggi (skor di `AGENTS.md` Bagian 3), bukan adegan
   pertama. Rantai klip yang bergantung frame/state tidak
   diparalelkan.
+- **Mode fotorealistik (`realism_mode: fotorealistik`):** aturan
+  realisme utuh milik `realisme-sinematik`; standar umum ini
+  menegakkan gerbangnya untuk semua jalur/genre yang mengadopsinya:
+  text-to-video klip tokoh fotorealistik **dilarang**, keyframe gambar
+  lolos mata pemilik adalah **prasyarat** generate video (tanpa bukti
+  persetujuan keyframe tercatat, generate tidak jalan), dan dialog
+  native di dalam klip **dilarang** — dialog jalur voiceover finishing.
+  Di luar mode itu aturan lama berlaku; anime/kartun/stilisasi tidak
+  dipaksa realistis. Vonis "terlihat AI / tidak" hanya pemilik
+  (rubrik delapan aspek `realisme-sinematik` Bagian 8).
 - **Definisi istilah:** glosarium operasional tunggal di
   `AGENTS.md` Bagian 3 (terbaca, jelas, pendek, kontak, pertukaran,
   jeda napas, info baru, filler, pilot, lolos/gagal QC, loudness,
@@ -176,7 +186,11 @@ Aturan routing keras:
    yang dinyatakan per genre di matriks `AGENTS.md` Gerbang mutlak + `contract/rules.yaml` dan
    ambience tetap hidup. Dialog duduk face-to-face sah selama gerak
    kecil/napas/reaksi hidup. (Varian tenang Jalur A §3.10 dan Jalur C
-   tetap menuntut gerak lembut kontinu.)
+   tetap menuntut gerak lembut kontinu.) Gerak lambat bermassa tokoh
+   berskala raksasa (`realisme-sinematik` Bagian 6, `folklore-epik`
+   Bagian 3) adalah gerak kontinu yang sah, bukan pose diam: inersia,
+   kain tertinggal, dan reaksi lingkungan terlambat adalah
+   stimulusnya; yang dilarang membeku total, bukan bergerak lambat.
 4. **Semua waktu & kualitas TERUKUR, tidak ditebak.** Timing dialog
    diukur dari audio nyata (whisper/VAD di Jalur A; timing kata mesin di
    Jalur C). Narasi tambahan HANYA masuk celah terukur, tidak pernah
@@ -1919,7 +1933,12 @@ skala shot, dan gerak kamera [DIGANTI: Bagian 16 menang atas genre,
 2026-12-18] — serial deep focus, micro-drama tanpa establishing
 pembuka, dan tempur locked wide tidak ditimpa aturan realisme
 umum. Gaya flat 2D seri edukasi dikecualikan dari realisme
-fotorealistik (style lock proyek yang menentukan). "Smooth/
+fotorealistik (style lock proyek yang menentukan). Proyek
+`realism_mode: fotorealistik` mengikuti `realisme-sinematik` sebagai
+aturan realisme utuhnya (keyframe-first, larangan text-to-video klip
+tokoh, dialog voiceover finishing, QC terlihat-AI); Bagian 16 ini
+standar umum pendukungnya dan tidak mengizinkan jalan pintas melewati
+gerbang keyframe itu. "Smooth/
 profesional" bukan vonis; vonis dari daftar periksa 16.5/16.6.
 
 ### 16.1 Kunci realisme (wajib di prompt fotorealistik/sinematik)

@@ -2,6 +2,10 @@
 """Render prompt teks per klip dari manifest (deterministik, < batas capability).
 
 Menjalankan checker dahulu; manifest merah tidak dirender kecuali --force.
+Pengecualian mutlak: klip tokoh fotorealistik tanpa reference_file
+tokoh + keyframe first_frame approved ditolak render bahkan dengan
+--force (gate realisme keyframe-first, vonis pemilik pilot terlihat
+AI); --force hanya diagnostik untuk error lain.
 Pakai: python3 tools/compile_prompts.py MANIFEST.json [--clip ID]
        [--out-dir DIR] [--force]
 Tanpa --out-dir prompt dicetak ke stdout dipisah penanda klip;
@@ -20,7 +24,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from manifest_lib import COMBAT_MODES, check_manifest, load_manifest, render_clip  # noqa: E402
+from manifest_lib import (COMBAT_MODES, check_manifest, load_manifest,  # noqa: E402
+                          realism_gate_errors, render_clip)
 
 COMBAT_PHYSICS_GUARD = (
     "[COMBAT_PHYSICS: grounded weight transfer, core engaged, "
@@ -86,6 +91,17 @@ def main():
         if not clips:
             print(f"GAGAL: clip_id tidak ditemukan: {args.clip}", file=sys.stderr)
             return 1
+    realism_errors = realism_gate_errors(
+        manifest, manifest_path=args.manifest,
+        clip_ids={c.get("clip_id") for c in clips})
+    if realism_errors:
+        for e in realism_errors:
+            print(f"ERROR realisme: {e}", file=sys.stderr)
+        print("GAGAL: render prompt video klip tokoh fotorealistik "
+              "ditolak tanpa reference_file + keyframe approved; "
+              "--force tidak menembus gate realisme.",
+              file=sys.stderr)
+        return 1
     out_dir = Path(args.out_dir) if args.out_dir else None
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)

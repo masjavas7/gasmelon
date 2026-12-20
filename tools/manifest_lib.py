@@ -62,11 +62,29 @@ Skema ringkas:
   disaksikan lapis B, first_frame storyboard per klip, dan pilot
   project.pilot_clip_id = klip beban ensemble tertinggi dengan
   first_frame approved. Tanpa gate hanya PERINGATAN.
+  Gate realisme fotorealistik (2026-12-20, vonis pemilik pilot
+  terlihat AI): project.realism_mode fotorealistik|stilisasi;
+  tanpa field itu genre folklore_epik/superhero default
+  fotorealistik (komedi/anime keputusan pemilik terpisah, tandai
+  stilisasi eksplisit). Klip tokoh non-crowd fotorealistik wajib
+  generate_mode=image_to_video (text_to_video = error),
+  reference_file+sha256 tiap tokoh, first_frame keyframe
+  status approved + keyframe_file (alias lama reference_file) +
+  approved_by/approved_at + keyframe_qc 8 aspek, motion_utama,
+  human_design tokoh, dan field proyek camera_language,
+  imperfection_set, dialogue_mode=voiceover_finishing,
+  model_tier, credit_budget, scale_anchor. character_lock_gate
+  default menyala pada mode fotorealistik dan tidak boleh
+  dimatikan (false/not_applicable) untuk klip tokoh utama.
+  Kata look-AI di style_lock fotorealistik = error. Compiler
+  menolak render klip tokoh fotorealistik yang melanggar gate
+  ini bahkan dengan --force.
 """
 import hashlib
 import json
 import math
 import re
+from datetime import date, datetime
 from pathlib import Path
 
 CLIP_DURATION = 10.0
@@ -104,7 +122,37 @@ PUBLISH_INTENTS = {"monetisasi", "publikasi_nonkomersial", "internal"}
 NOT_APPLICABLE_GATES = {"hero_kilat_gate", "ensemble_gate",
                         "continuity_gate", "animatic_gate",
                         "story_gate", "cut_gate", "transition_gate",
-                        "scale_gate", "crop_plan", "tempo_gate"}
+                        "scale_gate", "crop_plan", "tempo_gate",
+                        "character_lock_gate"}
+# Gate realisme fotorealistik (2026-12-20). Paritas manual dengan
+# contract/manifest.schema.json ($defs terkait) dan
+# contract/rules.yaml (realism:); checker belum membaca keduanya.
+GENERATE_MODES = {"image_to_video", "text_to_video"}
+REALISM_MODES = {"fotorealistik", "stilisasi"}
+CAMERA_LANGUAGES = {"hp_saksi", "dokumenter", "film"}
+DIALOGUE_MODES = {"voiceover_finishing", "native"}
+MODEL_TIERS = {"lite", "omni"}
+# Genre yang default fotorealistik tanpa realism_mode eksplisit:
+# folklore pembuktian pertama, superhero adopsi orang-biasa;
+# komedi-laga/anime keputusan pemilik terpisah (tandai stilisasi).
+PHOTOREAL_DEFAULT_GENRES = {"folklore_epik", "superhero"}
+# QC "terlihat AI?" 8 aspek (rubrik pemilik): satu aspek gagal
+# pada keyframe approved = kontradiksi error, tidak dirata-rata.
+QC_REALISM_ASPECTS = ("kulit", "mata", "tangan", "pakaian",
+                      "cahaya", "gerak", "latar", "skala")
+QC_REALISM_VALUES = {"lolos", "gagal", "belum_dinilai"}
+# Kata/frasa penyebab look-AI di style_lock mode fotorealistik.
+# Frasa panjang dicek sebelum kata tunggal agar "perfect gimbal"
+# tidak dilaporkan dobel sebagai "perfect".
+BANNED_STYLE_TERMS = ("perfect gimbal", "ultra detailed",
+                      "ultra-detailed", "hyper realistic",
+                      "hyper-realistic", "hyperrealistic",
+                      "glass skin", "epic drone", "flawless",
+                      "masterpiece", "perfect", "8k", "hdr")
+# Frasa gaya yang bertabrakan dengan klaim photorealistic dalam
+# satu style_lock (pilot komedi/anime: model menaati frasa ini).
+CONTRADICTORY_STYLE_PHRASES = ("cartoon physics", "anime-inspired",
+                               "anime inspired")
 # Field Attention War baru saat attention_gate menyala: empat
 # pertama wajib (error), dua terakhir peringatan bila hilang.
 ATTENTION_REQUIRED_NEW = ("curiosity_gap", "reward_payoff",
@@ -561,6 +609,503 @@ NEGATIVE_CONFLICTS = [
 ]
 
 
+# ------------------------------------------------- gate realisme
+def _norm_str(value):
+    return value.strip().lower() if isinstance(value, str) else ""
+
+
+def _genre_primary_of(project):
+    for field in ("genre_primary", "genre"):
+        norm = _norm_str(project.get(field))
+        if norm in GENRES:
+            return norm
+    return ""
+
+
+def realism_mode_of(manifest):
+    """(mode_efektif, eksplisit, nilai_invalid).
+
+    realism_mode eksplisit menang; tanpa itu genre
+    folklore_epik/superhero default fotorealistik. Nilai di luar
+    enum dikembalikan sebagai invalid agar checker meng-error,
+    bukan diam-diam dianggap stilisasi."""
+    project = manifest.get("project") if isinstance(manifest, dict) \
+        else None
+    if not isinstance(project, dict):
+        return "", False, None
+    raw = project.get("realism_mode")
+    if raw is not None and not (isinstance(raw, str)
+                                and not raw.strip()):
+        norm = _norm_str(raw)
+        if norm in REALISM_MODES:
+            return norm, True, None
+        return "", True, raw
+    if _genre_primary_of(project) in PHOTOREAL_DEFAULT_GENRES:
+        return "fotorealistik", False, None
+    return "", False, None
+
+
+def _is_crowd_asset(asset):
+    role = _norm_str(asset.get("reference_role"))
+    tier = _norm_str(asset.get("ensemble_tier")).upper()
+    return tier == "C" or any(word in role for word in
+                              ("crowd", "silhouette", "figuran"))
+
+
+def _clip_character_ids(manifest, clip):
+    """ID tokoh non-crowd klip: asset_refs + pembicara dialog."""
+    assets = manifest.get("assets") or {}
+    ids = []
+
+    def _add(aid):
+        asset = assets.get(aid)
+        if isinstance(asset, dict) \
+                and asset.get("type") == "character" \
+                and not _is_crowd_asset(asset) and aid not in ids:
+            ids.append(aid)
+
+    for aid in clip.get("asset_refs") or []:
+        _add(aid)
+    for beat in clip.get("beats") or []:
+        if isinstance(beat, dict):
+            for line in beat.get("dialogue") or []:
+                if isinstance(line, dict):
+                    _add(line.get("speaker_id"))
+    return ids
+
+
+def _has_main_character_clip(manifest):
+    """Ada klip tokoh utama? Utama = role hero/utama/main/
+    protagonis atau ensemble_tier A. Bila tidak ada tokoh yang
+    ditandai utama, semua tokoh non-crowd di klip dihitung utama
+    agar gate tidak bisa dihindari dengan mengosongkan role."""
+    assets = manifest.get("assets") or {}
+    clip_chars = []
+    for clip in manifest.get("clips") or []:
+        if isinstance(clip, dict) \
+                and clip.get("generate") is not False \
+                and _norm_str(clip.get("mode")) not in STATIC_MODES:
+            clip_chars.extend(_clip_character_ids(manifest, clip))
+    if not clip_chars:
+        return False
+    for aid in clip_chars:
+        asset = assets.get(aid) or {}
+        role = _norm_str(asset.get("reference_role"))
+        if _norm_str(asset.get("ensemble_tier")).upper() == "A" \
+                or any(word in role for word in
+                       ("hero", "utama", "main", "protagonis")):
+            return True
+    return True
+
+
+def character_lock_effective(manifest):
+    """character_lock_gate efektif: eksplisit true, atau default
+    menyala pada realism fotorealistik (kecuali dimatikan
+    eksplisit dan tidak ada klip tokoh utama)."""
+    project = manifest.get("project") or {}
+    if project.get("character_lock_gate"):
+        return True
+    mode, _explicit, _invalid = realism_mode_of(manifest)
+    if mode != "fotorealistik":
+        return False
+    if project.get("character_lock_gate") is False \
+            and not _has_main_character_clip(manifest):
+        return False
+    return True
+
+
+def _keyframe_file(first_frame):
+    return first_frame.get("keyframe_file") \
+        or first_frame.get("reference_file")
+
+
+def _valid_approved_at(value):
+    if not isinstance(value, str) or not value.strip():
+        return False
+    text = value.strip()
+    try:
+        date.fromisoformat(text)
+        return True
+    except ValueError:
+        pass
+    try:
+        datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return True
+    except ValueError:
+        return False
+
+
+def _validate_qc_realism(qc, where, errors, warnings,
+                         approved=False):
+    if not isinstance(qc, dict):
+        errors.append(f"{where}: wajib objek 8 aspek "
+                      f"{list(QC_REALISM_ASPECTS)}")
+        return
+    for aspect in qc:
+        if aspect not in QC_REALISM_ASPECTS:
+            errors.append(f"{where}: aspek {aspect!r} tidak dikenal; "
+                          f"pilih dari {list(QC_REALISM_ASPECTS)}")
+    belum = []
+    for aspect in QC_REALISM_ASPECTS:
+        value = _norm_str(qc.get(aspect))
+        if value not in QC_REALISM_VALUES:
+            errors.append(f"{where}.{aspect}: wajib "
+                          f"{sorted(QC_REALISM_VALUES)}, dapat "
+                          f"{qc.get(aspect)!r}")
+        elif approved and value == "gagal":
+            errors.append(f"{where}.{aspect}=gagal tetapi keyframe "
+                          "status approved; satu aspek gagal = "
+                          "keyframe belum lolos mata, perbaiki "
+                          "keyframe atau turunkan status")
+        elif approved and value == "belum_dinilai":
+            belum.append(aspect)
+    if belum:
+        warnings.append(
+            f"{where}: aspek {belum} belum_dinilai pada keyframe "
+            "approved; persetujuan mata pemilik belum tercatat "
+            "penuh (placeholder contoh wajib diganti penilaian "
+            "asli sebelum generate)")
+
+
+def _realism_gate(manifest, manifest_path=None, clip_ids=None,
+                  na_suppressed=frozenset(),
+                  check_reference_files=True):
+    """Gate realisme: (errors, warnings, ref_reported_ids).
+
+    Dipakai check_manifest (check_reference_files=False karena
+    loop aset di sana sudah memverifikasi reference_file/sha256)
+    dan compiler lewat realism_gate_errors (verifikasi penuh,
+    menolak render bahkan dengan --force)."""
+    errors, warnings, ref_reported = [], [], set()
+    if not isinstance(manifest, dict):
+        return errors, warnings, ref_reported
+    project = manifest.get("project")
+    assets = manifest.get("assets")
+    clips = manifest.get("clips")
+    if not isinstance(project, dict):
+        project = {}
+    if not isinstance(assets, dict):
+        assets = {}
+    if not isinstance(clips, list):
+        clips = []
+    clips = [c for c in clips if isinstance(c, dict)]
+    mode, _explicit, invalid = realism_mode_of(manifest)
+    if invalid is not None:
+        errors.append(f"project.realism_mode {invalid!r} di luar "
+                      f"enum {sorted(REALISM_MODES)}")
+    foto = mode == "fotorealistik"
+
+    def _enum_field(obj, field, where, allowed):
+        raw = obj.get(field)
+        if raw is None or (isinstance(raw, str)
+                           and not raw.strip()):
+            return ""
+        norm = _norm_str(raw)
+        if norm not in allowed:
+            errors.append(f"{where}.{field} {raw!r} di luar enum "
+                          f"{sorted(allowed)}")
+            return ""
+        return norm
+
+    # Field realisme divalidasi enum/tipe-nya kapan pun terisi,
+    # di mode apa pun, agar nilai ngawur tidak lolos diam-diam.
+    project_generate = _enum_field(project, "generate_mode",
+                                   "project", GENERATE_MODES)
+    camera_language = _enum_field(project, "camera_language",
+                                  "project", CAMERA_LANGUAGES)
+    dialogue_mode = _enum_field(project, "dialogue_mode",
+                                "project", DIALOGUE_MODES)
+    model_tier = _enum_field(project, "model_tier", "project",
+                             MODEL_TIERS)
+    credit_budget = project.get("credit_budget")
+    if credit_budget is not None and (
+            not isinstance(credit_budget, int)
+            or isinstance(credit_budget, bool) or credit_budget < 0):
+        errors.append("project.credit_budget wajib bilangan bulat "
+                      f">=0 (kredit), dapat {credit_budget!r}")
+        credit_budget = None
+    imperfection = project.get("imperfection_set")
+    if imperfection is not None and (
+            not isinstance(imperfection, list)
+            or any(_blank(item) or not isinstance(item, str)
+                   for item in imperfection)):
+        errors.append("project.imperfection_set wajib daftar "
+                      "string non-kosong (imperfection terkendali "
+                      "yang diulang antar-klip)")
+        imperfection = None
+
+    def _scale_anchor_ok(value):
+        return (isinstance(value, (int, float))
+                and not isinstance(value, bool) and value > 0) \
+            or (isinstance(value, str) and bool(value.strip()))
+
+    scale_anchor = project.get("scale_anchor")
+    if scale_anchor is not None and not _scale_anchor_ok(scale_anchor):
+        errors.append("project.scale_anchor wajib angka >0 atau "
+                      "string non-kosong (pembanding skala tetap "
+                      f"antar-klip), dapat {scale_anchor!r}")
+        scale_anchor = None
+    for clip in clips:
+        cid = clip.get("clip_id", "?")
+        _enum_field(clip, "generate_mode", f"clip {cid}",
+                    GENERATE_MODES)
+        clip_anchor = clip.get("scale_anchor")
+        if clip_anchor is not None:
+            if not _scale_anchor_ok(clip_anchor):
+                errors.append(f"clip {cid}: scale_anchor wajib "
+                              "angka >0 atau string non-kosong, "
+                              f"dapat {clip_anchor!r}")
+            elif scale_anchor is not None \
+                    and clip_anchor != scale_anchor:
+                errors.append(f"clip {cid}: scale_anchor "
+                              f"{clip_anchor!r} != project."
+                              f"scale_anchor {scale_anchor!r}; "
+                              "pembanding skala wajib tetap "
+                              "antar-klip")
+        if clip.get("motion_utama") is not None \
+                and _blank(clip.get("motion_utama")):
+            errors.append(f"clip {cid}: motion_utama kosong; satu "
+                          "gerakan utama tertulis atau hapus field")
+        if clip.get("qc_realism") is not None:
+            _validate_qc_realism(clip["qc_realism"],
+                                 f"clip {cid}.qc_realism",
+                                 errors, warnings)
+        ff = clip.get("first_frame")
+        if ff is not None:
+            if not isinstance(ff, dict):
+                errors.append(f"clip {cid}: first_frame wajib objek "
+                              "{prompt, status, keyframe_file, "
+                              "approved_by, approved_at, "
+                              "keyframe_qc}")
+            else:
+                if ff.get("status") is not None and _norm_str(
+                        ff.get("status")) not in ("planned",
+                                                  "approved"):
+                    errors.append(f"clip {cid}: first_frame.status "
+                                  f"{ff.get('status')!r} tidak sah; "
+                                  "pilih planned|approved")
+                if ff.get("keyframe_file") and ff.get("reference_file") \
+                        and ff["keyframe_file"] != ff["reference_file"]:
+                    errors.append(f"clip {cid}: first_frame."
+                                  "keyframe_file != reference_file; "
+                                  "keduanya nama file keyframe yang "
+                                  "sama, pakai keyframe_file saja")
+                if ff.get("approved_at") is not None and \
+                        not _valid_approved_at(ff["approved_at"]):
+                    errors.append(f"clip {cid}: first_frame."
+                                  "approved_at wajib tanggal ISO "
+                                  f"(YYYY-MM-DD), dapat "
+                                  f"{ff['approved_at']!r}")
+                if ff.get("keyframe_qc") is not None:
+                    _validate_qc_realism(
+                        ff["keyframe_qc"],
+                        f"clip {cid}.first_frame.keyframe_qc",
+                        errors, warnings,
+                        approved=_norm_str(ff.get("status"))
+                        == "approved")
+    for aid, asset in assets.items():
+        if not isinstance(asset, dict):
+            continue
+        design = asset.get("human_design")
+        if design is None:
+            continue
+        where = f"assets.{aid}.human_design"
+        if not isinstance(design, dict):
+            errors.append(f"{where}: wajib objek {{umur, wajah, "
+                          "pakaian_terkunci, ciri_stabil[]}")
+            continue
+        for field in ("umur", "wajah", "pakaian_terkunci"):
+            if design.get(field) is not None \
+                    and _blank(design.get(field)):
+                errors.append(f"{where}.{field}: kosong")
+        ciri = design.get("ciri_stabil")
+        if ciri is not None and (
+                not isinstance(ciri, list)
+                or any(_blank(item) or not isinstance(item, str)
+                       for item in ciri)):
+            errors.append(f"{where}.ciri_stabil: wajib daftar "
+                          "string non-kosong")
+
+    # Kontradiksi style: klaim photorealistic + frasa kartun/anime
+    # dalam satu style_lock. Error di mode fotorealistik,
+    # peringatan keras di luar itu (manifest lama tidak rusak).
+    style_text = _norm_str(project.get("style_lock"))
+    if any(word in style_text for word in
+           ("photorealistic", "photo-realistic", "fotorealistik")):
+        for phrase in CONTRADICTORY_STYLE_PHRASES:
+            if phrase in style_text:
+                msg = (f"project.style_lock kontradiktif: "
+                       f"photorealistic + {phrase!r} dalam satu "
+                       "style; model menaati frasa stilisasi dan "
+                       "hasilnya terlihat AI, pilih satu medium")
+                if foto:
+                    errors.append(msg)
+                else:
+                    warnings.append("PERINGATAN KERAS realisme: "
+                                    + msg)
+    if not foto:
+        return errors, warnings, ref_reported
+
+    # --- mode fotorealistik: penegakan penuh ---
+    remaining_style = style_text
+    for term in BANNED_STYLE_TERMS:
+        pattern = r"(?<![a-z0-9])" + re.escape(term) \
+            + r"(?![a-z0-9])"
+        if re.search(pattern, remaining_style):
+            errors.append(f"project.style_lock mengandung kata "
+                          f"look-AI terlarang {term!r} pada mode "
+                          "fotorealistik; ganti bahasa pujian "
+                          "dengan bahasa kamera/cahaya nyata")
+            remaining_style = re.sub(pattern, " ", remaining_style)
+    for field, value in (("camera_language", camera_language),
+                         ("dialogue_mode", dialogue_mode),
+                         ("model_tier", model_tier)):
+        if not value and project.get(field) is None:
+            errors.append(f"project.{field} wajib pada mode "
+                          "fotorealistik (field realisme terkunci "
+                          "sebelum generate)")
+    if dialogue_mode == "native":
+        errors.append("project.dialogue_mode=native dilarang pada "
+                      "mode fotorealistik; dialog keluar klip "
+                      "lewat voiceover_finishing agar bibir/suara "
+                      "native tidak membocorkan terlihat-AI")
+    if not imperfection:
+        errors.append("project.imperfection_set wajib non-kosong "
+                      "pada mode fotorealistik (1-2 imperfection "
+                      "terkendali, diulang antar-klip)")
+    if credit_budget is None and project.get("credit_budget") is None:
+        errors.append("project.credit_budget wajib pada mode "
+                      "fotorealistik (batas kredit tertulis "
+                      "sebelum generate)")
+    if scale_anchor is None and project.get("scale_anchor") is None:
+        errors.append("project.scale_anchor wajib pada mode "
+                      "fotorealistik (pembanding skala tetap "
+                      "antar-klip)")
+    if _has_main_character_clip(manifest) and (
+            project.get("character_lock_gate") is False
+            or "character_lock_gate" in na_suppressed):
+        errors.append("project.character_lock_gate tidak boleh "
+                      "dimatikan (false/not_applicable) untuk klip "
+                      "tokoh utama fotorealistik; gate kunci tokoh "
+                      "default menyala pada mode ini")
+    base_dir = Path(manifest_path).resolve().parent \
+        if manifest_path else None
+    for clip in clips:
+        cid = clip.get("clip_id", "?")
+        if clip_ids is not None and cid not in clip_ids:
+            continue
+        if clip.get("generate") is False \
+                or _norm_str(clip.get("mode")) in STATIC_MODES:
+            continue
+        char_ids = _clip_character_ids(manifest, clip)
+        if not char_ids:
+            continue
+        generate_mode = _norm_str(clip.get("generate_mode")) \
+            or project_generate
+        if generate_mode == "text_to_video":
+            errors.append(f"clip {cid}: generate_mode="
+                          "text_to_video ditolak untuk klip tokoh "
+                          "non-crowd fotorealistik; wajib "
+                          "image_to_video dari keyframe approved "
+                          "(keyframe-first, bukan teks saja)")
+        elif generate_mode != "image_to_video" \
+                and clip.get("generate_mode") is None \
+                and project.get("generate_mode") is None:
+            errors.append(f"clip {cid}: generate_mode wajib "
+                          "dinyatakan image_to_video untuk klip "
+                          "tokoh non-crowd fotorealistik; mode "
+                          "generate tidak boleh tidak tercatat")
+        if _blank(clip.get("motion_utama")):
+            errors.append(f"clip {cid}: motion_utama wajib satu "
+                          "gerakan utama tertulis pada klip tokoh "
+                          "fotorealistik (satu shot, satu gerakan)")
+        for aid in char_ids:
+            asset = assets.get(aid) or {}
+            ref_file = asset.get("reference_file")
+            if _blank(ref_file):
+                errors.append(f"assets.{aid}: wajib reference_file "
+                              "tokoh untuk klip fotorealistik "
+                              f"{cid}; identitas dikunci gambar, "
+                              "bukan kata-kata")
+                ref_reported.add(aid)
+            elif check_reference_files and base_dir is not None:
+                ref_path = base_dir / str(ref_file)
+                if not ref_path.is_file():
+                    errors.append(f"assets.{aid}: reference_file "
+                                  f"tidak ditemukan: {ref_file}")
+                    ref_reported.add(aid)
+                elif asset.get("sha256") and hashlib.sha256(
+                        ref_path.read_bytes()).hexdigest() != \
+                        str(asset["sha256"]).lower():
+                    errors.append(f"assets.{aid}: sha256 "
+                                  "reference_file tidak cocok")
+                    ref_reported.add(aid)
+            if _blank(asset.get("sha256")):
+                errors.append(f"assets.{aid}: wajib sha256 "
+                              "reference_file tokoh fotorealistik "
+                              "agar sheet tidak berganti diam-diam")
+                ref_reported.add(aid)
+            design = asset.get("human_design")
+            if not isinstance(design, dict) or any(
+                    _blank(design.get(field)) for field in
+                    ("umur", "wajah", "pakaian_terkunci")) \
+                    or not design.get("ciri_stabil"):
+                errors.append(f"assets.{aid}: human_design wajib "
+                              "lengkap {umur, wajah, "
+                              "pakaian_terkunci, ciri_stabil[]} "
+                              "untuk tokoh fotorealistik (manusia "
+                              "biasa dispesifikasikan, bukan "
+                              "arketipe)")
+        ff = clip.get("first_frame")
+        if not isinstance(ff, dict) or not ff:
+            errors.append(f"clip {cid}: first_frame keyframe wajib "
+                          "untuk klip tokoh fotorealistik; generate "
+                          "video hanya dari keyframe approved mata")
+            continue
+        if _norm_str(ff.get("status")) != "approved":
+            errors.append(f"clip {cid}: first_frame.status "
+                          f"{ff.get('status')!r} belum approved; "
+                          "render prompt video ditolak sampai "
+                          "keyframe disetujui mata")
+        keyframe_file = _keyframe_file(ff)
+        if _blank(keyframe_file):
+            errors.append(f"clip {cid}: first_frame.keyframe_file "
+                          "wajib (file still keyframe yang "
+                          "disetujui); kosong = belum ada keyframe")
+        elif base_dir is not None \
+                and not (base_dir / str(keyframe_file)).is_file():
+            errors.append(f"clip {cid}: first_frame.keyframe_file "
+                          f"tidak ditemukan: {keyframe_file}")
+        if _blank(ff.get("approved_by")):
+            errors.append(f"clip {cid}: first_frame.approved_by "
+                          "wajib (siapa menyetujui keyframe; "
+                          "contoh placeholder wajib ditandai "
+                          "contoh, bukan pemilik asli)")
+        if _blank(ff.get("approved_at")):
+            errors.append(f"clip {cid}: first_frame.approved_at "
+                          "wajib tanggal ISO persetujuan keyframe")
+        if ff.get("keyframe_qc") is None:
+            errors.append(f"clip {cid}: first_frame.keyframe_qc "
+                          "wajib 8 aspek "
+                          f"{list(QC_REALISM_ASPECTS)} untuk "
+                          "keyframe fotorealistik")
+    return errors, warnings, ref_reported
+
+
+def realism_gate_errors(manifest, manifest_path=None, clip_ids=None):
+    """Error gate realisme saja; compiler menolak render klip
+    tokoh fotorealistik yang melanggar, bahkan dengan --force."""
+    project = manifest.get("project") if isinstance(manifest, dict) \
+        else None
+    na = project.get("not_applicable") \
+        if isinstance(project, dict) else None
+    na_keys = set(na) if isinstance(na, dict) else frozenset()
+    errors, _warnings, _reported = _realism_gate(
+        manifest, manifest_path=manifest_path, clip_ids=clip_ids,
+        na_suppressed=na_keys, check_reference_files=True)
+    return errors
+
+
 def check_manifest(manifest, manifest_path=None):
     """Kembalikan (errors, warnings); errors non-kosong = gagal gerbang."""
     errors, warnings = [], []
@@ -718,6 +1263,18 @@ def check_manifest(manifest, manifest_path=None):
             warn_gate(gate, msg)
         else:
             warnings.append(msg)
+
+    # --- Gate realisme fotorealistik (keyframe-first) ---
+    # Error reference_file/sha256 tokoh klip dilaporkan di sini;
+    # blok character_lock di bawah melewati aset yang sama agar
+    # tidak dobel. Verifikasi file reference_file tetap loop aset.
+    _realism_errors, _realism_warnings, realism_ref_reported = \
+        _realism_gate(manifest, manifest_path=manifest_path,
+                      na_suppressed=na_suppressed,
+                      check_reference_files=False)
+    errors.extend(_realism_errors)
+    warnings.extend(_realism_warnings)
+    character_lock_on = character_lock_effective(manifest)
 
     # --- Gate IP P0: hak atas tokoh/IP vs niat publikasi ---
     ip_status = _enum_norm(project.get("ip_status"),
@@ -1707,7 +2264,7 @@ def check_manifest(manifest, manifest_path=None):
                         "perbaiki state_in atau catat state_break yang disetujui pemilik"
                     )
 
-    if project.get("character_lock_gate"):
+    if character_lock_on:
         for aid, asset in assets.items():
             if not isinstance(asset, dict) or asset.get("type") != "character":
                 continue
@@ -1716,14 +2273,15 @@ def check_manifest(manifest, manifest_path=None):
                 continue
             sheet = (asset.get("reference_file") or asset.get("group_sheet")
                      or asset.get("character_sheet"))
-            if not str(sheet or "").strip():
-                errors.append(
-                    f"assets.{aid}: wajib reference_file/group_sheet (sheet tokoh) saat character_lock_gate=true"
-                )
-            if not str(asset.get("sha256") or "").strip():
-                errors.append(
-                    f"assets.{aid}: wajib sha256 sheet tokoh saat character_lock_gate=true"
-                )
+            if aid not in realism_ref_reported:
+                if not str(sheet or "").strip():
+                    errors.append(
+                        f"assets.{aid}: wajib reference_file/group_sheet (sheet tokoh) saat character_lock_gate=true"
+                    )
+                if not str(asset.get("sha256") or "").strip():
+                    errors.append(
+                        f"assets.{aid}: wajib sha256 sheet tokoh saat character_lock_gate=true"
+                    )
             passport_words = len(str(asset.get("passport") or "").split())
             if passport_words < 6:
                 errors.append(
@@ -1971,16 +2529,17 @@ def check_manifest(manifest, manifest_path=None):
                     err(f"{cid}: first_frame.asset_refs wajib sama "
                         "persis tokoh lapis A/B matriks ensemble")
                 if ff.get("status") == "approved":
-                    if _blank(ff.get("reference_file")):
+                    ff_file = _keyframe_file(ff)
+                    if _blank(ff_file):
                         err(f"{cid}: first_frame approved wajib "
-                            "reference_file still yang disetujui")
+                            "keyframe_file/reference_file still "
+                            "yang disetujui")
                     elif manifest_path is not None:
                         ff_path = Path(manifest_path).resolve().parent \
-                            / str(ff["reference_file"])
+                            / str(ff_file)
                         if not ff_path.is_file():
-                            err(f"{cid}: first_frame.reference_file "
-                                f"tidak ditemukan: "
-                                f"{ff['reference_file']}")
+                            err(f"{cid}: first_frame.keyframe_file "
+                                f"tidak ditemukan: {ff_file}")
             load = (visible if isinstance(visible, int) else 0) + \
                 (readable if isinstance(readable, int) else 0) + \
                 2 * len(uniq_speakers)

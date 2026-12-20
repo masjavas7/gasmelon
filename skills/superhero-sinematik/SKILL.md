@@ -14,7 +14,13 @@ konsisten, VFX berakibat, dan klimaks keberanian. Koreografi tempur umum milik
 [sutradara-film](../sutradara-film/SKILL.md), manifest dan prompt render milik
 [kompilator-narasi-prompt](../kompilator-narasi-prompt/SKILL.md), standar umum milik
 [standar-produksi-video](../standar-produksi-video/SKILL.md), dan finishing milik
-[finishing-film](../finishing-film/SKILL.md). Satu aturan hanya ditulis utuh di satu
+[finishing-film](../finishing-film/SKILL.md). Premis pack ini orang
+biasa, jadi mode fotorealistiknya mengadopsi
+[realisme-sinematik](../realisme-sinematik/SKILL.md) sebagai aturan
+realisme utuh yang **wajib dirujuk dan dijalankan**: keyframe lolos
+mata pemilik sebelum video, larangan text-to-video klip tokoh, dialog
+voiceover finishing, negative anti-CGI verbatim, QC terlihat-AI
+delapan aspek. Satu aturan hanya ditulis utuh di satu
 skill; pack ini merujuk, bukan menyalin.
 
 Jiwa pack ini rumah produksi yang sangat profesional: setiap fase sistematik, setiap
@@ -57,7 +63,11 @@ menumpuk. Dua aturan setingkat bertentangan: berhenti, laporkan ke pemilik.
   bila episode, dan laporan format `AGENTS.md`. Pilot gagal sistemik = batch
   berhenti sampai manifest atau prompt diperbaiki di hulunya.
 - **Larangan mutlak:** Doctor Doom, tokoh Marvel, DC, atau karakter berlisensi mana
-  pun beserta kostum, logo, nama jurus, dan dialog khasnya; menang karena plot armor
+  pun beserta kostum, logo, nama jurus, dan dialog khasnya; teks/logo/
+  tulisan apa pun pada pakaian hero maupun villain (teks generate
+  gibberish membocorkan asal AI, `realisme-sinematik` Bagian 2);
+  villain tanpa aset/sheet sendiri yang dikarang generator menjadi
+  robot/zirah CGI generik; menang karena plot armor
   atau kuasa baru yang muncul di klimaks; gore dan penderitaan korban sebagai
   payoff; kota dan korban yang reset seolah tak terjadi apa-apa; klaim setara film
   blockbuster sebelum pemilik menilai pilot; substitusi slideshow untuk klip
@@ -107,8 +117,12 @@ sumbu sebelum naskah, dan jaga kelimanya di setiap klip:
 1. **Skala tubuh dan ruang.** Villain menguasai ruang: lebih tinggi, lebih lebar,
    bayangannya menutup jalan. Hero kecil di frame, tetapi selalu di antara villain
    dan yang dilindungi.
-2. **Sumber kuasa.** Villain berkuasa dari energi, armor, atau teknologi yang
-   terlihat mahal dan asing. Hero berkuasa dari hal biasa yang spesifik: mengenal
+2. **Sumber kuasa.** Villain berkuasa dari energi atau teknologi yang
+   terlihat mahal dan asing, tetapi villainnya sendiri **manusiawi dan
+   beraset sendiri** (sheet/keyframe fotorealistik terkunci di bible,
+   wajah/kulit/pakaian manusia nyata) — bukan robot CGI generik
+   berzirah mengkilap, kecuali bible menetapkan tokoh itu memang bukan
+   manusia dan pemilik menyetujuinya tertulis. Hero berkuasa dari hal biasa yang spesifik: mengenal
    gang kota ini, tangan terlatih pekerjaannya, benda sehari-hari, dan keberanian.
 3. **Kostum dan warna.** Keluarga warna berlawanan dan tidak bertukar antar-shot;
    hero warna tanah dan kain biasa, villain warna dingin atau energi menyala.
@@ -156,8 +170,12 @@ sendiri dan keputusan hero, bukan karena naskah.
   parafrase kostum antar-klip adalah sumber drift identitas.
 - Kostum hero lahir dari hidup orang biasa — pakaian kerja, jaket, sarung tangan,
   tas — dengan satu penanda khas orisinal yang mudah dikenali siluetnya. Kostum
-  villain orisinal penuh: bentuk armor, topeng, dan emblem diciptakan untuk proyek
-  ini.
+  villain orisinal penuh dan manusiawi: pakaian/peralatan manusia nyata
+  yang diciptakan untuk proyek ini, dengan sheet dan keyframe
+  fotorealistiknya sendiri sebelum generate; villain tanpa aset adalah
+  cacat hulu, bukan kebebasan generator. Armor/topeng/emblem hanya bila
+  bible menguncinya sebagai benda nyata yang dipakai manusia itu,
+  bukan tubuh robot CGI. Pakaian hero dan villain tanpa teks/logo.
 - Emblem, logo, pola warna, dan bentuk topeng yang mengingatkan pada karakter
   berlisensi dilarang, termasuk variasi dekatnya. Ragu terhadap kemiripan = ganti
   desain di fase 1, bukan berharap generator menyamarkannya.
@@ -341,6 +359,10 @@ tiap klip. Gate khusus genre ini, di atas QC tempur dan standar umum:
   frame sesudah ledakan tidak bersih.
 - **Identitas dan jumlah tokoh:** wajah, kostum, sisi layar, dan jumlah warga
   terkunci; tidak ada duplikat atau anggota ekstra.
+- **Tidak terlihat AI:** rubrik delapan aspek `realisme-sinematik`
+  Bagian 8 tanpa FATAL, termasuk tanpa teks gibberish pada pakaian/
+  topi/plat dan tanpa villain terbaca robot CGI generik; vonis akhir
+  pemilik.
 
 Keputusan retake menyederhanakan satu variabel: kurangi beat, perbesar jarak, kunci
 kamera, kecilkan sambaran, ganti plate set, atau pindahkan dialog. Mengulang prompt

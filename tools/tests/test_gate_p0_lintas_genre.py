@@ -57,6 +57,11 @@ def manifest_minimal(n_clips=1):
             "title": "Uji P0",
             "format": "vertikal_9_16",
             "genre_primary": "folklore_epik",
+            # Migrasi gate realisme 2026-12-20: folklore default
+            # fotorealistik; fixture P0 ini menyatakan stilisasi
+            # eksplisit agar yang diuji tetap gate P0, bukan
+            # keyframe-first (diuji test_realisme_gate).
+            "realism_mode": "stilisasi",
             "genre_secondary": ["komedi_laga", "anime"],
             "ip_status": "orisinal",
             "publish_intent": "monetisasi",

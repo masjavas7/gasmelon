@@ -14,7 +14,7 @@
         "safe_zone_pct": 80
       }
     },
-    "style_lock": "Photorealistic Indonesian comedy action, dry rocky cliff midday, cartoon physics in live action, bright natural light",
+    "style_lock": "Live-action Indonesian comedy action with cartoon physics, dry rocky cliff midday, bright natural light",
     "negative_lock": [
       "cartoon",
       "flat lighting",
@@ -68,7 +68,8 @@
         "poster tokoh orisinal"
       ],
       "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
-    }
+    },
+    "realism_mode": "stilisasi"
   },
   "assets": {
     "C01": {
@@ -225,7 +226,8 @@
           ],
           "dialogue": []
         }
-      ]
+      ],
+      "generate_mode": "text_to_video"
     }
   ]
 }

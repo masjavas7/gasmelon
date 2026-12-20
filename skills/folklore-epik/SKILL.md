@@ -1,6 +1,6 @@
 ---
 name: "folklore-epik"
-description: "Genre pack tipis folklore epik skala raksasa di atas mesin inti gasmelon: raksasa pelindung sawah desa, bayangan raksasa di kabut, petani kecil, sawah hijau damai, tokoh dan makhluk orisinal, bahasa visual skala terbaca, konsistensi makhluk, fase 0-10, gate skala dan emosi perlindungan, pilot vertikal 27-45 detik. Pakai untuk membuat, merevisi, atau menilai film pendek vertikal folklore epik berskala raksasa yang hangat dan misterius. Jangan pakai untuk meniru yokai, kaiju, tokoh, kostum, atau karya berlisensi tertentu, horor jump-scare, tempur berkelahi sebagai tontonan utama (pakai tempur-sinematik), atau drama dialog tanpa skala raksasa (pakai micro-drama-sinematik)."
+description: "Genre pack tipis folklore epik skala raksasa di atas mesin inti gasmelon: raksasa adalah manusia biasa berskala sangat besar yang sangat realistis (bukan patung, bukan makhluk), pelindung sawah desa, bayangan raksasa di kabut, petani kecil, sawah hijau damai, tokoh orisinal, bahasa visual skala terbaca, konsistensi manusia raksasa, fase 0-10, gate skala, emosi perlindungan, dan terlihat-AI, pilot vertikal 27-45 detik. Wajib memakai realisme-sinematik. Pakai untuk membuat, merevisi, atau menilai film pendek vertikal folklore epik berskala raksasa yang hangat dan misterius. Jangan pakai untuk meniru yokai, kaiju, tokoh, kostum, atau karya berlisensi tertentu, horor jump-scare, tempur berkelahi sebagai tontonan utama (pakai tempur-sinematik), atau drama dialog tanpa skala raksasa (pakai micro-drama-sinematik)."
 ---
 
 # FOLKLORE EPIK — Raksasa Pelindung, Sawah Damai, Skala yang Terbaca
@@ -12,8 +12,17 @@ produksi film AI yang sangat profesional — fase step by step sistematik
 0–10, artefak tertulis, gate berbukti — yang memenangkan Attention War
 dengan viralitas tinggi yang etis: rasa penasaran yang dibayar lunas di
 dalam video, bukan clickbait, bukan janji palsu, bukan ketakutan murahan.
-Satu aturan hanya ditulis utuh di satu skill; di sini dirujuk, tidak
-diduplikasi: canon dan sheet di [bible-master](../bible-master/SKILL.md),
+Genre ini mengadopsi mode fotorealistik: **raksasa adalah manusia
+biasa berskala sangat besar yang sangat realistis** — yang
+membedakannya dari manusia lain hanya ukurannya; bukan patung, bukan
+makhluk berlumut/berakar, bukan kartun. Aturan realisme (brief,
+desain manusia, keyframe-first gate mata pemilik, bahasa kamera
+nyata, negative anti-CGI, dialog voiceover, QC terlihat-AI, ekonomi
+kuota) milik [realisme-sinematik](../realisme-sinematik/SKILL.md) dan
+**wajib dirujuk serta dijalankan** untuk setiap klip genre ini; pack
+ini tidak menduplikasinya. Satu aturan hanya ditulis utuh di satu
+skill; di sini dirujuk, tidak diduplikasi: canon dan sheet di
+[bible-master](../bible-master/SKILL.md),
 cerita dan dialog di [narasi-micro-drama](../narasi-micro-drama/SKILL.md),
 shot list di [sutradara-film](../sutradara-film/SKILL.md), manifest dan
 prompt render di
@@ -42,12 +51,15 @@ state episode/master bible menang; tokoh mati tidak dihidupkan kembali
 tanpa keputusan eksplisit pemilik tercatat di bible.
 
 - **Scope:** janji penonton, mesin cerita, bahasa visual skala raksasa,
-  konsistensi makhluk, dan gate khusus folklore epik vertikal 27–45 detik.
+  konsistensi manusia raksasa, dan gate khusus folklore epik vertikal
+  27–45 detik. Realisme manusia raksasa di luar scope pack ini dan
+  wajib mengikuti `realisme-sinematik` (`realism_mode: fotorealistik`).
   Di luar scope: penulisan naskah penuh, anatomi prompt per klip, koreografi
   tempur, dan finishing — semuanya milik skill inti yang dirujuk di atas.
 - **Pemicu:** brief berbunyi folklore, legenda desa, raksasa pelindung,
-  makhluk raksasa damai, bayangan besar di kabut, petani kecil berhadapan
-  dengan yang jauh lebih besar, atau sawah/desa yang dijaga sosok kuno.
+  manusia raksasa damai, bayangan besar di kabut, petani kecil berhadapan
+  dengan manusia yang jauh lebih besar, atau sawah/desa yang dijaga
+  sosok manusia berskala raksasa.
 - **Input wajib:** brief tertulis (janji penonton satu kalimat, emosi akhir
   yang dituju, durasi target), master bible proyek bila seri, dan keputusan
   `ip_status` orisinal (Bagian 5). Tanpa brief, fase 0 belum selesai dan
@@ -65,24 +77,34 @@ tanpa keputusan eksplisit pemilik tercatat di bible.
   `project.format.aspect_ratio` manifest bila pemilik menetapkan lain.
   Geometri skala Bagian 3 ditulis untuk portrait: ketinggian frame adalah
   panggung raksasa, lebar frame adalah panggung sawah dan desa.
-- **Keluaran wajib:** brief fase 0, master bible + model sheet makhluk dan
-  petani, naskah beat, shot list berskala, manifest lolos checker + prompt
-  hasil render per klip (lewat `kompilator-narasi-prompt`), pilot satu klip
+- **Keluaran wajib:** brief fase 0 + brief realisme
+  (`realisme-sinematik` Bagian 1), master bible + model sheet manusia
+  raksasa dan petani, keyframe per klip lolos mata pemilik sebelum
+  video apa pun, naskah beat, shot list berskala, manifest lolos
+  checker + prompt hasil render per klip (lewat
+  `kompilator-narasi-prompt`), pilot satu klip
   risiko skala terbesar, klip generate nyata, QC frame Bagian 8, final
   terakit, paket posting, dan laporan format AGENTS.md. **Pilot** = klip
-  risiko terbesar (skala + konsistensi makhluk tersulit), bukan klip pertama
+  risiko terbesar (skala + konsistensi manusia raksasa tersulit), bukan klip pertama
   yang mudah; pilot gagal sistemik = batch berhenti sampai manifest/prompt
   diperbaiki.
 - **Larangan mutlak:** meniru yokai, kaiju, tokoh, siluet khas, kostum,
   dialog, watermark, atau beat persis karya berlisensi dan video orang;
+  raksasa dirancang/digenerate sebagai patung batu, tubuh berlumut/
+  beranyaman akar, kulit batu/kayu, mata menyala, aura, atau makhluk
+  fantasi apa pun — raksasa genre ini manusia biasa berskala sangat
+  besar (`realisme-sinematik` Bagian 2); text-to-video klip raksasa/
+  petani dan dialog native di klip (larangan mode fotorealistik);
   raksasa sebagai monster pembunuh demi shock; gore sebagai payoff;
   clickbait yang tidak dibayar di dalam video; klaim setara referensi
   sebelum pemilik menilai pilot; mengulang generate yang ditolak 403/kuota
   pada giliran yang sama; substitusi slideshow untuk klip generate.
 - **Gerbang lolos/gagal QC:** QC Bagian 8 plus ambang AGENTS.md.
-  **GAGAL** = ≥1 cacat FATAL (skala tidak terbaca, makhluk berubah
-  identitas/proporsi antar-shot, kaki menembus tanah, referensi skala
-  hilang, emosi perlindungan tidak sampai, ip tidak orisinal): retake
+  **GAGAL** = ≥1 cacat FATAL (skala tidak terbaca, manusia raksasa
+  berubah identitas/proporsi antar-shot, terlihat AI pada satu aspek
+  rubrik `realisme-sinematik` Bagian 8, kaki menembus tanah, referensi
+  skala hilang, emosi perlindungan tidak sampai, ip tidak orisinal):
+  retake
   penyederhanaan satu variabel. **LOLOS** = 0 fatal; **LOLOS DENGAN
   PERINGATAN** = 0 fatal + cacat mayor tertulis satu per satu di laporan.
   Vonis akhir "lolos/setara referensi" hanya pemilik.
@@ -115,7 +137,7 @@ final, bukan sekadar ditulis:
   (thumbnail skala terbaca, judul janji yang sama dengan isi, caption,
   pertanyaan diskusi, anchor line episode berikut bila seri). Distribusi
   dirancang di fase 0, dieksekusi di fase 10; thumbnail tidak boleh
-  menjanjikan makhluk yang tidak muncul di video.
+  menjanjikan raksasa yang tidak muncul di video.
 
 Friction khas genre: penonton mengira raksasa = ancaman. Seluruh film
 adalah pembuktian sebaliknya lewat tindakan kecil yang lembut. Bila
@@ -146,6 +168,11 @@ aman. Lima roda yang wajib berputar dalam 27–45 detik:
    satu tanda baru (jejak segar, suara rendah jauh) yang membuka episode
    berikut tanpa membatalkan payoff episode ini.
 
+Manusia raksasa berperilaku seperti manusia biasa yang sangat besar:
+bernapas, berkeringat, pakaiannya tertinggal saat bergerak, langkahnya
+lambat bermassa. Keajaiban genre ini hanya skala dan kelembutannya,
+bukan kuasa, aura, atau wujud makhluk.
+
 Aturan mesin: petani tidak pernah jadi penonton pasif — ia memilih sesuatu
 (berhenti, menunduk, menawarkan hasil panen kecil, melanjutkan menanam)
 dan pilihan itu adalah separuh cerita. Raksasa tidak berbicara dengan
@@ -158,6 +185,16 @@ penjelasan lisan tentang legenda.
 
 Skala adalah tokoh utama. Aturan yang tidak bisa ditawar:
 
+- **Manusia biasa, hanya skalanya yang tidak wajar.** Raksasa
+  dispesifikasikan sebagai manusia Indonesia biasa (umur terbaca,
+  proporsi normal sedikit perut, kulit hidup berkeringat dan belang
+  matahari, pakaian kain nyata lusuh yang sama persis antar-klip)
+  mengikuti `realisme-sinematik` Bagian 2, dengan kamera saksi nyata
+  dan imperfection terkendali (Bagian 4–5 skill itu). Satu-satunya
+  hal tidak wajar di frame adalah ukuran; semua lain wajar
+  membosankan. Frasa material makhluk (batu, lumut, akar, kayu) di
+  prompt/style lock genre ini adalah cacat desain FATAL sebelum
+  generate.
 - **Referensi skala wajib di tiap shot raksasa.** Setiap frame yang memuat
   raksasa wajib memuat minimal satu pembanding yang ukurannya diketahui
   penonton: manusia petani, gubuk, pohon kelapa, tiang listrik desa, atau
@@ -172,8 +209,8 @@ Skala adalah tokoh utama. Aturan yang tidak bisa ditawar:
   dan memberi jalan masuk/keluar sosok tanpa teleportasi visual. Kabut
   yang menelan seluruh sosok di shot pengungkapan adalah kegagalan payoff.
 - **Gerak lambat bermassa.** Raksasa bergerak lebih lambat dari manusia
-  dan geraknya punya inersia: mulai perlahan, berhenti perlahan, kain/
-  rambut/daun di tubuhnya tertinggal, tanah dan air bereaksi sesudahnya
+  dan geraknya punya inersia: mulai perlahan, berhenti perlahan, kain pakaian/
+  rambutnya tertinggal, tanah dan air bereaksi sesudahnya
   (riak menyusul langkah, padi bergoyang terlambat). Gerak raksasa secepat
   manusia terbaca sebagai manusia berkostum yang diperbesar.
 - **Kamera menghormati skala.** Low angle secukupnya untuk rasa besar,
@@ -188,29 +225,35 @@ Skala adalah tokoh utama. Aturan yang tidak bisa ditawar:
   atau capung sesekali, petani bekerja. Sawah beku seperti lukisan membuat
   raksasa terbaca tempelan; lingkungan yang hidup membuat skala dipercaya.
 
-## 4. Konsistensi makhluk
+## 4. Konsistensi manusia raksasa
 
-Raksasa adalah tokoh, bukan efek. Konsistensinya dikunci sebelum generate:
+Raksasa adalah tokoh manusia, bukan efek dan bukan makhluk.
+Konsistensinya dikunci sebelum generate, dan sheet fotorealistiknya
+mengikuti `bible-master` + `realisme-sinematik` Bagian 2–3:
 
-- **Model sheet makhluk wajib** di master bible (`bible-master`): tampak
-  depan, samping, siluet penuh, detail kepala/tangan/kaki, dan satu panel
-  skala berdampingan dengan petani serta gubuk. Tanpa panel skala, sheet
-  belum selesai.
+- **Model sheet manusia raksasa wajib** di master bible
+  (`bible-master`): tampak depan, samping, siluet penuh, detail
+  kepala/tangan/kaki, pakaian terkunci, dan satu panel skala
+  berdampingan dengan petani serta gubuk. Tanpa panel skala, sheet
+  belum selesai. Keyframe lolos mata pemilik per klip adalah gerbang
+  sesudah sheet; sheet saja tidak mengizinkan generate video.
 - **Proporsi terkunci dalam angka.** Tinggi raksasa dinyatakan terhadap
   pembanding tetap (mis. setinggi tiga pohon kelapa, kepala di atas atap
   gubuk dua kali lipat) dan angka itu tidak berubah antar-shot, antar-klip,
   antar-episode tanpa keputusan bible tertulis.
-- **Tekstur dan ciri stabil sedikit tapi khas.** Dua-tiga ciri yang selalu
-  sama (mis. lumut di bahu kiri, anyaman akar di pergelangan, mata tenang
-  tanpa cahaya menyala) lebih kuat daripada sepuluh detail yang berubah
-  tiap render. Ciri khas wajib orisinal; kemiripan disengaja dengan makhluk
-  berlisensi adalah pelanggaran larangan mutlak.
+- **Ciri manusiawi stabil sedikit tapi khas.** Dua-tiga ciri manusia
+  yang selalu sama (mis. kemeja biru pudar berlengan digulung, handuk
+  kecil di bahu, uban di pelipis kiri) lebih kuat daripada sepuluh
+  detail yang berubah tiap render. Ciri khas wajib orisinal dan
+  manusiawi; ciri material makhluk (lumut, akar, kulit batu) dan
+  kemiripan disengaja dengan makhluk berlisensi adalah pelanggaran
+  larangan mutlak.
 - **Petani juga terkunci.** Kostum, caping/topi, alat, dan warna petani
   sama di semua shot; petani yang berubah pakaian di tengah sawah merusak
   kepercayaan skala sama fatalnya dengan raksasa yang berubah.
 - **Lanskap terkunci.** Posisi gubuk, pohon penanda, arah pematang, dan
   bukit latar sama antar-klip; kontinuitas lanskap adalah separuh
-  kontinuitas makhluk karena skala dibaca dari lanskap.
+  kontinuitas raksasa karena skala dibaca dari lanskap.
 - **State diwarisi.** Frame akhir klip N adalah anchor awal klip N+1;
   posisi raksasa, arah hadap, keadaan kabut, dan basah/keringnya sawah
   dicatat di manifest dan tidak di-reset diam-diam.
@@ -220,8 +263,13 @@ Raksasa adalah tokoh, bukan efek. Konsistensinya dikunci sebelum generate:
 Manifest tetap milik `kompilator-narasi-prompt`; genre ini menetapkan nilai
 dan field yang wajib hadir untuk folklore epik:
 
-- `genre_primary: folklore_epik` dan format `vertikal_9_16` (kecuali
-  pemilik menetapkan format lain di brief; penyimpangan dicatat alasannya).
+- `genre_primary: folklore_epik`, `realism_mode: fotorealistik`, dan
+  format `vertikal_9_16` (kecuali pemilik menetapkan format lain di
+  brief; penyimpangan dicatat alasannya). Mode fotorealistik berarti
+  keyframe lolos mata pemilik prasyarat render video, text-to-video
+  klip tokoh tertolak, dan dialog jalur voiceover finishing
+  (`realisme-sinematik` Bagian 3, 6, 7; penegakan manifest di
+  `kompilator-narasi-prompt`).
 - `project.attention` terisi penuh termasuk empat field Bagian 1:
   `curiosity_gap`, `reward_payoff`, `comment_trigger`, `distribution_pack`,
   di samping field attention yang sudah ditegakkan checker.
@@ -247,11 +295,11 @@ fase: tujuan, input, langkah kunci, artefak, gate, syarat lanjut.
 | Fase | Tujuan | Input → Artefak | Gate / syarat lanjut |
 |---|---|---|---|
 | 0 Brief | Janji dan emosi terkunci | Ide pemilik → brief tertulis + 4 field attention | Janji satu kalimat disetujui; `ip_status` orisinal |
-| 1 Bible | Canon makhluk dan desa | Brief → master bible + model sheet + panel skala | Proporsi angka terkunci; sheet lolos gerbang gaya |
+| 1 Bible | Canon manusia raksasa dan desa | Brief → master bible + model sheet manusia + panel skala | Proporsi angka terkunci; ciri manusiawi stabil; sheet lolos gerbang gaya |
 | 2 Naskah | Mesin cerita berputar | Bible → naskah beat 27–45 dtk | Tanda→ungkap→gestur→akhir hadir; petani memilih |
 | 3 Shot list | Skala dirancang per shot | Naskah → shot list + referensi skala per shot | Tiap shot raksasa punya pembanding tertulis |
 | 4 Manifest | Prompt bisa dirender | Shot list → manifest + prompt render + hash | Checker hijau; field genre Bagian 5 lengkap |
-| 5 Pilot | Risiko skala dibuktikan | Manifest → 1 klip risiko terbesar | Vonis pemilik; gagal sistemik = berhenti, perbaiki hulu |
+| 5 Pilot | Risiko skala + realisme dibuktikan | Manifest → keyframe risiko terbesar lolos mata pemilik → 1 klip I2V risiko terbesar | Vonis pemilik atas keyframe lalu klip; gagal sistemik = berhenti, perbaiki hulu |
 | 6 Generate | Klip nyata dalam kuota | Pilot lolos → batch klip maks kuota | Rantai dependen tidak paralel; state diwarisi |
 | 7 QC mentah | Cacat tertangkap dini | Klip → vonis QC frame Bagian 8 | 0 FATAL; mayor tertulis; retake satu variabel |
 | 8 Finishing | Film terasa utuh | Klip lolos → edit, grade, audio, subtitle | Audio gate lolos; loudness sesuai AGENTS.md |
@@ -260,13 +308,13 @@ fase: tujuan, input, langkah kunci, artefak, gate, syarat lanjut.
 
 ## 7. Gate khusus folklore epik
 
-Di atas gate mesin inti, enam gate ini menentukan LOLOS, LOLOS DENGAN
+Di atas gate mesin inti, tujuh gate ini menentukan LOLOS, LOLOS DENGAN
 PERINGATAN, atau GAGAL untuk genre ini:
 
 1. **Skala terbaca.** Penonton baru, tanpa konteks, bisa menjawab dalam
    2 detik seberapa besar raksasa dibanding petani/gubuk di shot kunci.
    Ragu = GAGAL.
-2. **Kontinuitas makhluk dan lanskap.** Proporsi, ciri stabil, posisi
+2. **Kontinuitas manusia raksasa dan lanskap.** Proporsi, ciri manusiawi stabil, posisi
    gubuk/pohon/pematang, dan arah kabut konsisten antar-shot dan antar-klip.
    Berubah tanpa beat yang menjelaskan = FATAL.
 3. **Emosi perlindungan sampai.** Gestur lembut raksasa dan reaksi petani
@@ -279,17 +327,24 @@ PERINGATAN, atau GAGAL untuk genre ini:
 5. **Akhir damai atau menggantung yang jujur.** Payoff dibayar sebelum
    akhir; gantungan hanya membuka pertanyaan baru, tidak membatalkan
    bayaran episode ini. Akhir yang memotong payoff = GAGAL.
-6. **`ip_status` orisinal.** Makhluk, petani, desa, dan beat adalah
-   ciptaan proyek; tidak ada siluet, nama, kostum, atau adegan khas karya
-   berlisensi. Ragu soal kemiripan = berhenti dan tanya pemilik, bukan
-   lanjut generate.
+6. **`ip_status` orisinal.** Manusia raksasa, petani, desa, dan beat
+   adalah ciptaan proyek; tidak ada siluet, nama, kostum, atau adegan
+   khas karya berlisensi. Ragu soal kemiripan = berhenti dan tanya
+   pemilik, bukan lanjut generate.
+7. **Tidak terlihat AI.** Rubrik delapan aspek `realisme-sinematik`
+   Bagian 8 lolos di keyframe dan di klip, dengan vonis akhir pemilik.
+   Satu aspek FATAL (kulit plastik/patung, mata kosong, jari menyatu,
+   kain patung, cahaya tanpa sumber, gerak morphing, latar lukisan,
+   skala ragu) = GAGAL walau enam gate di atas hijau.
 
 ## 8. QC frame
 
 Periksa frame: pembuka 0–3 detik, tanda pertama, pengungkapan sebagian,
 pengungkapan penuh, gestur perlindungan, reaksi petani, frame akhir —
 bukan hanya detik ganjil. LOLOS bila semua ya: referensi skala hadir di
-tiap shot raksasa; proporsi dan ciri makhluk sama dengan model sheet;
+tiap shot raksasa; proporsi dan ciri manusiawi sama dengan model sheet
++ keyframe lolos; rubrik terlihat-AI delapan aspek
+(`realisme-sinematik` Bagian 8) tanpa FATAL;
 kaki raksasa berhubungan masuk akal dengan tanah/pematang/air (tidak
 melayang, tidak menembus); petani sama orang, sama kostum, ukurannya
 konsisten terhadap gubuk; lanskap tidak berpindah; kabut memisahkan lapis
@@ -299,7 +354,8 @@ membuka pertanyaan; payoff terlihat; akhir sesuai janji; tidak ada teks
 liar, logo, watermark; durasi dan resolusi terverifikasi ffprobe;
 loudness final sesuai AGENTS.md.
 
-Keputusan: cacat skala, identitas makhluk, kaki-tanah, dan ip adalah
+Keputusan: cacat skala, identitas manusia raksasa, terlihat-AI,
+kaki-tanah, dan ip adalah
 FATAL, retake dengan penyederhanaan **satu variabel** (tambah pembanding
 skala, kunci kamera, kurangi gerak raksasa, perjelas siluet dari kabut,
 ganti gestur rumit jadi gestur tunggal). Jangan mengulang prompt gagal
@@ -320,7 +376,10 @@ LOLOS DENGAN PERINGATAN; tidak ada mayor yang disembunyikan.
 - **Skala berubah antar-shot.** Raksasa menyusut saat kamera dekat.
   Mitigasi: batasi variasi jarak kamera per klip, kunci posisi gubuk/pohon
   sebagai jangkar, cut hanya sesudah skala terbaca ulang di shot lebar.
-- **Makhluk berubah wajah/tekstur.** Mitigasi: ciri stabil sedikit,
+- **Manusia raksasa berubah wajah/kulit/pakaian, atau terbaca patung
+  CGI.** Mitigasi: ciri manusiawi stabil sedikit, negative anti-CGI
+  verbatim `realisme-sinematik` Bagian 5, keyframe lolos sebelum
+  video,
   sheet referensi sama untuk semua klip, hindari close-up wajah raksasa
   sebelum pilot membuktikan konsistensi.
 - **Kabut menelan payoff atau hilang total.** Mitigasi: keadaan kabut
@@ -331,16 +390,22 @@ LOLOS DENGAN PERINGATAN; tidak ada mayor yang disembunyikan.
   posisi tertulis.
 - **Sawah jadi lukisan beku.** Mitigasi: gerak air dan padi ditulis
   eksplisit per beat, suara alam mengikuti gambar, bukan ambient generik.
-- **Raksasa terbaca monster.** Mitigasi: gestur lembut dan reaksi petani
-  yang menenangkan adalah bagian prompt, bukan harapan; mata dan postur
-  tenang dikunci di sheet, tidak ada geraman atau serangan sebagai hook.
+- **Raksasa terbaca monster/patung.** Mitigasi: desain manusia biasa
+  Bagian 4 dan larangan material makhluk adalah bagian brief/sheet/
+  prompt, bukan harapan; gestur lembut dan reaksi petani yang
+  menenangkan terlihat di frame, mata dan postur tenang manusia
+  dikunci di sheet, tidak ada geraman, aura, atau serangan sebagai hook.
 
 ## 10. Contoh pilot 27–45 detik (tokoh orisinal)
 
-Contoh bentuk, bukan canon wajib: "Penjaga Pematang" — raksasa orisinal
-berbahu lumut dan pergelangan anyaman akar, petani kecil bercaping dengan
-keranjang bibit, sawah hijau berkabut pagi, gubuk dan tiga kelapa sebagai
-jangkar skala. Durasi target 36 detik, empat klip 10 detik diringkas di
+Contoh bentuk, bukan canon wajib: "Penjaga Pematang" — manusia
+Indonesia orisinal ±45 tahun berskala sangat besar (sekitar delapan
+kali tinggi gubuk), kemeja biru pudar berlengan digulung, handuk kecil
+di bahu, uban pelipis kiri, kaki telanjang berdebu lumpur kering;
+petani kecil bercaping dengan keranjang bibit, sawah hijau berkabut
+pagi, gubuk dan tiga kelapa sebagai jangkar skala. Keyframe klip
+gestur lolos mata pemilik lebih dulu; prompt image-to-video hanya
+gerak langkah/telapak lambat bermassa, tanpa dialog native. Durasi target 36 detik, empat klip 10 detik diringkas di
 edit, atau tiga klip penuh plus napas akhir.
 
 - **0–3 dtk (hook):** petani menanam, bayangan sebesar bukit melintasi
@@ -365,7 +430,9 @@ risiko terbesar genre ini dalam satu klip.
 ## 11. Batas verifikasi
 
 Belum terverifikasi di generator kita sampai pilot dinilai pemilik:
-konsistensi proporsi raksasa antar-shot portrait, kaki raksasa di
+manusia berskala raksasa yang dinyatakan pemilik tidak terlihat AI
+(rubrik `realisme-sinematik` Bagian 8), konsistensi proporsi raksasa
+antar-shot portrait, kaki raksasa di
 pematang/air tanpa menembus, kabut yang menipis terkendali, gestur
 telapak lembut tanpa jari berubah jumlah, dan petani kecil yang tetap
 sama orang di frame berskala raksasa. Skill ini menaikkan peluang dan

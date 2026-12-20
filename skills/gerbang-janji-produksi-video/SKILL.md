@@ -74,6 +74,17 @@ description: "Gerbang janji produksi video: verifikasi generator dengan pilot kl
 - **Keluaran wajib:** status generator terverifikasi (pilot jadi
   atau teks error persis), dry-run tertulis, approval terikat hash
   (definisi di atas), laporan tonggak (format di bawah).
+- **Mode fotorealistik:** izin generate video proyek
+  `realism_mode: fotorealistik` mensyaratkan **bukti persetujuan
+  keyframe pemilik tercatat** sebelum pilot maupun batch: file
+  keyframe + sha256 + `approved_by` pemilik + `approved_at` untuk
+  klip yang akan digenerate, sesuai `realisme-sinematik` Bagian 3.
+  Tanpa bukti itu izin generate **GAGAL** di gerbang ini — dry-run
+  menyebut keyframe mana yang belum disetujui, dan yang boleh jalan
+  hanya persiapan non-video (brief, sheet, keyframe gambar). Approval
+  hash manifest tidak menggantikan persetujuan keyframe; keduanya
+  wajib. Text-to-video klip tokoh fotorealistik tidak pernah
+  diizinkan gerbang ini.
 - **Larangan mutlak:** menjanjikan klip baru/tokoh konsisten
   sebelum pilot LOLOS; mengulang permintaan yang ditolak pada
   pesan yang sama; menyembunyikan fallback sampai pengiriman;
