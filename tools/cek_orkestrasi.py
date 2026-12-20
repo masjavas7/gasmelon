@@ -85,7 +85,7 @@ def main(argv=None):
         print("GAGAL:", e)
     if errors:
         return 1
-    print("LULOS: DAG orkestrasi valid, skill terdaftar 7 lapis, "
+    print("LULOS: DAG orkestrasi valid, skill terdaftar 9 lapis L0-L8, "
           "fase 0-10 berpemilik, tanpa siklus/naik lapis.")
     return 0
 

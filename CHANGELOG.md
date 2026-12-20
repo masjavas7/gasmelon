@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 — 2026-12-20
+
+Arsitektur 9 lapis L0–L8 di README/registry/AGENTS: L0
+Attention War fase 0, L8 distribusi paket posting fase 10;
+finishing-film kembali L6 (bukan L7).
+
 ## 1.7.0 — 2026-12-20
 
 Dari studi Daniskills (MIT), visual-skills (CC-BY-4.0),

@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.7.1"
+version: "1.8.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true

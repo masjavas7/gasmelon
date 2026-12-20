@@ -33,11 +33,11 @@ Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
 4. Satu contoh relevan di `examples/`.
 5. `contract/rules.yaml` untuk semua angka.
 
-## Arsitektur 7 lapis
+## Arsitektur 9 lapis (L0–L8)
 
 L0 otak strategi Attention War (`contract/attention-war.md`: hook, friction, A-F-S-D, distribusi, analytics) + tata kelola (file ini) → L1 canon `bible-master` → L2
 cerita → L3 penyutradaraan/genre → L4 kompilasi (manifest =
-bus data antar-lapis) → L5 gerbang → L6 operasi → L7 meta.
+bus data antar-lapis) → L5 gerbang → L6 operasi → L7 meta → L8 distribusi (paket posting, thumbnail CTR, analytics loop kembali ke L0).
 Skill hanya bergantung ke lapis di bawahnya; registry +
 validator DAG: `contract/skills.registry.yaml`,
 `tools/cek_orkestrasi.py`.

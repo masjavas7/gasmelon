@@ -22,7 +22,7 @@ rollback otomatis bila gagal. Tujuan eksplisit:
 Pembungkus: `scripts/install.sh`, `scripts/install.ps1`.
 Detail: `INSTALL.md`.
 
-## Skill (arsitektur 7 lapis, urutan fase)
+## Skill (arsitektur 9 lapis L0–L8, urutan fase)
 
 Registry navigasi: `contract/skills.registry.yaml`;
 divalidasi `tools/cek_orkestrasi.py` (DAG tanpa siklus,
@@ -30,6 +30,7 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 
 | Lapis/Fase | Skill | Fungsi |
 |---|---|---|
+| L0 otak · fase 0 | `contract/attention-war.md` | Attention War: hook, friction, A-F-S-D, distribusi, analytics |
 | L1 canon · fase 1 | `bible-master` | Master bible + character sheet sebelum naskah/manifest |
 | L2 cerita · fase 2 | `narasi-micro-drama` | Mesin cerita dan dialog sebelum prompt |
 | L2 cerita · fase 2 | `serial-pahlawan` | Serial bersambung, tokoh terkunci antar-episode |
@@ -42,7 +43,9 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 | L5 gerbang · fase 8 | `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |
 | L6 operasi · fase 0,7–10 | `standar-produksi-video` | Standar umum produksi, routing jalur, QC |
 | L6 operasi · fase 6 | `orkestrasi-worker-paralel` | Worker paralel tanpa memutus rantai serial |
-| L7 meta | `finishing-film`, `reverse-engineering` | Bedah cara kerja, susun skill sendiri |
+| L6 operasi · fase 8–10 | `finishing-film` | Subtitle berjalan, watermark, kredit, skor, paket posting |
+| L7 meta | `reverse-engineering` | Bedah cara kerja, susun skill sendiri |
+| L8 distribusi · fase 10 | paket posting (`tools/paket_posting.py`) | Caption A/B, thumbnail CTR, komentar pin, analytics loop |
 
 ## Anti-drift
 
