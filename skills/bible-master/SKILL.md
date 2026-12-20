@@ -78,3 +78,6 @@ Bible -> sheet semua tokoh/zona -> naskah -> manifest
 (`bible_gate` + `story_clarity_gate` menyala) -> checker ->
 pilot klip tersulit -> batch. Fase tidak dilompati; kuota
 generate tidak dipakai untuk menambal bible yang bolong.
+
+## Fase 0 Attention War (sebelum bible)
+Attention brief wajib lebih dulu: audiens, janji, hook_type, friction, anchor_line, binary_choice a/b/payoff, next_episode_title, discussion_question, metric. Tanpa itu bible tidak dimulai; `attention_gate` menegakkan.

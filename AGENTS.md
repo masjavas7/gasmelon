@@ -9,11 +9,14 @@ tunggal di `contract/rules.yaml`, skema di
 ## Presedensi
 
 1. Keselamatan dan izin pemilik pada tugas ini.
-2. File ini: routing, kuota, izin, berhenti, laporan.
-3. Skill genre/episode terpilih; master bible proyek pemilik
+2. L0 Attention War (`contract/attention-war.md`): perhatian
+   siapa, hook, friction, A-F-S-D, distribusi, analytics.
+   Produksi melayani strategi perhatian, bukan sebaliknya.
+3. File ini: routing, kuota, izin, berhenti, laporan.
+4. Skill genre/episode terpilih; master bible proyek pemilik
    adalah sumber fakta canon tokoh/cerita.
-4. `standar-produksi-video` standar umum.
-5. Contoh dan lampiran bertanggal.
+5. `standar-produksi-video` standar umum.
+6. Contoh dan lampiran bertanggal.
 
 Aturan baru menandai aturan lama `[DIGANTI: ...]` atau
 menghapusnya. Dua aturan setingkat bertentangan: berhenti pada
@@ -22,8 +25,9 @@ Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
 
 ## Urutan baca
 
-1. File ini.
-2. Skill utama + pendamping dari tabel routing.
+1. `contract/attention-war.md` (L0 otak strategi).
+2. File ini.
+3. Skill utama + pendamping dari tabel routing.
 3. `standar-produksi-video`: Kontrak pemakaian + Bagian 0/1 +
    bagian genre relevan.
 4. Satu contoh relevan di `examples/`.
