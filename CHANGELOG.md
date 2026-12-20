@@ -1,5 +1,14 @@
 # Changelog
 
+## Belum dirilis — 2026-12-20
+
+Perbaikan inkonsistensi: kunci `audio:` ganda di
+`contract/rules.yaml` digabung jadi satu blok (nilai tidak
+berubah); `INSTALL.md` kini menyebut 14 skill; daftar skill
+lengkap dan routing `finishing-film` di `AGENTS.md` dilengkapi
+(routing reverse-engineering tidak lagi mencantumkan
+finishing-film). Hash skill dan versi tidak berubah.
+
 ## 1.8.0 — 2026-12-20
 
 Arsitektur 9 lapis L0–L8 di README/registry/AGENTS: L0

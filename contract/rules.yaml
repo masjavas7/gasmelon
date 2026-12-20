@@ -44,6 +44,9 @@ audio:
   music_ducking_min_db: 12
   narration_gap_after_dialogue_sec: 0.3
   narration_gap_before_dialogue_sec: 0.5
+  # v1.1.0: limiter rakit + deteksi dialog tenggelam.
+  limiter_ceiling_dbtp: -2.5
+  dialogue_buried_below_integrated_lu: 6.0
 clip:
   duration_sec: 10
   serial_clips_per_episode: 12
@@ -75,9 +78,6 @@ story_clarity:
   supporting_win_min_clips: 6
 bible:
   sheet_required_all_assets: true
-audio:
-  limiter_ceiling_dbtp: -2.5
-  dialogue_buried_below_integrated_lu: 6.0
 
 # v1.2.0: dialogue_alive_gate (pertukaran dua pembicara +
 # baris biasa wajib episode >=6 klip, subteks diperingatkan);

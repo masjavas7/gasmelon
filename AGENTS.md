@@ -52,13 +52,14 @@ validator DAG: `contract/skills.registry.yaml`,
 | naskah jadi manifest/prompt pack/perbaiki prompt | `kompilator-narasi-prompt` | skill genre adegannya |
 | berkelahi/duel/bela diri/tempur | `tempur-sinematik` | `kompilator-narasi-prompt`, kedua gerbang |
 | gerak sama persis seperti video ini | `motion-control-referensi` | `standar-produksi-video` QC adegan |
-| bedah cara kerja X, buat skill sendiri | `finishing-film`, `reverse-engineering` | `standar-produksi-video` bila hasil skill video |
+| bedah cara kerja X, buat skill sendiri | `reverse-engineering` | `standar-produksi-video` bila hasil skill video |
 | narator tenggelam/suara tidak jelas | `gerbang-audio-narasi` | `standar-produksi-video` audio |
 | generator menolak/403/kuota habis | `gerbang-janji-produksi-video` | — |
 | produksi lambat/paralel/worker | `orkestrasi-worker-paralel` | skill domain tugasnya |
 | episode hidup/latar jangan sama/shot list | `sutradara-film` | `narasi-micro-drama`; `serial-pahlawan` bila serial |
 | episode berikutnya/tokoh serial sama | `serial-pahlawan` | `sutradara-film`, `tempur-sinematik`, `kompilator-narasi-prompt` |
 | master bible/character sheet tokoh baru | `bible-master` | `sutradara-film`, `serial-pahlawan` |
+| finishing/subtitle berjalan/watermark/kredit/skor/paket posting | `finishing-film` | `gerbang-audio-narasi`, `kompilator-narasi-prompt` |
 | perbaiki/tambah aturan skill | skill pemilik aturan | perbarui routing + CHANGELOG bersamaan |
 
 Tie-break: `serial-pahlawan` > `motion-control-referensi` >
@@ -66,8 +67,9 @@ Tie-break: `serial-pahlawan` > `motion-control-referensi` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
-Daftar skill lengkap: `bible-master`, `gerbang-audio-narasi`,
-`gerbang-janji-produksi-video`, `kompilator-narasi-prompt`,
+Daftar skill lengkap (14): `bible-master`, `finishing-film`,
+`gerbang-audio-narasi`, `gerbang-janji-produksi-video`,
+`kompilator-narasi-prompt`,
 `micro-drama-sinematik`, `motion-control-referensi`,
 `narasi-micro-drama`, `orkestrasi-worker-paralel`,
 `reverse-engineering`, `serial-pahlawan`,

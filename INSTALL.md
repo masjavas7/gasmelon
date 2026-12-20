@@ -32,7 +32,7 @@ installer Python yang sama.
    `skills.lock.json`; tidak cocok = berhenti sebelum menyalin.
 2. Cadangkan skill lama ke `.<nama>.bak-<timestamp>` di folder
    tujuan (tidak menghapus).
-3. Salin 12 skill: `gerbang-audio-narasi`,
+3. Salin 14 skill: `gerbang-audio-narasi`,
    `gerbang-janji-produksi-video`, `kompilator-narasi-prompt`,
    `micro-drama-sinematik`, `motion-control-referensi`,
    `narasi-micro-drama`, `orkestrasi-worker-paralel`,
