@@ -111,3 +111,9 @@ class DialogueAliveGateTest(unittest.TestCase):
         m["clips"] = [copy.deepcopy(m["clips"][0]) for _ in range(6)]
         errors, _ = check_manifest(m)
         self.assertTrue(any("dialogue_alive_gate" in e for e in errors))
+
+
+class OrkestrasiTest(unittest.TestCase):
+    def test_registry_dag_valid(self):
+        import cek_orkestrasi
+        self.assertEqual(cek_orkestrasi.check(), [])

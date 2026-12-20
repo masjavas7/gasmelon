@@ -29,6 +29,15 @@ Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
 4. Satu contoh relevan di `examples/`.
 5. `contract/rules.yaml` untuk semua angka.
 
+## Arsitektur 7 lapis
+
+L0 tata kelola (file ini) → L1 canon `bible-master` → L2
+cerita → L3 penyutradaraan/genre → L4 kompilasi (manifest =
+bus data antar-lapis) → L5 gerbang → L6 operasi → L7 meta.
+Skill hanya bergantung ke lapis di bawahnya; registry +
+validator DAG: `contract/skills.registry.yaml`,
+`tools/cek_orkestrasi.py`.
+
 ## Routing kata kerja → skill
 
 | Permintaan berbunyi seperti | Skill utama | Pendamping wajib |

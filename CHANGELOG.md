@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — 2026-12-20
+
+Arsitektur orkestrasi 7 lapis (L0 tata kelola, L1 canon,
+L2 cerita, L3 penyutradaraan, L4 kompilasi, L5 gerbang,
+L6 operasi, L7 meta): `contract/skills.registry.yaml` satu
+sumber kebenaran navigasi (lapis, fase, input/output,
+ketergantungan), `tools/cek_orkestrasi.py` memvalidasi DAG
+tanpa siklus/naik lapis dan fase 0-10 berpemilik, tabel
+README diurutkan per lapis/fase.
+
 ## 1.2.0 — 2026-12-20
 
 Koreksi hulu-ke-hilir dari analisis tajam film 2 menit

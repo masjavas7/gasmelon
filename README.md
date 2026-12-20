@@ -22,23 +22,27 @@ rollback otomatis bila gagal. Tujuan eksplisit:
 Pembungkus: `scripts/install.sh`, `scripts/install.ps1`.
 Detail: `INSTALL.md`.
 
-## Skill
+## Skill (arsitektur 7 lapis, urutan fase)
 
-| Skill | Fungsi |
-|---|---|
-| `standar-produksi-video` | Standar umum produksi, routing jalur, QC |
-| `narasi-micro-drama` | Mesin cerita dan dialog sebelum prompt |
-| `micro-drama-sinematik` | Produksi drama vertikal dialog-led |
-| `serial-pahlawan` | Serial bersambung, tokoh terkunci antar-episode |
-| `bible-master` | Master bible + character sheet sebelum naskah/manifest |
-| `sutradara-film` | Progresi lokasi, shot, blocking, intensitas |
-| `tempur-sinematik` | Koreografi duel dan jarak tempur J0–J4 |
-| `kompilator-narasi-prompt` | Manifest sumber kebenaran, checker, renderer |
-| `gerbang-janji-produksi-video` | Pilot, kuota, janji, penolakan generator |
-| `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |
-| `motion-control-referensi` | Gerak mengikuti driving video |
-| `orkestrasi-worker-paralel` | Worker paralel tanpa memutus rantai serial |
-| `reverse-engineering` | Bedah cara kerja, susun skill sendiri |
+Registry navigasi: `contract/skills.registry.yaml`;
+divalidasi `tools/cek_orkestrasi.py` (DAG tanpa siklus,
+ketergantungan tidak naik lapis, fase 0–10 berpemilik).
+
+| Lapis/Fase | Skill | Fungsi |
+|---|---|---|
+| L1 canon · fase 1 | `bible-master` | Master bible + character sheet sebelum naskah/manifest |
+| L2 cerita · fase 2 | `narasi-micro-drama` | Mesin cerita dan dialog sebelum prompt |
+| L2 cerita · fase 2 | `serial-pahlawan` | Serial bersambung, tokoh terkunci antar-episode |
+| L3 sutradara · fase 3 | `sutradara-film` | Progresi lokasi, shot, blocking, intensitas |
+| L3 sutradara · fase 3 | `micro-drama-sinematik` | Produksi drama vertikal dialog-led |
+| L3 sutradara · fase 3 | `tempur-sinematik` | Koreografi duel dan jarak tempur J0–J4 |
+| L3 sutradara · fase 3 | `motion-control-referensi` | Gerak mengikuti driving video |
+| L4 kompilasi · fase 4 | `kompilator-narasi-prompt` | Manifest sumber kebenaran, checker, renderer |
+| L5 gerbang · fase 5–6 | `gerbang-janji-produksi-video` | Pilot, kuota, janji, penolakan generator |
+| L5 gerbang · fase 8 | `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |
+| L6 operasi · fase 0,7–10 | `standar-produksi-video` | Standar umum produksi, routing jalur, QC |
+| L6 operasi · fase 6 | `orkestrasi-worker-paralel` | Worker paralel tanpa memutus rantai serial |
+| L7 meta | `reverse-engineering` | Bedah cara kerja, susun skill sendiri |
 
 ## Anti-drift
 
