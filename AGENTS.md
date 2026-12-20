@@ -76,13 +76,19 @@ bible. Kegagalan kembali ke fase pemiliknya.
 - Kuota maks 6 generate video sukses per instruksi pemilik,
   termasuk pilot+retake; still tidak terhitung; retake maks
   2×/scene sebelum eskalasi. Angka resmi: `contract/rules.yaml`.
-- Dialog maks 2 baris/klip, ≤8 kata/baris, hanya jarak J3/J4
-  full-body celah terbaca; kontak dulu, pisah, baru dialog.
+- Dialog per genre (matriks; angka datar hanya serial/tempur):
+  serial/tempur maks 2 baris/klip ≤8 kata/baris, dialog musuh
+  hanya jarak J3/J4 full-body celah terbaca, kontak dulu, pisah,
+  baru dialog; micro-drama non-tempur tepat 2 baris 6–9
+  kata/klip (kecuali klip reaksi ditandai); Jalur A narasi
+  ≤5 kata/baris maks 1 baris/scene. Detail: `narasi-micro-drama`.
 - Frame akhir klip N = anchor awal N+1. Rantai serial tidak
   diparalelkan; paralel hanya persiapan independen.
 - Subtitle mengikuti audio terucap, bukan naskah.
-- Loudness final −14 LUFS, lolos −16..−12, true peak ≤−1 dBTP,
-  terukur di file final.
+- Loudness final target −14 LUFS; hijau −15..−13, kuning
+  −16..−15 dan −13..−12 (lolos + peringatan berangka/remix
+  kecuali pemilik menerima tertulis), merah di luar −16..−12;
+  true peak ≤−1 dBTP, terukur di file final.
 - Generator menolak 403/kuota: berhenti giliran yang sama,
   laporkan error persis, jangan ganti rute/biaya diam-diam.
 - Tidak unggah bahan pemilik ke layanan luar, tidak rute

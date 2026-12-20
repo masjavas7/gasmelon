@@ -35,7 +35,7 @@ pola ditulis ulang dengan kata sendiri, prompt koleksi tidak disalin.
 - **Input wajib:** bible tokoh (master bible sheet bila seri), arena,
   siapa unggul dan harga kemenangannya, dialog bila ada.
 - **Satuan generate & kuota (satu cara hitung):** klip **10 detik**.
-  Kuota maks **6 klip video sukses per pesan pemilik**; retake yang
+  Kuota maks **6 klip video sukses per instruksi pemilik yang mengizinkan generate**; retake yang
   sukses menghitung kuota yang sama, generate gagal/ditolak tidak.
   Rantai serial/klip dependen **tidak diparalelkan**: klip berikut
   menunggu induknya lolos QC dan state nyatanya terkunci; hanya
@@ -125,8 +125,10 @@ sesuai kuota shot `sutradara-film` dan `scale_pct` manifest.
   format "penonton kini tahu X, karena itu tokoh melakukan Y"
   (`story.new_info`). **Filler:** klip tempur tanpa info baru, atau
   info sama persis klip sebelumnya; maks 1 filler berturut-turut.
-- **Loudness:** final **−14 LUFS ±1, true peak ≤−1 dBTP** semua
-  genre; angka −16 LUFS hanya stem musik sebelum mix. Klip mentah
+- **Loudness:** final target **−14 LUFS, hijau −15..−13, kuning
+  −16..−15 dan −13..−12, merah di luar −16..−12, true peak
+  ≤−1 dBTP** semua genre; angka −16 LUFS hanya stem musik
+  sebelum mix. Klip mentah
   dinormalisasi ke target yang sama sebelum rakit; klip drama tidak
   di bawah −18 LUFS.
 
@@ -599,7 +601,8 @@ The Raid (geografi sempit terbaca), 300/Sherlock (speed ramp aksen).
   satu tema motif pendek berulang (gendang/taiko/taekwondo drum)
   lebih mahal daripada musik generik penuh. Dialog tetap di luar
   kontak; napas dan kain adalah foley wajib.
-- Di rakit: loudness final **-14 LUFS ±1, true peak ≤-1 dBTP**
+- Di rakit: loudness final **target -14 LUFS (hijau -15..-13,
+  kuning sampai -16..-12), true peak ≤-1 dBTP**
   (angka -16 hanya stem musik sebelum mix), transient dampak tidak
   terpotong limiter; cek sinkron cut-transient ±1 frame.
 
@@ -981,8 +984,8 @@ aturan ini wajib untuk episode berikutnya:
    siluet latar atau di luar frame bergantian masuk.
 4. LOUDNESS PER KLIP: rentang Episode 2 -12,2 sampai -23,0
    LUFS (selisih 10,9) dan true peak positif di C08/C09.
-   Normalisasi tiap klip ke -14 LUFS ±1, true peak maks -1 dBTP
-   SEBELUM rakit (sama dengan target final); klip drama tidak
+   Normalisasi tiap klip ke target -14 LUFS (hijau -15..-13),
+   true peak maks -1 dBTP SEBELUM rakit; klip drama tidak
    boleh di bawah -18 LUFS.
 5. EFEK BAYANGAN HARUS BESAR: bayangan tertinggal setengah
    detik (C11) tidak terbaca; bayangan berdiri (C10) terbaca.
@@ -1466,8 +1469,9 @@ dan berubah hanya karena sebab.
   penanda konflik yang terbaca: kontak fisik, senjata terarah ke
   lawan, atau kuda-kuda dan tangan jaga dengan tatapan terkunci.
   Tanpa penanda itu, frame dinyatakan gagal QC.
-- Berdekatan untuk dialog hanya sah pada J3, atau pada J1 dengan
-  senjata terarah dan tubuh tegang. Dialog tatap muka santai
+- Dialog musuh hanya sah pada J3/J4 (koreksi pemilik 2026-12-20
+  di bagian DIALOG MUSUH DARI JARAK JAUH di bawah menggantikan
+  pengecualian J1 bersenjata yang lama). Dialog tatap muka santai
   antara musuh dilarang.
 - Perubahan zona jarak wajib punya sebab terlihat: serangan
   memaksa mundur, tangkisan membuka celah, lompatan masuk, atau

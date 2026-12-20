@@ -48,7 +48,10 @@ Detail: `INSTALL.md`.
   hash tidak cocok.
 - Prompt hanya hasil render manifest lolos
   `tools/check_prompts.py`; checker merah = jangan generate.
-- Contoh di `examples/` wajib lolos checker; CI menjalankan
+- Contoh di `examples/` wajib lolos checker (peringatan checker
+  pada contoh ilustratif = gate modern belum menyala di contoh
+  itu, bukan contoh kepatuhan penuh; jangan salin mentah sebagai
+  manifest episode baru); CI menjalankan
   validator + smoke test + tes gerbang.
 - Laporan agent wajib menyebut versi skill yang dipakai.
 

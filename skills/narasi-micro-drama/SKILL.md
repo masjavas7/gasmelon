@@ -30,7 +30,7 @@ description: "Mesin narasi micro-drama Indonesia sebelum prompt dibuat: kontrak 
 |---|---|
 | Terbaca | Penonton awam (cold viewer di bawah) menyebut tokoh, aksi, dan harga/taruhan yang dimaksud dari frame selebar 320 px dalam 2 dtk. Satu unsur salah/kosong = tidak terbaca. |
 | Jelas (info/cliffhanger) | Penonton awam menyebut persis info/pertanyaan yang belum terjawab tanpa membaca bible. Hanya "menggantung/seru" = tidak jelas. |
-| Baris pendek (serial/tempur) | 2–8 kata DAN ≤14 suku kata DAN estimasi ucap ≤2,5 dtk. Di luar salah satu ambang = bukan baris pendek. |
+| Baris pendek (serial/tempur) | 2–8 kata DAN ≤14 suku kata DAN estimasi ucap ≤2,0 dtk (ambang checker kompilator untuk baris tempur). Di luar salah satu ambang = bukan baris pendek. |
 | Baris micro-drama non-tempur | 6–9 kata DAN ≤18 suku kata DAN estimasi ucap ≤3,0 dtk. Total ucap semua baris ≤6,5 dtk per klip 10 dtk. |
 | Kontak | Frame terlihat senjata/tangan/kaki/benda menyentuh target, atau dampaknya (target terpental/berubah arah). Klip kontak nyata = ≥1 kontak + reaksi target terlihat. |
 | Pertukaran (tuntas) | Satu frasa utuh: serangan → tangkis/elak/kontak → balasan → reaksi/pemulihan posisi. Kontak kecil di antaranya bukan pertukaran. Target klip keroyokan: 6 pertukaran tuntas/10 dtk. |
@@ -41,7 +41,7 @@ description: "Mesin narasi micro-drama Indonesia sebelum prompt dibuat: kontrak 
 | Cold viewer | Agent/worker yang TIDAK menulis naskah, hanya menerima kartu beat + dialog (tanpa bible). Simulasi oleh penulis sendiri tidak sah sebagai gerbang. |
 | Lolos QC | Semua gerbang terukur hijau; kuning hanya sah bila peringatan + angkanya ditulis di laporan. Satu gerbang merah/FATAL = gagal QC, apa pun kesan visualnya. Vonis lolos rilis/selera tetap milik pemilik. |
 | Loudness | Target rilis −14,0 ±1,0 LUFS terintegrasi, true peak ≤−1,0 dBTP. Di luar ±1,0 tetapi dalam −16..−12 LUFS = kuning (remix, kecuali pemilik menerima tertulis); di luar −16..−12 = merah. Metode: `tools/qc_video.py` dari root repo (pyloudnorm untuk LUFS, filter loudnorm ffmpeg untuk true peak). Mean volume tiap baris dialog −18..−13 dB, spread antarbaris ≤2,5 dB, ducking musik/ambience ≥12 dB saat dialog. |
-| Kuota | Maks 6 generate video SUKSES per pesan pemilik, termasuk pilot dan retake; still/keyframe tidak terhitung. "Batch 6" = kuota per pesan, BUKAN izin generate paralel. Token agent bukan kuota video. |
+| Kuota | Maks 6 generate video SUKSES per instruksi pemilik yang mengizinkan generate, termasuk pilot dan retake; still/keyframe tidak terhitung. "Batch 6" = kuota per instruksi, BUKAN izin generate paralel. Token agent bukan kuota video. |
 | Berhenti 403 | Generator menolak (403/kuota/wilayah): berhenti mengulang permintaan yang sama pada giliran yang sama, laporkan teks error persis, jangan ganti fallback diam-diam; lanjut hanya sesudah sinyal/izin pemilik. |
 
 
@@ -516,7 +516,7 @@ rujukan ke sini; amendemen dilakukan di sini, lalu ringkasan
 diselaraskan, dan aturan lama ditandai [DIGANTI: ...] atau
 dihapus. Deadpan = delivery tenang, volume stabil, tidak
 berteriak; bukan izin baris pendek generik. Baris pendek =
-2–8 kata, ≤14 suku kata, estimasi ≤2,5 dtk (glosarium).
+2–8 kata, ≤14 suku kata, estimasi ≤2,0 dtk (glosarium; ambang checker baris tempur).
 
 Latar: dialog "Antre. Satu-satu." di Ep.5 dinilai pemilik sering
 tidak nyambung cerita karena diulang sebagai template deadpan

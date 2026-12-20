@@ -56,9 +56,6 @@ class TestMaturity(unittest.TestCase):
         self.assertEqual(len(result["placeholder_ledger"]), 2)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestAnimaticAss(unittest.TestCase):
     def test_ass_dialog_terjadwal(self):
@@ -72,3 +69,7 @@ class TestAnimaticAss(unittest.TestCase):
         self.assertEqual(total, 20)
         self.assertIn("K06", text)
         self.assertIn("Style: Dialog", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

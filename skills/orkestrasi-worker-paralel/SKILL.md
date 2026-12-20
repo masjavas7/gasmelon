@@ -241,7 +241,7 @@ selesai, dan penghapusan pola glob di folder bersama dilarang.
   semua tahap).
 - Generate ulang karena brief kabur / bible belum terkunci.
 - Menunggu sempurna di satu jalur sementara jalur lain kosong.
-- Menulis ulang template: script build, prompt 9 blok (definisi di
+- Menulis ulang template: script build, prompt 10 label [0]–[9] (definisi di
   `standar-produksi-video` Bagian 12), format laporan, paket
   posting dipakai ulang.
 - Spawn berlebihan: kerja < 2 menit atau hasil langsung dibutuhkan

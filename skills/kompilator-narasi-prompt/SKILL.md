@@ -32,7 +32,7 @@ Prinsip tunggalnya:
   5 pintu + tempur bercerita); koreografi/mode milik
   `tempur-sinematik`; shot milik `sutradara-film`. Contoh tokoh/
   episode adalah lampiran; lingkungan pemilik lampiran opsional.
-- **Kuota & berhenti:** maks 6 klip video sukses per pesan pemilik
+- **Kuota & berhenti:** maks 6 klip video sukses per instruksi pemilik yang mengizinkan generate
   (retake sukses menghitung sama). Rantai serial/klip dependen
   tidak diparalelkan. Generator menolak 403/kuota = berhenti,
   jangan ulang permintaan sama pada giliran sama, laporkan error
@@ -667,8 +667,8 @@ Beat tempur wajib memuat `combat_distance_in`,
 `combat_distance_out` (J0 sampai J4), `distance_change_cause`,
 dan `tension_marker` berisi kontak, senjata_terarah, atau
 kuda_kuda_tatapan. Beat J0 atau J1 tanpa tension_marker, dialog
-musuh pada jarak rapat tanpa senjata terarah, dan perubahan zona
-tanpa sebab diperlakukan merah sampai checker menegakkannya.
+musuh di luar J3/J4, dan perubahan zona tanpa sebab
+diperlakukan merah sampai checker menegakkannya.
 Prompt hasil render menyebut zona jarak dan penanda konfliknya
 secara eksplisit, misalnya "spear distance J2, spearhead aimed at
 enemy, both in guard stance, empty threat space between them".

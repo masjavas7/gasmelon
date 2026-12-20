@@ -1,6 +1,6 @@
 # Contoh Prompt Pack Mini (satu klip, tersanitasi)
 
-Satu klip = satu prompt 9 blok. Kunci verbatim disalin persis ke
+Satu klip = satu prompt 10 label [0]–[9]. Kunci verbatim disalin persis ke
 semua klip; yang berubah hanya blok timeline dan dialog.
 
 ```text
@@ -40,4 +40,4 @@ Catatan pemakaian:
   TIDAK masuk prompt generate, itu lapisan editing.
 - Entrance berjangkar detik + larangan tokoh sebelum cue adalah
   Bagian 19; tanpa itu tokoh muncul sebelum waktunya.
-- Maks 2 tokoh terlihat; tokoh ketiga keluar frame total.
+- Maks 2 wajah aktif berbicara; klip face-to-face non-ensemble maks 2 tokoh terlihat, tokoh ketiga keluar frame total (ensemble: 4 wajah terbaca/6 terlihat).

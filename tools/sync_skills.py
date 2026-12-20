@@ -22,8 +22,13 @@ DEFAULT_TARGET = Path.home() / "workspace" / "custom-skills"
 
 
 def skill_files(root):
-    """Path relatif semua SKILL.md di bawah root."""
-    return sorted(p.relative_to(root) for p in root.glob("*/SKILL.md"))
+    """Path relatif semua SKILL.md di bawah root.
+
+    Folder cadangan installer (.<nama>.bak-<timestamp>) bukan skill
+    terpasang dan tidak boleh dilaporkan sebagai extra.
+    """
+    return sorted(p.relative_to(root) for p in root.glob("*/SKILL.md")
+                  if not p.parent.name.startswith("."))
 
 
 def diff(source=SOURCE, target=DEFAULT_TARGET):

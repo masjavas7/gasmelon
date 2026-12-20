@@ -27,7 +27,7 @@ Preset kamera: [references/camera-presets.md](references/camera-presets.md).
 - **Format:** rasio/jumlah klip mengikuti brief dan
   `project.format.aspect_ratio` manifest; contoh 12 klip × 10 dtk
   di skill ini diskalakan proporsional untuk n klip lain, bukan
-  dipaksa. Kuota generate maks 6 klip sukses per pesan pemilik
+  dipaksa. Kuota generate maks 6 klip sukses per instruksi pemilik yang mengizinkan generate
   (retake sukses menghitung sama); rantai serial tidak
   diparalelkan; generator menolak 403/kuota = berhenti, jangan
   ulang permintaan sama pada giliran sama, laporkan error persis.

@@ -7,6 +7,7 @@ manifest siap produksi sebelum satu pun panggilan generator.
 
 Contoh: python3 tools/dry_run.py manifest.json
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -34,10 +35,10 @@ def dry_run(manifest_path):
 
 
 def main(argv=None):
-    argv = argv or sys.argv[1:]
-    if len(argv) != 1:
-        raise SystemExit(__doc__)
-    result = dry_run(argv[0])
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("manifest", help="path manifest.json")
+    args = ap.parse_args(argv)
+    result = dry_run(args.manifest)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if result["ready_for_pilot"] else 1
 

@@ -1,6 +1,6 @@
 ---
 name: "micro-drama-sinematik"
-description: "Skill mandiri produksi micro-drama sinematik vertikal ±60 detik dialog-led nol narator: bible seri, penulisan naskah/dialog anti-tertukar, hook 2 detik, tangga klimaks, cliffhanger spesifik, prompting 9 blok, format baku 6 klip × 10 detik (2 take × 30 detik Bagian 16 hanya pilihan eksplisit pemilik, pilot lolos 2026-12-17), kunci identitas, entrance cue berjangkar detik, dialog face-to-face, speaker lock, pilot klip risiko terbesar, sound design ducking, subtitle kalimat utuh, dan gerbang QC transkrip mentah + frame 1 fps + qc_video. Pakai untuk membuat, merevisi, atau menilai micro-drama/short drama/drama serial pendek AI. Bukan untuk serial PAHLAWAN (pakai serial-pahlawan). Jangan pakai untuk film edukasi narasi padat, iklan narator YouTuber, komedi hewan tanpa dialog, gerak sama persis dari driving video (pakai motion-control-referensi), atau bedah aplikasi/binary (pakai reverse-engineering)."
+description: "Skill mandiri produksi micro-drama sinematik vertikal ±60 detik dialog-led nol narator: bible seri, penulisan naskah/dialog anti-tertukar, hook 2 detik, tangga klimaks, cliffhanger spesifik, prompting 10 label [0]–[9], format baku 6 klip × 10 detik (2 take × 30 detik Bagian 16 hanya pilihan eksplisit pemilik, pilot lolos 2026-12-17), kunci identitas, entrance cue berjangkar detik, dialog face-to-face, speaker lock, pilot klip risiko terbesar, sound design ducking, subtitle kalimat utuh, dan gerbang QC transkrip mentah + frame 1 fps + qc_video. Pakai untuk membuat, merevisi, atau menilai micro-drama/short drama/drama serial pendek AI. Bukan untuk serial PAHLAWAN (pakai serial-pahlawan). Jangan pakai untuk film edukasi narasi padat, iklan narator YouTuber, komedi hewan tanpa dialog, gerak sama persis dari driving video (pakai motion-control-referensi), atau bedah aplikasi/binary (pakai reverse-engineering)."
 ---
 
 # MICRO-DRAMA SINEMATIK — Skill Mandiri
@@ -30,7 +30,7 @@ description: "Skill mandiri produksi micro-drama sinematik vertikal ±60 detik d
 |---|---|
 | Terbaca | Penonton awam (cold viewer di bawah) menyebut tokoh, aksi, dan harga/taruhan yang dimaksud dari frame selebar 320 px dalam 2 dtk. Satu unsur salah/kosong = tidak terbaca. |
 | Jelas (info/cliffhanger) | Penonton awam menyebut persis info/pertanyaan yang belum terjawab tanpa membaca bible. Hanya "menggantung/seru" = tidak jelas. |
-| Baris pendek (serial/tempur) | 2–8 kata DAN ≤14 suku kata DAN estimasi ucap ≤2,5 dtk. Di luar salah satu ambang = bukan baris pendek. |
+| Baris pendek (serial/tempur) | 2–8 kata DAN ≤14 suku kata DAN estimasi ucap ≤2,0 dtk (ambang checker kompilator untuk baris tempur). Di luar salah satu ambang = bukan baris pendek. |
 | Baris micro-drama non-tempur | 6–9 kata DAN ≤18 suku kata DAN estimasi ucap ≤3,0 dtk. Total ucap semua baris ≤6,5 dtk per klip 10 dtk. |
 | Kontak | Frame terlihat senjata/tangan/kaki/benda menyentuh target, atau dampaknya (target terpental/berubah arah). Klip kontak nyata = ≥1 kontak + reaksi target terlihat. |
 | Pertukaran (tuntas) | Satu frasa utuh: serangan → tangkis/elak/kontak → balasan → reaksi/pemulihan posisi. Kontak kecil di antaranya bukan pertukaran. Target klip keroyokan: 6 pertukaran tuntas/10 dtk. |
@@ -41,7 +41,7 @@ description: "Skill mandiri produksi micro-drama sinematik vertikal ±60 detik d
 | Cold viewer | Agent/worker yang TIDAK menulis naskah, hanya menerima kartu beat + dialog (tanpa bible). Simulasi oleh penulis sendiri tidak sah sebagai gerbang. |
 | Lolos QC | Semua gerbang terukur hijau; kuning hanya sah bila peringatan + angkanya ditulis di laporan. Satu gerbang merah/FATAL = gagal QC, apa pun kesan visualnya. Vonis lolos rilis/selera tetap milik pemilik. |
 | Loudness | Target rilis −14,0 ±1,0 LUFS terintegrasi, true peak ≤−1,0 dBTP. Di luar ±1,0 tetapi dalam −16..−12 LUFS = kuning (remix, kecuali pemilik menerima tertulis); di luar −16..−12 = merah. Metode: `tools/qc_video.py` dari root repo (pyloudnorm untuk LUFS, filter loudnorm ffmpeg untuk true peak). Mean volume tiap baris dialog −18..−13 dB, spread antarbaris ≤2,5 dB, ducking musik/ambience ≥12 dB saat dialog. |
-| Kuota | Maks 6 generate video SUKSES per pesan pemilik, termasuk pilot dan retake; still/keyframe tidak terhitung. "Batch 6" = kuota per pesan, BUKAN izin generate paralel. Token agent bukan kuota video. |
+| Kuota | Maks 6 generate video SUKSES per instruksi pemilik yang mengizinkan generate, termasuk pilot dan retake; still/keyframe tidak terhitung. "Batch 6" = kuota per instruksi, BUKAN izin generate paralel. Token agent bukan kuota video. |
 | Berhenti 403 | Generator menolak (403/kuota/wilayah): berhenti mengulang permintaan yang sama pada giliran yang sama, laporkan teks error persis, jangan ganti fallback diam-diam; lanjut hanya sesudah sinyal/izin pemilik. |
 
 
@@ -86,7 +86,7 @@ contoh berpresedensi terendah, bukan hukum micro-drama umum.
   (FATAL) = tidak lolos; retake staging lebih sederhana atau mix
   ulang, bukan kirim. "Lolos dengan peringatan" hanya sah bila
   tiap peringatan disebut beserta angkanya di laporan.
-- **Kuota:** maks 6 generate video SUKSES per pesan pemilik,
+- **Kuota:** maks 6 generate video SUKSES per instruksi pemilik yang mengizinkan generate,
   termasuk pilot dan retake; still/keyframe tidak terhitung.
   Satu episode 60 detik = 6 klip × 10 detik; pilot adalah salah
   satu dari 6 klip itu dan lolos menjadi klip produksi, retake
@@ -154,7 +154,7 @@ ditambal di editing.
 | 1 | Sutradara + penulis | Director's statement, peta emosi per klip, naskah final terkunci |
 | 2 | Casting/character designer + production designer | Character sheet lolos QC, bible set/palet/properti |
 | 3 | DOP | Shot list: ukuran shot, lensa, gerak kamera, cahaya, sumbu/eyeline per klip |
-| 4 | Prompt engineer | Prompt pack 9 blok per klip, siap generate |
+| 4 | Prompt engineer | Prompt pack 10 label [0]–[9] per klip, siap generate |
 | 5 | Generate + QC director | Pilot klip tersulit lolos, lalu batch; QC klip mentah per klip |
 | 6 | Editor + colorist + sound designer | Fine cut, grade satu resep, musik ducking, subtitle ikut audio |
 | 7 | QC director | Gerbang final terukur Bagian 12, laporan angka |
@@ -482,9 +482,9 @@ blocking sebagai data dan continuity ledger dari
 SDSmirnov/AI-Microdrama-Factory. Aturan di atas adalah redaksi
 sendiri untuk format dan kuota repo ini.
 
-## 8. Keahlian prompting: 9 blok versi micro-drama
+## 8. Keahlian prompting: 10 label [0]–[9] versi micro-drama
 
-Prompt tiap klip disusun 9 blok berurutan tetap. Blok kunci
+Prompt tiap klip disusun 10 label [0]–[9] berurutan tetap. Blok kunci
 disalin verbatim dari bible; hanya timeline dan shot yang berubah
 antar-klip. Prompt mendeskripsikan **peristiwa berjangkar detik**,
 bukan keadaan diam.
@@ -496,8 +496,11 @@ bukan keadaan diam.
   terkunci + resep grade + fps. Negative gaya: no cartoon, no
   anime, no CGI look, no plastic skin.
 - **[2 CHARACTER LOCK]** Kunci verbatim HANYA tokoh yang terlihat
-  di klip ini (maks 2). Tokoh yang absen tidak disebut sebagai
-  hadir; ketiadaannya dinyatakan di blok 8.
+  di klip ini: maks 2 wajah aktif berbicara; pendukung/figuran
+  ensemble yang terlihat dikunci ringkas (siluet/kostum/posisi),
+  total maks 4 wajah terbaca dan 6 orang terlihat. Tokoh yang
+  absen tidak disebut sebagai hadir; ketiadaannya dinyatakan
+  di blok 8.
 - **[3 ACCESSORY/PROP LOCK]** Aksesori unik per tokoh + properti
   petunjuk dan keadaannya di klip ini (tertutup/terbuka, di tangan
   siapa), satu arah gerak.
@@ -541,8 +544,10 @@ larangan kehadiran; catat pemadatan di prompt pack.
    berhenti = gagal). Tokoh yang sudah ada di frame akhir klip
    sebelumnya pada produksi rantai frame tetap ada di awal klip
    berikut dan tidak keluar-masuk ulang tanpa sebab cerita.
-3. **Satu entrance per klip.** Tokoh ketiga yang dibutuhkan cerita
-   masuk di klip berikutnya setelah salah satu tokoh keluar.
+3. **Satu entrance pembicara per klip.** Pembicara ketiga yang
+   dibutuhkan cerita masuk di klip berikutnya setelah salah satu
+   pembicara keluar; pendukung/figuran ensemble yang sudah ada
+   di zona boleh tetap terlihat bisu dalam batas ensemble.
 4. **Keluar juga peristiwa:** berbalik dan melangkah keluar terlihat,
    atau klip berikut dibuka tanpa dia dengan sebab cerita jelas.
    Hilang-muncul antar-frame (ada detik 1, hilang 3–7, ada lagi 9)
@@ -602,7 +607,7 @@ larangan kehadiran; catat pemadatan di prompt pack.
    arsitektur yang belum terbukti.
 2. Sisa klip dengan arsitektur pilot yang lolos; klip dependen
    berurutan rantai frame, tidak diparalelkan ("batch" hanya
-   kuota per pesan). Paralel hanya persiapan dan klip terbukti
+   kuota per instruksi). Paralel hanya persiapan dan klip terbukti
    independen di graf dependensi manifest. QC klip mentah tiap
    klip sebelum musik/subtitle.
 3. **Generator menolak (403/kuota/wilayah):** berhenti, jangan
@@ -710,8 +715,9 @@ Per klip, sebelum rakit:
   lawan menatap balik/bereaksi; nol tatapan kamera saat bicara ke
   tokoh; sumbu/sisi etalase tidak bertukar antar-klip.
 - [ ] **Mulut:** hanya mulut pembicara baris itu bergerak; tokoh
-  lain mulut tertutup terlihat atau tidak terlihat; maks 2 tokoh
-  terlihat; nol bahu buram tokoh diam.
+  lain mulut tertutup terlihat atau tidak terlihat; maks 2 wajah
+  aktif berbicara, 4 wajah terbaca, 6 orang terlihat (ensemble);
+  nol bahu buram tokoh diam di foreground.
 - [ ] **Identitas:** frame 1/3/5/7/9; kostum/rambut/aksesori/umur
   konsisten kunci verbatim sampai klip penutup; properti bergerak
   satu arah.

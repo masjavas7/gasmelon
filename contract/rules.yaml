@@ -1,6 +1,9 @@
 # Angka ambang tunggal. Skill/tools membaca file ini; prosa tidak
 # menyalin angka berbeda. Ubah angka = ubah di sini + CHANGELOG.
-version: "1.0.0"
+# Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
+# tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
+# loudness hijau = target +-1, kuning = sisa rentang lolos.
+version: "1.0.1"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -8,29 +11,54 @@ quota:
   still_counts: false
   max_retakes_per_scene: 2
 dialogue:
+  # Matriks per genre (sumber: narasi-micro-drama). Angka datar
+  # "maks 2 baris, <=8 kata" hanya berlaku serial/tempur.
   max_lines_per_clip: 2
-  max_words_per_line: 8
-  allowed_distance_codes: ["J3", "J4"]
+  serial_max_words_per_line: 8
+  combat_max_words_per_line: 8
+  combat_max_estimate_sec: 2.0
+  micro_drama_words_per_line: [6, 9]
+  micro_drama_lines_per_clip: 2
+  narration_max_words_per_line: 5
+  narration_max_lines_per_scene: 1
+  non_combat_max_words_per_line: 12
+  allowed_distance_codes: ["J3", "J4"]  # dialog musuh/tempur saja
+  reaction_sec: 0.3
+  contact_guard_sec: 0.2
 combat_distance:
   codes:
-    J0: "kontak rapat 0-1 m"
-    J1: "dekat 1-2 m"
-    J2: "menengah 2-3 m"
-    J3: "jauh 3-6 m, full-body, celah terbaca"
-    J4: "sangat jauh >6 m, full-body, celah besar terbaca"
+    J0: "kontak rapat 0-0,5 m"
+    J1: "jarak pukul 0,5-1,5 m"
+    J2: "jarak senjata 1,5-3 m"
+    J3: "jarak ancam/dialog 3-6 m, full-body, celah terbaca"
+    J4: "jarak kejar >6 m, full-body, celah besar terbaca"
 audio:
   loudness_target_lufs: -14.0
+  loudness_green_min_lufs: -15.0
+  loudness_green_max_lufs: -13.0
   loudness_pass_min_lufs: -16.0
   loudness_pass_max_lufs: -12.0
   true_peak_max_dbtp: -1.0
   dialogue_mean_volume_db: [-18.0, -13.0]
   dialogue_spread_max_db: 2.5
   music_ducking_min_db: 12
+  narration_gap_after_dialogue_sec: 0.3
+  narration_gap_before_dialogue_sec: 0.5
 clip:
   duration_sec: 10
   serial_clips_per_episode: 12
   credit_sec: 3.0
   max_load_score: 12
+  hook_max_events_first_2_sec: 2
+prompt:
+  max_chars_new_episode: 3800
+  max_chars_legacy_default: 4000
+  margin_warn_chars: 100
+  blocks: "[0]-[9] (10 label)"
+ensemble:
+  max_speaking_faces: 2
+  max_readable_faces: 4
+  max_visible_people: 6
 qc:
   red_blocks_delivery: true
   yellow_requires_numeric_warning: true

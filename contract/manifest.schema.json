@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "gasmelon/contract/manifest.schema.json",
+  "$id": "urn:gasmelon:contract:manifest.schema.json",
   "title": "Manifest produksi gasmelon",
   "type": "object",
   "required": ["project", "assets", "clips"],
@@ -19,11 +19,23 @@
             "language": {"type": "string"}
           }
         },
+        "genre": {"type": "string", "enum": ["tempur", "horor_aksi", "drama", "micro_drama", "edukasi", "iklan", "horor", "umum"]},
+        "capability": {
+          "type": "object",
+          "properties": {
+            "max_prompt_chars": {"type": "integer", "minimum": 1, "maximum": 3800,
+              "description": "Episode baru wajib eksplisit <=3800 (rules.yaml prompt.max_chars_new_episode); 4000 hanya default manifest lama di checker, bukan nilai sah skema baru."}
+          }
+        },
         "dialogue_gate_5pintu": {"type": "boolean"},
         "tempur_dialog_gate": {"type": "boolean"},
         "ensemble_gate": {"type": "boolean"},
         "continuity_gate": {"type": "boolean"},
-        "character_lock_gate": {"type": "boolean"}
+        "character_lock_gate": {"type": "boolean"},
+        "combat_distance_gate": {"type": "boolean"},
+        "hero_kilat_gate": {"type": "boolean"},
+        "cinema_director_gate": {"type": "boolean"},
+        "superhero_mode": {"type": "boolean"}
       }
     },
     "assets": {"type": "object"},
@@ -31,7 +43,7 @@
       "type": "array", "minItems": 1,
       "items": {"$ref": "#/$defs/clip"}
     },
-    "joins": {"type": "array"}
+    "joins": {"type": "array", "items": {"type": "object"}}
   },
   "$defs": {
     "distance": {"type": "string", "enum": ["J0", "J1", "J2", "J3", "J4"]},
@@ -66,12 +78,15 @@
         "clip_id": {"type": "string", "minLength": 1},
         "duration_sec": {"type": "number", "exclusiveMinimum": 0},
         "depends_on": {"type": "array", "items": {"type": "string"}},
+        "mode": {"type": "string", "enum": ["duel", "cepat", "keroyokan", "blockbuster", "gang", "tempur", "fight", "drama", "dialog", "perjalanan", "statis", "static", "still", "hook", "cliffhanger"]},
         "combat_distance": {
           "type": "object",
           "properties": {
             "in": {"$ref": "#/$defs/distance"},
             "out": {"$ref": "#/$defs/distance"},
-            "dialogue": {"$ref": "#/$defs/dialogueDistance"}
+            "dialogue": {"$ref": "#/$defs/dialogueDistance"},
+            "distance_change_cause": {"type": "string"},
+            "tension_marker": {"type": "string", "enum": ["kontak", "senjata_terarah", "kuda_kuda_tatapan"]}
           }
         },
         "beats": {"type": "array", "items": {"$ref": "#/$defs/beat"}}

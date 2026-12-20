@@ -17,6 +17,9 @@ import re
 import sys
 from pathlib import Path
 
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(__doc__)
+    raise SystemExit(0)
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 REQUIRED = ["AGENTS.md", "README.md", "INSTALL.md", "LICENSE",
             "requirements.txt", "CHANGELOG.md", "skills.lock.json",
@@ -86,8 +89,14 @@ if lock_path.is_file():
     try:
         lock = json.loads(lock_path.read_text(encoding="utf-8"))
         locked = lock.get("skills", {})
-        if lock.get("version") != "1.0.0":
-            warnings.append(f"skills.lock.json version={lock.get('version')}")
+        rules_text = (ROOT / "contract/rules.yaml").read_text(encoding="utf-8")
+        m = re.search(r'^version:\s*"?([0-9]+\.[0-9]+\.[0-9]+)"?',
+                      rules_text, re.M)
+        rules_version = m.group(1) if m else None
+        if lock.get("version") != rules_version:
+            errors.append(
+                f"skills.lock.json version={lock.get('version')} != "
+                f"contract/rules.yaml version={rules_version}")
         for skill in skills:
             entry = locked.get(skill.parent.name)
             if not entry:

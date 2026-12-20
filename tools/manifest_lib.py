@@ -231,6 +231,8 @@ def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None):
     STATE OUT bila diberikan."""
     project = manifest.get("project", {})
     fmt = project.get("format", {})
+    if not isinstance(fmt, dict):
+        fmt = {}
     assets = manifest.get("assets", {})
     refs = [assets[r] for r in clip.get("asset_refs", []) if r in assets]
     lines = []
@@ -478,6 +480,8 @@ def check_manifest(manifest, manifest_path=None):
             return False
         return True
 
+    if not isinstance(manifest, dict):
+        return ["manifest: hilang/bukan objek"], []
     project = manifest.get("project")
     assets = manifest.get("assets")
     clips = manifest.get("clips")
@@ -487,10 +491,16 @@ def check_manifest(manifest, manifest_path=None):
         err("assets: hilang/kosong"); assets = {}
     if not isinstance(clips, list) or not clips:
         err("clips: hilang/kosong"); clips = []
+    for _i, _c in enumerate(clips):
+        if not isinstance(_c, dict):
+            err(f"clips[{_i}]: bukan objek")
+    clips = [c for c in clips if isinstance(c, dict)]
 
     require(project, "title", "project")
     require(project, "style_lock", "project")
     fmt = project.get("format", {})
+    if not isinstance(fmt, dict):
+        err("project.format: bukan objek"); fmt = {}
     require(fmt, "aspect_ratio", "project.format")
     if fmt.get("aspect_ratio") is not None \
             and fmt.get("aspect_ratio") not in ASPECT_RATIOS:
@@ -521,6 +531,8 @@ def check_manifest(manifest, manifest_path=None):
             warnings.append(msg)
 
     capability = project.get("capability", {})
+    if not isinstance(capability, dict):
+        err("project.capability: bukan objek"); capability = {}
     max_chars = capability.get("max_prompt_chars")
     if max_chars is None:
         wajib("project.capability.max_prompt_chars kosong; episode baru "
@@ -586,7 +598,7 @@ def check_manifest(manifest, manifest_path=None):
         _cid = _clip.get("clip_id", "?")
         _dist = _clip.get("combat_distance")
         if _dist is None:
-            if distance_gate and _clip.get("mode") == "tempur":
+            if distance_gate and str(_clip.get("mode") or "").strip().lower() in COMBAT_MODES:
                 err(f"clip {_cid}: combat_distance wajib saat "
                     "combat_distance_gate/superhero_mode menyala "
                     "(zona J0-J4, sebab perubahan, tension_marker)")
@@ -1281,8 +1293,15 @@ def check_manifest(manifest, manifest_path=None):
         min_lines = n
         # Drama dialog-led: maks 1,5 baris/klip rata-rata (18/12);
         # tempur: maks 4/3 agar ceramah tidak mengalahkan kontak.
-        max_lines = math.ceil(n * 4 / 3) if combat_ratio \
-            else math.ceil(n * 3 / 2)
+        # Micro-drama non-tempur adalah pengecualian genre yang
+        # lebih spesifik: tepat 2 baris/klip (narasi-micro-drama),
+        # jadi plafonnya 2n, bukan 1,5n.
+        if combat_ratio:
+            max_lines = math.ceil(n * 4 / 3)
+        elif genre == "micro_drama":
+            max_lines = 2 * n
+        else:
+            max_lines = math.ceil(n * 3 / 2)
         if combat_ratio and combat_clips < min_combat:
             ratio_err(f"episode: klip tempur/kontak {combat_clips}/{n} "
                       f"di bawah rasio tempur bercerita >={min_combat}")

@@ -42,7 +42,7 @@ description: "Standar umum produksi video AI (lapis 4 presedensi AGENTS.md Bagia
   `narasi-micro-drama` (uji 5 pintu, larangan "Antre. Satu-satu."
   dan variannya, one-liner generik dilarang, tempur bercerita
   diimbangi dialog agar alur dipahami). Dokumen ini hanya merujuk
-  ringkas. Angka dialog per genre: matriks `AGENTS.md` Bagian 2.1
+  ringkas. Angka dialog per genre: matriks `AGENTS.md` Gerbang mutlak + `contract/rules.yaml`
   (serial ≤8 kata/baris maks 2 baris/klip; micro-drama 6–9
   kata/baris maks 2 baris/klip; tempur ≤8 kata/baris di jeda napas;
   Jalur A narasi ≤5 kata/baris maks 1 baris/scene).
@@ -124,7 +124,7 @@ description: "Standar umum produksi video AI (lapis 4 presedensi AGENTS.md Bagia
 
 Ruang lingkup: jalur di bawah adalah payung produksi. Genre khusus
 (serial Sang Pahlawan 12×10, micro-drama umum 6×10, tempur 1 pertukaran/
-klip) mengikuti skill genrenya + matriks `AGENTS.md` Bagian 2.1,
+klip) mengikuti skill genrenya + matriks `AGENTS.md` Gerbang mutlak + `contract/rules.yaml`,
 yang menang atas format Jalur A umum di tabel ini.
 
 Tentukan jalur SEBELUM menulis apa pun:
@@ -172,7 +172,7 @@ Aturan routing keras:
    berakhir di tengah gerakan. Pengecualian hanya jeda terencana
    tertulis di manifest: sunyi dramatik horor, reaction shot, jeda
    napas, dan cliffhanger freeze, masing-masing dengan durasi maks
-   yang dinyatakan per genre di matriks `AGENTS.md` Bagian 2.1 dan
+   yang dinyatakan per genre di matriks `AGENTS.md` Gerbang mutlak + `contract/rules.yaml` dan
    ambience tetap hidup. Dialog duduk face-to-face sah selama gerak
    kecil/napas/reaksi hidup. (Varian tenang Jalur A §3.10 dan Jalur C
    tetap menuntut gerak lembut kontinu.)
@@ -202,7 +202,7 @@ Aturan routing keras:
 sebutan 6/8/9 blok adalah sejarah dan tidak dipakai lagi,
 2026-12-18.] Blok [1]–[6] di bawah tetap isi wajibnya di dalam
 anatomi [0]–[9]. Angka dialog di bagian ini hanya Jalur A narasi;
-genre lain mengikuti matriks `AGENTS.md` Bagian 2.1.
+genre lain mengikuti matriks `AGENTS.md` Gerbang mutlak + `contract/rules.yaml`.
 
 ```text
 [1 STYLE LOCK]  "Vertical 9:16, 10 seconds, <STYLE>-style only, exactly
@@ -489,7 +489,7 @@ Prosedur penempatan (jangan menebak timing):
    ffmpeg -i episode-final.mp4 -af silencedetect=noise=-35dB:d=0.5 -f null - 2>&1 | grep silence_
    ```
 2. Petakan sunyi; tempatkan tiap baris narasi di celah bebas-dialog:
-   mulai ≥0,3 dtk setelah dialog sebelumnya, selesai ≥0,3 dtk sebelum
+   mulai ≥0,3 dtk setelah dialog sebelumnya, selesai ≥0,5 dtk sebelum
    dialog berikutnya. Narasi boleh menjembatani potongan scene;
    punchline harus mendarat di scene pemiliknya.
 3. TTS per baris, ukur durasi tiap file. Baris lebih panjang dari
@@ -1446,7 +1446,7 @@ dengan bukti terukur, bukan disembunyikan.
 
 **Ruang lingkup: hanya Jalur A narasi/edukasi.** Micro-drama nol
 narator dan serial dialog-led mengikuti arsitektur dialog genrenya
-(matriks `AGENTS.md` Bagian 2.1); aturan tiga lapis di bawah tidak
+(matriks `AGENTS.md` Gerbang mutlak + `contract/rules.yaml`); aturan tiga lapis di bawah tidak
 diterapkan ke genre itu [DIGANTI: 12.9 semua genre, 2026-12-18].
 Keluhan pemilik: masih banyak ruang tanpa dialog/narator, dan narator sempat
 tidak terdengar karena teredam mixing (terukur -30 dB). Aturan:
@@ -2478,11 +2478,14 @@ mengikuti skill genrenya.
    boleh ditujukan ke kamera dengan lawan bicara terpotong keluar.
 
 ### 19.3 Speaker lock visual (mulut hanya milik pembicara)
-1. **Maksimal 2 tokoh terlihat per klip dialog face-to-face.**
-   [DIGANTI: maks 2 tokoh semua klip, 2026-12-18.] Klip tempur/
-   keroyokan serial mengikuti skill genre (banyak petarung/warga
-   latar sah), tetapi hanya satu pembicara dominan per baris.
-   Tokoh ketiga keluar
+1. **Maksimal 2 tokoh terlihat per klip dialog face-to-face
+   non-ensemble.** [DIGANTI: maks 2 tokoh semua klip, 2026-12-18.]
+   Klip tempur/keroyokan serial mengikuti skill genre (banyak
+   petarung/warga latar sah), dan klip micro-drama dengan
+   `ensemble_gate` mengikuti batas ensemble (maks 2 wajah aktif
+   berbicara, 4 wajah terbaca, 6 orang terlihat; pendukung bisu
+   bereaksi di midground sah), tetapi hanya satu pembicara dominan
+   per baris. Di luar dua ruang lingkup itu tokoh ketiga keluar
    frame total — bahu/kepala buram di foreground DILARANG karena mata
    penonton menempel ke tokoh terbesar yang tidak bicara. Pengecualian
    hanya over-shoulder lawan bicara aktif di tepi frame.
@@ -2508,8 +2511,10 @@ Selain transkrip kata dan identitas kostum, periksa dengan frame
       menatap balik/bereaksi; nol tatapan kamera saat bicara ke tokoh.
 - [ ] Mulut yang bergerak hanya milik pembicara baris itu; tokoh lain
       mulut tertutup/tidak terlihat.
-- [ ] Klip face-to-face: maks 2 tokoh terlihat, tidak ada bahu buram
-      tokoh diam. Klip tempur/keroyokan: satu pembicara dominan per baris.
+- [ ] Klip face-to-face non-ensemble: maks 2 tokoh terlihat, tidak
+      ada bahu buram tokoh diam. Klip ensemble/tempur/keroyokan:
+      batas genre-nya (2 berbicara/4 wajah terbaca/6 terlihat untuk
+      ensemble), satu pembicara dominan per baris.
 - [ ] Geometri konsisten: sisi etalase/sumbu tidak bertukar antar-klip;
       properti bergerak satu arah (tertutup→terbuka, tidak diulang).
 Keputusan: entrance salah waktu, tatapan kamera saat dialog, mulut

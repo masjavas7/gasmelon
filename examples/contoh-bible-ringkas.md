@@ -36,6 +36,6 @@ risiko tertukar, ubah desain sebelum generate.
 anak + cliffhanger.
 
 ## Aturan adegan (Bagian 19)
-Maks 2 tokoh terlihat per beat; entrance terlihat berjangkar detik;
+Maks 2 wajah aktif berbicara, 4 wajah terbaca, 6 orang terlihat per beat (ensemble); entrance terlihat berjangkar detik;
 eyeline ke lawan bicara bernama; larangan tatap kamera; hanya mulut
 pembicara bergerak.

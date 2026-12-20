@@ -35,6 +35,20 @@ class TestSyncSkills(unittest.TestCase):
                              [("extra", Path("skill-x/SKILL.md"))])
 
 
+    def test_cadangan_installer_diabaikan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            tgt = Path(tmp) / "tgt"
+            (src / "skill-a").mkdir(parents=True)
+            (src / "skill-a" / "SKILL.md").write_text("isi")
+            (tgt / "skill-a").mkdir(parents=True)
+            (tgt / "skill-a" / "SKILL.md").write_text("isi")
+            bak = tgt / ".skill-a.bak-20261220-104433"
+            bak.mkdir(parents=True)
+            (bak / "SKILL.md").write_text("lama")
+            self.assertEqual(sync_skills.diff(src, tgt), [])
+
+
 class TestEstimateQuota(unittest.TestCase):
     def test_hitung_batch_dan_aset(self):
         manifest = {
