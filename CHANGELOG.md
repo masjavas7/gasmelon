@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.1 — 2026-12-20
+
+Skill `tempo-gerak-aksi` diperbaiki dari prosa menjadi gerbang
+teregakkan: `project.tempo_gate` + `clip.tempo.segments[]` di
+skema manifest dan checker `tools/manifest_lib.py` (segmen
+menutup durasi klip, maks 3,5 detik, hold maks 3 detik, minimal
+2 dampak per klip aksi 10 detik, kamera tidak diam; manifest
+lama hanya peringatan), tes `tools/tests/test_tempo_gate.py`,
+pengecualian klip dialog/reaksi, definisi kategori kecepatan,
+sampel rapat <=0,5 detik untuk hold/ramp, dan tie-break +
+fase 4 di `AGENTS.md`.
+
 ## 1.9.0 — 2026-12-20
 
 Skill baru `tempo-gerak-aksi` (L3, fase 3) dari bedah video aksi

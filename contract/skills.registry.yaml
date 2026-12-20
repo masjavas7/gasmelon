@@ -2,7 +2,7 @@
 # navigasi. Lapis: skill hanya bergantung ke lapis <= dirinya;
 # komunikasi antar-lapis lewat manifest (L4). Fase 0-10 wajib
 # punya pemilik. Divalidasi tools/cek_orkestrasi.py.
-version: "1.9.0"
+version: "1.9.1"
 layers:
   L0: attention-war + tata-kelola
   L8: distribusi-paket-posting

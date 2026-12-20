@@ -2338,6 +2338,101 @@ def check_manifest(manifest, manifest_path=None):
         warnings.append("format 16:9 tanpa capability.crop_plan; safe-zone "
                         "vertikal 9:16 belum direncanakan/diuji")
 
+    # Tempo gerak aksi (skill tempo-gerak-aksi, v1.9.0): pola tempo
+    # ditegakkan checker, bukan diingat agent. project.tempo_gate
+    # menyala = tiap klip aksi wajib clip.tempo.segments bertimestamp
+    # yang menutup durasi klip; manifest lama genre tempur tanpa
+    # gate hanya peringatan migrasi.
+    tempo_gate = bool(project.get("tempo_gate"))
+    if not tempo_gate and genre in ("tempur", "horor_aksi"):
+        warnings.append(
+            "project.tempo_gate belum menyala; tempo gerak aksi "
+            "(dampak 3-6 dtk, skala berubah maks tiap 3 dtk, hold "
+            "maks 3 dtk, kamera bergerak) tidak ditegakkan checker. "
+            "Episode aksi baru wajib tempo_gate=true "
+            "(skill tempo-gerak-aksi)")
+    if tempo_gate:
+        _tempo_modes = COMBAT_MODES | {"hook", "cliffhanger"}
+        _speeds = {"lambat", "normal", "cepat", "sangat_cepat"}
+        _static_cam = {"diam", "static", "locked", "locked_off",
+                       "tripod_diam", "statis"}
+        for clip in clips:
+            cid = clip.get("clip_id", "?")
+            mode = str(clip.get("mode") or "").strip().lower()
+            tempo = clip.get("tempo")
+            if tempo is None:
+                if mode in _tempo_modes:
+                    err(f"clip {cid}: tempo wajib saat tempo_gate=true "
+                        "(segments bertimestamp: aksi, kecepatan, "
+                        "kamera, skala, dampak/hold, pose awal-akhir)")
+                continue
+            if not isinstance(tempo, dict) or not isinstance(
+                    tempo.get("segments"), list) or not tempo["segments"]:
+                err(f"clip {cid}: tempo.segments wajib daftar segmen "
+                    "non-kosong saat tempo_gate=true")
+                continue
+            duration = clip.get("duration_sec")
+            duration = float(duration) if isinstance(
+                duration, (int, float)) and not isinstance(
+                duration, bool) else 10.0
+            segments = [s for s in tempo["segments"]
+                        if isinstance(s, dict)]
+            if len(segments) != len(tempo["segments"]):
+                err(f"clip {cid}: tempo.segments wajib objek semua")
+            impacts = 0
+            prev_end = None
+            for i, seg in enumerate(segments, 1):
+                where = f"clip {cid} tempo.segments[{i}]"
+                start, end = seg.get("start_sec"), seg.get("end_sec")
+                if not all(isinstance(v, (int, float)) and not
+                           isinstance(v, bool) for v in (start, end)):
+                    err(f"{where}: start_sec/end_sec wajib angka")
+                    continue
+                if start < 0 or end <= start or end > duration + 0.01:
+                    err(f"{where}: rentang {start}-{end} di luar "
+                        f"durasi klip 0-{duration:g}")
+                if prev_end is None and start > 0.5:
+                    err(f"{where}: tempo mulai {start:g} dtk, celah "
+                        "awal klip tidak terjelaskan (maks 0,5 dtk)")
+                if prev_end is not None and start - prev_end > 0.5:
+                    err(f"{where}: celah tempo {prev_end:g}-{start:g} "
+                        "dtk tidak terjelaskan (maks 0,5 dtk)")
+                if prev_end is not None and start < prev_end - 0.01:
+                    err(f"{where}: segmen tempo tumpang tindih "
+                        f"({start:g} < {prev_end:g})")
+                prev_end = max(prev_end or 0, end)
+                if end - start > 3.5:
+                    err(f"{where}: segmen {end - start:g} dtk tanpa "
+                        "perubahan skala/angle (maks 3 dtk + toleransi "
+                        "0,5; skill tempo-gerak-aksi)")
+                if seg.get("hold") and end - start > 3.0:
+                    err(f"{where}: hold {end - start:g} dtk melebihi "
+                        "maks 3 dtk")
+                if seg.get("impact"):
+                    impacts += 1
+                for field in ("action", "camera", "scale",
+                              "pose_in", "pose_out"):
+                    if _blank(seg.get(field)):
+                        err(f"{where}: field wajib kosong: {field}")
+                if seg.get("speed") not in _speeds:
+                    err(f"{where}: speed wajib salah satu "
+                        f"{sorted(_speeds)}, dapat {seg.get('speed')!r}")
+                if str(seg.get("camera") or "").strip().lower() \
+                        in _static_cam:
+                    err(f"{where}: kamera diam dilarang di klip aksi "
+                        "tempo_gate (kamera selalu bergerak, sekecil "
+                        "push/orbit pelan)")
+            if segments and prev_end is not None \
+                    and duration - prev_end > 0.5:
+                err(f"clip {cid}: tempo berhenti {prev_end:g} dtk, "
+                    f"sisa klip sampai {duration:g} dtk tidak "
+                    "terjelaskan")
+            min_impacts = max(1, round(duration / 5))
+            if mode in _tempo_modes and impacts < min_impacts:
+                err(f"clip {cid}: dampak tempo {impacts} di bawah "
+                    f"minimum {min_impacts} per klip {duration:g} dtk "
+                    "(interval dampak 3-6 dtk)")
+
     for c in clips:
         text = (c.get("prompt_text") or "").lower()
         for slop in ("8k", "masterpiece", "ultra realistic",

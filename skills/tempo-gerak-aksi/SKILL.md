@@ -59,10 +59,13 @@ description: "Tempo gerak aksi dari video referensi: bedah kecepatan gerakan per
    berhenti di batas itu dan minta file dari pemilik. Catat durasi
    total, rasio, dan apakah video berputar (loop) — durasi loop
    diukur dari pengulangan frame, bukan ditebak.
-2. Sampel berkala tetap (baku tiap 3 detik untuk bedah kasar,
-   lebih rapat untuk aksi kunci) dengan pause/play terkontrol.
-   Timestamp absolut tanpa timecode dinyatakan ± toleransinya;
-   interval antar-sampel yang terkontrol adalah angka yang sah.
+2. Sampel berkala tetap dengan pause/play terkontrol: tiap
+   3 detik hanya untuk peta kasar; aksi kunci, hold, dan dugaan
+   slow-motion wajib sampel rapat (<=0,5 detik) atau frame
+   matching, karena sampel 3 detik tidak bisa membuktikan durasi
+   hold/ramp yang lebih pendek dari intervalnya. Timestamp
+   absolut tanpa timecode dinyatakan ± toleransinya; interval
+   antar-sampel yang terkontrol adalah angka yang sah.
 3. Ukur gerak dengan alat bila file tersedia:
    `tools/motion_index.py VIDEO --segment 10` (beda-frame 12 fps;
    ambang serial yang sudah ada: tempur biasa >= 15, keroyokan
@@ -151,6 +154,31 @@ Ambang lolos per klip aksi penuh:
 - Hold maksimal ±3 detik dan selalu diapit burst.
 - Pose akhir klip adalah anchor pose awal klip berikut (rantai
   serial `AGENTS.md`); tempo tidak memutus kontinuitas.
+- Pengecualian sah: klip dialog/rekasi yang ditandai di manifest
+  tidak dipaksa 2 dampak; kameranya tetap bergerak sekecil push/
+  orbit pelan supaya speaker-lock dan geometri face-to-face tidak
+  rusak oleh gerakan kamera besar. Dialog tetap hanya pada jarak
+  J3/J4 (`tempur-sinematik`), bukan di tengah kontak.
+- Kategori kecepatan wajib konsisten: `lambat` = hold/jalan
+  tenang, `normal` = gerak manusia biasa terbaca penuh, `cepat`
+  = pertukaran/gestur dengan blur sebagian, `sangat_cepat` =
+  melintasi frame/tabrak dengan blur kuat. Kategori tanpa bukti
+  blur/jarak tempuh per detik adalah label kosong.
+
+### Field manifest dan checker (wajib, bukan prosa)
+
+Episode aksi baru menyalakan `project.tempo_gate=true`. Tiap
+klip aksi (mode tempur/cepat/keroyokan/blockbuster/gang/duel/
+hook/cliffhanger) wajib `clip.tempo.segments[]` dengan field
+`start_sec`, `end_sec`, `action`, `speed`
+(lambat|normal|cepat|sangat_cepat), `camera`, `scale`, `impact`,
+`hold`, `pose_in`, `pose_out` (skema:
+`contract/manifest.schema.json`). `tools/check_prompts.py`
+menegakkan: segmen menutup durasi klip tanpa celah >0,5 detik,
+segmen maks 3,5 detik, hold maks 3 detik, minimal 2 dampak per
+klip 10 detik, kamera tidak diam. Manifest lama genre tempur
+tanpa gate hanya peringatan migrasi. Checker merah = jangan
+generate; tempo tidak dinegosiasikan di prompt.
 
 ## 5. Menerapkan ke tokoh pemilik
 

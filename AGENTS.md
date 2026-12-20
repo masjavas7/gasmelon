@@ -64,7 +64,8 @@ validator DAG: `contract/skills.registry.yaml`,
 | perbaiki/tambah aturan skill | skill pemilik aturan | perbarui routing + CHANGELOG bersamaan |
 
 Tie-break: `serial-pahlawan` > `motion-control-referensi` >
-`tempur-sinematik` > `micro-drama-sinematik` > `sutradara-film` >
+`tempur-sinematik` > `tempo-gerak-aksi` > `micro-drama-sinematik` >
+`sutradara-film` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
@@ -84,7 +85,9 @@ tokoh/grup/lokasi/properti (`bible-master`, gerbang gaya) →
 2 naskah (dialog hidup: pertukaran tanya-jawab, baris biasa
 sebelum baris besar, subteks) → 3 shot list/blocking →
 4 manifest (`bible_gate` + `story_clarity_gate` +
-`dialogue_alive_gate` menyala) + `tools/check_prompts.py`
+`dialogue_alive_gate` menyala; episode aksi juga `tempo_gate`
+dengan `clip.tempo.segments` per klip aksi) +
+`tools/check_prompts.py`
 hijau + prompt render + hash → 5 pilot klip risiko terbesar →
 vonis pemilik → 6 generate batch dalam kuota, rantai frame
 serial → 7 QC mentah per klip (frame, dialog per jendela,
