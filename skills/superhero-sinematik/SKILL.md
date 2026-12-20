@@ -417,3 +417,14 @@ berarti kembali ke fase pemilik gate itu — bible untuk kuasa dan identitas, na
 untuk plot armor, shot list untuk geografi, manifest untuk ledger — bukan menambah
 generate berharap beruntung. Di situlah profesionalisme pack ini diuji: janji kecil
 yang dibayar penuh, berulang, dengan bukti.
+
+## Efek superhero realistis + dialog simultan (v1.17.0)
+
+Petir/energi villain wajib interaksi fisik (cahaya di
+kulit/pakaian/puing, debu, getaran kamera, motion blur,
+tidak bersih sempurna), orang biasa tetap manusia asli
+tanpa kostum. Dialog sambil menahan/menghindar/maju,
+kontak membingkai baris. Gate `vfx_realism`. Catatan:
+pilot superhero 2026-12-20 gagal kebijakan Flow (refund)
+— prompt berikutnya hindari ancaman membakar dan kontak
+hantaman eksplisit, konflik tetap terbaca.

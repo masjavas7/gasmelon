@@ -1553,3 +1553,21 @@ Parameter optik nyata (lensa mm, Kelvin, shutter) mengganti
 kata sifat kosong; "8k/masterpiece/ultra realistic" dilarang.
 Potongan mengikuti beat skor (`tools/beat_map.py`), struktur
 ramah loop untuk reel.
+
+## Efek tempur realistis + dialog simultan (v1.17.0, vonis pemilik 2026-12-20)
+
+Pilot komedi/anime gagal: efek tempelan game/kartun. Hukum:
+manusia asli kulit/pakaian nyata; kekuatan (lengan karet,
+energi, aura) wajib interaksi fisik — cahaya memantul
+kulit/pakaian/tanah, debu/kerikil/angin, getaran kamera,
+motion blur, efek berkedip tidak bersih sempurna. Keyframe
+tempur fotorealistik dokumenter, bukan wow bersih. Gate
+mesin `vfx_realism` (mode live_action + enam field true);
+"cartoon physics"/"fisika kartun" dilarang di jalur
+realistis. Dialog dalam 10 detik disampaikan **dengan**
+kecepatan tempur: sambil menghindar/menangkis/meluncur di
+micro-jeda napas, face-to-face eyeline saat baris terucap,
+kontak membingkai baris (di luar ±0,2 dtk), min 4 kontak
+per klip berdialog, beat berdialog `action_continues:
+true`. Tokoh berhenti bicara = dialog menghentikan tempur
+= gagal.

@@ -396,3 +396,13 @@ temu bergerak. Pack ini menaikkan peluang dan membuat kegagalan terukur
 per gate; ia tidak menjanjikan hasil setara studio anime. Pelajaran
 lapangan sesudah pilot pertama ditulis sebagai amendemen bertanggal yang
 menandai aturan lama, bukan menumpuk aturan baru di atasnya.
+
+## Jalur live-action: energi membumi (v1.17.0, vonis pilot pemilik)
+
+Anime-ke-live-action wajib terasa pertempuran asli:
+energi memantulkan cahaya ke kulit/pakaian/tanah, debu
+dan kerikil beterbangan, kamera bergetar, motion blur,
+efek berkedip tidak bersih. Energi bersih mengkilap =
+tempelan game = gagal. Dialog sambil meluncur/berputar/
+menangkis dengan tempo tempur; tokoh diam bicara dilarang
+(gate `vfx_realism` + `action_continues`).

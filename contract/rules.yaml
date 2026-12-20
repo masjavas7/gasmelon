@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.16.0"
+version: "1.17.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -268,3 +268,12 @@ realism:
                                 "anime-inspired"]
   contradictory_style_photoreal: error
   contradictory_style_non_photoreal: peringatan_keras
+vfx_realism:
+  # v1.17.0 vonis pilot pemilik: efek tempelan game/kartun gagal.
+  gate: vfx_realism_gate_atau_fotorealistik_genre_tempur
+  mode: live_action
+  required_true: [light_interaction, debris_wind, camera_reaction, motion_blur, imperfect_effects, keyframe_documentary]
+  combat_dialogue_continuous: true
+  action_continues_per_dialogue_beat: true
+  min_contacts_combat_dialogue_clip: 4
+  banned_realistic_phrases: ["cartoon physics", "fisika kartun", "game render", "video game"]

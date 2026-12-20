@@ -371,3 +371,14 @@ sarung saat badan terlempar, close-up ekspresi berubah dalam satu klip, dan
 bunyi regangan sinkron kontak. Klaim lucu, viral, atau setara referensi hanya
 sesudah pemilik dan penonton nyata menilai; skill ini menaikkan peluang
 punchline mendarat, bukan menjanjikan tawa.
+
+## Koreksi realisme (v1.17.0, vonis pilot pemilik)
+
+[FISIKA KARTUN DIGANTI untuk jalur live-action realistis:]
+manusia karet terasa adegan asli seperti referensi pemilik
+— lengan elastis adalah kulit manusia meregang berberat,
+berurat, berkeringat, berbayangan; tinju membesar tetap
+tangan manusia. Dilarang kartun/tempelan game. Dialog
+sambil menghindar/menarik/melilit, aksi komedi tidak
+berhenti untuk bicara (`action_continues`, gate
+`vfx_realism`).

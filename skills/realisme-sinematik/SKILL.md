@@ -446,3 +446,15 @@ mengklaim setara referensi mana pun. Bukti lapangan pertama — termasuk
 bila GAGAL — wajib dicatat sebagai pembaruan bertanggal di bawah bagian
 ini dengan vonis pemilik apa adanya, dan aturannya diperbaiki di hulu,
 bukan ditambal kata sifat.
+
+## Efek tempur bukan tempelan game (v1.17.0)
+
+Efek energi/lengan elastis/aura di jalur fotorealistik
+wajib membumi: cahaya efek memantul kulit, pakaian, dan
+tanah; debu, kerikil, dan angin bereaksi; kamera bergetar
+halus; motion blur; efek berkedip dan tidak sempurna.
+Lengan karet adalah kulit manusia yang meregang dengan
+urat, keringat, berat, dan bayangan — bukan kartun.
+Keyframe tempur dokumenter, bukan wow bersih. Gate
+`vfx_realism` di checker; lihat pelajaran
+`docs/PELAJARAN-2026-12-20-EFEK-TEMPELAN-GAME-DIALOG-MENGHENTIKAN-TEMPUR.md`.

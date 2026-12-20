@@ -14,7 +14,7 @@
         "safe_zone_pct": 80
       }
     },
-    "style_lock": "Anime-inspired live action cinema, rocky desert, orange versus violet energy, dynamic speed lines in dust and debris",
+    "style_lock": "Photorealistic live-action energy duel, real human actors, energy light reflecting on skin clothing and ground, dust and gravel blown by energy wind, imperfect flickering effects, documentary handheld camera with motion blur",
     "negative_lock": [
       "cartoon",
       "flat lighting",
@@ -69,7 +69,8 @@
       ],
       "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
     },
-    "realism_mode": "stilisasi"
+    "realism_mode": "stilisasi",
+    "vfx_realism_gate": true
   },
   "assets": {
     "C01": {
@@ -121,7 +122,7 @@
       },
       "combat_evidence": {
         "beat_id": "b2",
-        "at_sec": 5.5
+        "at_sec": 3.8
       },
       "resistance": {
         "type": "ledakan energi",
@@ -149,37 +150,41 @@
           "id": "b1",
           "start_sec": 0.0,
           "end_sec": 3.5,
-          "function": "setup",
+          "function": "hook",
           "framing": "wide",
-          "camera": "slow dolly push-in on 35mm anamorphic lens",
-          "action": "Raka Langit meluncur masuk arena gurun dengan aura putih tipis",
+          "camera": "aerial tracking cepat mengikuti luncuran",
+          "action": "Raka Langit meluncur diagonal di udara, tinju spiral energi berhenti sejengkal dari perisai rival, retakan radial menyebar, ia berteriak menghadap rival sambil terus meluncur",
           "scale_pct": 40,
           "exchanges": 0,
-          "contact_at_sec": [],
+          "contact_at_sec": [
+            0.4,
+            3.2
+          ],
+          "action_continues": true,
           "physical_facts": [
-            "debu menyapu kawah",
-            "aura putih berdenyut",
-            "batu beterbangan dari kawah"
+            "cahaya energi memantul di kulit dan pakaian",
+            "debu dan kerikil beterbangan",
+            "efek energi berkedip tidak sempurna"
           ],
           "sound": [
-            "angin gurun dan dengung energi"
+            "dengung energi, angin ngarai"
           ],
           "dialogue": [
             {
               "line_id": "d1",
               "speaker_id": "C01",
-              "text": "Warnaku belum padam.",
+              "text": "Serahkan inti sungai!",
               "language": "id",
-              "delivery": "normal",
-              "start_sec": 0.6,
-              "end_sec": 3.0,
+              "delivery": "cepat",
+              "start_sec": 1.0,
+              "end_sec": 2.8,
               "non_speakers": [],
-              "trigger": "ledakan ungu",
+              "trigger": "tinju tertahan perisai",
               "target_id": "C01",
               "target_visible": true,
-              "eyeline": "ke rival ungu",
+              "eyeline": "ke wajah rival sambil meluncur",
               "face_to_face": true,
-              "effect": "menegaskan taruhan energi sebelum benturan"
+              "effect": "dialog sambil meluncur bertarung"
             }
           ]
         },
@@ -189,46 +194,96 @@
           "end_sec": 7.0,
           "function": "clash",
           "framing": "medium-wide",
-          "camera": "45-degree orbital arc preserving 180-degree axis",
-          "action": "Raka Langit menangkis ledakan ungu dan berputar di udara",
+          "camera": "orbit udara cepat menjaga sumbu",
+          "action": "Raka menangkis serpihan energi dan berputar di udara sambil menjawab, perisai rival retak, pilar batu miring, kamera bergetar kena gelombang",
           "scale_pct": 42,
           "exchanges": 1,
           "contact_at_sec": [
-            5.5
+            3.8,
+            6.6
           ],
+          "action_continues": true,
           "physical_facts": [
-            "percikan energi ungu",
-            "tebing rendah runtuh",
-            "tanah kawah bergetar"
+            "gelombang energi mengibaskan pakaian",
+            "tanah kawah bergetar",
+            "motion blur pada putaran udara"
           ],
           "sound": [
-            "benturan energi oranye dan ungu"
+            "benturan energi, batu runtuh"
           ],
-          "dialogue": []
+          "dialogue": [
+            {
+              "line_id": "d2",
+              "speaker_id": "C01",
+              "text": "Desaku hidup dari inti ini!",
+              "language": "id",
+              "delivery": "cepat",
+              "start_sec": 4.2,
+              "end_sec": 6.3,
+              "non_speakers": [],
+              "trigger": "perisai retak",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "ke wajah rival sambil berputar menghindar",
+              "face_to_face": true,
+              "effect": "jawaban sambil bertarung di udara"
+            }
+          ]
         },
         {
           "id": "b3",
           "start_sec": 7.0,
           "end_sec": 10.0,
           "function": "cliff",
-          "framing": "close-up",
-          "camera": "85mm push-in to glowing aura",
-          "action": "Aura putih Raka Langit menyala penuh saat rival ungu turun",
-          "scale_pct": 75,
+          "framing": "wide",
+          "camera": "push udara cepat lalu tahan aura",
+          "action": "Aura Raka menyala membesar sambil ia meluncur maju menghadap rival dan mengucapkan tekad, rival mengangkat perisai retak mundur",
+          "scale_pct": 42,
           "exchanges": 0,
-          "contact_at_sec": [],
+          "contact_at_sec": [
+            7.3,
+            9.85
+          ],
+          "action_continues": true,
           "physical_facts": [
-            "debu berhenti sesaat di udara",
-            "percikan energi di pelipis",
-            "bayangan memanjang di lantai"
+            "cahaya aura menerangi debu di udara",
+            "pakaian berkibar keras",
+            "efek aura tidak bersih, percikan acak"
           ],
           "sound": [
-            "hening sebelum aura meledak"
+            "aura menyala, angin energi"
           ],
-          "dialogue": []
+          "dialogue": [
+            {
+              "line_id": "d3",
+              "speaker_id": "C01",
+              "text": "Aku tidak mundur!",
+              "language": "id",
+              "delivery": "cepat",
+              "start_sec": 7.7,
+              "end_sec": 9.5,
+              "non_speakers": [],
+              "trigger": "aura menyala",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "ke wajah rival sambil meluncur maju",
+              "face_to_face": true,
+              "effect": "tekad sambil menyerang maju"
+            }
+          ]
         }
       ],
-      "generate_mode": "text_to_video"
+      "generate_mode": "text_to_video",
+      "vfx_realism": {
+        "mode": "live_action",
+        "light_interaction": true,
+        "debris_wind": true,
+        "camera_reaction": true,
+        "motion_blur": true,
+        "imperfect_effects": true,
+        "keyframe_documentary": true
+      },
+      "combat_dialogue_continuous": true
     }
   ]
 }

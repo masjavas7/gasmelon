@@ -1,6 +1,6 @@
 # gasmelon
 
-Paket skill dan tools produksi film untuk agent (versi 1.16.0,
+Paket skill dan tools produksi film untuk agent (versi 1.17.0,
 22 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
 lebih dulu, lalu memasang skill dengan satu perintah.
 

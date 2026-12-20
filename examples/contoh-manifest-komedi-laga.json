@@ -14,7 +14,7 @@
         "safe_zone_pct": 80
       }
     },
-    "style_lock": "Live-action Indonesian comedy action with cartoon physics, dry rocky cliff midday, bright natural light",
+    "style_lock": "Photorealistic live-action Indonesian comedy action, real human skin and clothing, elastic arm is real human skin stretching with weight sweat and shadow, dusty warung cliff midday, documentary handheld camera, imperfect practical effects",
     "negative_lock": [
       "cartoon",
       "flat lighting",
@@ -69,7 +69,8 @@
       ],
       "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
     },
-    "realism_mode": "stilisasi"
+    "realism_mode": "stilisasi",
+    "vfx_realism_gate": true
   },
   "assets": {
     "C01": {
@@ -121,7 +122,7 @@
       },
       "combat_evidence": {
         "beat_id": "b2",
-        "at_sec": 5.5
+        "at_sec": 3.8
       },
       "resistance": {
         "type": "sergapan elastis",
@@ -149,37 +150,41 @@
           "id": "b1",
           "start_sec": 0.0,
           "end_sec": 3.5,
-          "function": "setup",
+          "function": "hook",
           "framing": "wide",
-          "camera": "slow dolly push-in on 35mm anamorphic lens",
-          "action": "Bang Sarung melangkah masuk arena tebing sambil membetulkan peci",
+          "camera": "handheld tracking cepat mengikuti lengan",
+          "action": "Lengan elastis rival meluncur meregang melintasi frame, kulit manusia berurat dan berkeringat, Bang Sarung menghindar sambil berteriak menghadap rival",
           "scale_pct": 40,
           "exchanges": 0,
-          "contact_at_sec": [],
+          "contact_at_sec": [
+            0.4,
+            3.2
+          ],
+          "action_continues": true,
           "physical_facts": [
-            "debu menyapu tanah retak",
-            "peci miring tertiup angin",
-            "kerikil jatuh dari tebing"
+            "debu dan kerikil beterbangan kena angin lengan",
+            "bayangan lengan bergerak di tanah",
+            "keringat dan urat terlihat di kulit meregang"
           ],
           "sound": [
-            "angin tebing dan bunyi karet meregang"
+            "bunyi kulit meregang, gelas kopi berdenting"
           ],
           "dialogue": [
             {
               "line_id": "d1",
               "speaker_id": "C01",
-              "text": "Sarungku bukan mainan.",
+              "text": "Kopiku mana, Bang?",
               "language": "id",
-              "delivery": "normal",
-              "start_sec": 0.6,
-              "end_sec": 3.0,
+              "delivery": "cepat",
+              "start_sec": 1.0,
+              "end_sec": 2.8,
               "non_speakers": [],
               "trigger": "lengan meluncur",
               "target_id": "C01",
               "target_visible": true,
-              "eyeline": "ke lengan rival",
+              "eyeline": "ke wajah rival sambil menghindar",
               "face_to_face": true,
-              "effect": "menegaskan taruhan komedi sebelum benturan"
+              "effect": "dialog sambil menghindar, aksi tidak berhenti"
             }
           ]
         },
@@ -189,46 +194,96 @@
           "end_sec": 7.0,
           "function": "clash",
           "framing": "medium-wide",
-          "camera": "45-degree orbital arc preserving 180-degree axis",
-          "action": "Bang Sarung menghindar dari lengan elastis dan menariknya ke dinding batu",
+          "camera": "orbit cepat 45 derajat menjaga sumbu 180",
+          "action": "Bang Sarung menarik lengan elastis melilit tiang warung sambil menjawab, rival terseret berputar, debu meledak dari tiang",
           "scale_pct": 42,
           "exchanges": 1,
           "contact_at_sec": [
-            5.5
+            3.8,
+            6.6
           ],
+          "action_continues": true,
           "physical_facts": [
-            "percikan debu batu",
-            "dinding batu retak",
-            "tanah retak berderit"
+            "tiang warung bergetar, debu jatuh",
+            "sarung berkibar kena angin",
+            "kamera bergetar halus saat lengan menghantam tiang"
           ],
           "sound": [
-            "benturan tinju dan dinding batu"
+            "benturan lengan dan tiang, kayu berderit"
           ],
-          "dialogue": []
+          "dialogue": [
+            {
+              "line_id": "d2",
+              "speaker_id": "C01",
+              "text": "Utangmu dulu, baru kopi!",
+              "language": "id",
+              "delivery": "cepat",
+              "start_sec": 4.2,
+              "end_sec": 6.3,
+              "non_speakers": [],
+              "trigger": "lengan melilit tiang",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "ke wajah rival sambil menarik lengan",
+              "face_to_face": true,
+              "effect": "jawaban sambil bertarung"
+            }
+          ]
         },
         {
           "id": "b3",
           "start_sec": 7.0,
           "end_sec": 10.0,
           "function": "cliff",
-          "framing": "close-up",
-          "camera": "85mm push-in to comic face",
-          "action": "Wajah Bang Sarung membeku komedi saat tinju raksasa muncul dari langit",
-          "scale_pct": 75,
+          "framing": "medium-wide",
+          "camera": "handheld push cepat lalu tahan",
+          "action": "Lengan snap menarik rival terduduk di karung beras, Bang Sarung melangkah maju menghadapnya sambil mengucapkan anchor line, debu beras beterbangan",
+          "scale_pct": 42,
           "exchanges": 0,
-          "contact_at_sec": [],
+          "contact_at_sec": [
+            7.3,
+            9.85
+          ],
+          "action_continues": true,
           "physical_facts": [
-            "tinju raksasa berhenti sesaat",
-            "keringat komedi di pelipis",
-            "bayangan memanjang di lantai"
+            "debu beras di cahaya sore",
+            "motion blur pada snap lengan",
+            "peci miring, keringat di pelipis"
           ],
           "sound": [
-            "hening komedi sebelum tinju jatuh"
+            "snap karet kulit, karung beras berdebuk"
           ],
-          "dialogue": []
+          "dialogue": [
+            {
+              "line_id": "d3",
+              "speaker_id": "C01",
+              "text": "Karet pulang ke pemiliknya.",
+              "language": "id",
+              "delivery": "cepat",
+              "start_sec": 7.7,
+              "end_sec": 9.5,
+              "non_speakers": [],
+              "trigger": "rival terduduk",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "ke wajah rival terduduk sambil melangkah maju",
+              "face_to_face": true,
+              "effect": "anchor line sambil bergerak maju"
+            }
+          ]
         }
       ],
-      "generate_mode": "text_to_video"
+      "generate_mode": "text_to_video",
+      "vfx_realism": {
+        "mode": "live_action",
+        "light_interaction": true,
+        "debris_wind": true,
+        "camera_reaction": true,
+        "motion_blur": true,
+        "imperfect_effects": true,
+        "keyframe_documentary": true
+      },
+      "combat_dialogue_continuous": true
     }
   ]
 }

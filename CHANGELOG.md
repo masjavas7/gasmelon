@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.17.0 — 2026-12-20
+
+- Vonis pilot pemilik: komedi-laga dan anime-laga gagal
+  realisme (efek tempelan game/kartun); superhero gagal
+  kebijakan Flow, kredit refund.
+- Gate mesin `vfx_realism`: efek tempur live-action wajib
+  interaksi fisik (cahaya memantul kulit/pakaian/tanah,
+  debu/kerikil/angin, getaran kamera, motion blur, efek
+  tidak bersih, keyframe dokumenter); frasa cartoon
+  physics/fisika kartun/game render terlarang jalur
+  realistis.
+- Dialog-tempur simultan ditegakkan checker:
+  `combat_dialogue_continuous`, `action_continues` per beat
+  berdialog, min 4 kontak membingkai baris; dialog tidak
+  menghentikan aksi tempur 10 detik.
+- Contoh komedi/anime/superhero didesain ulang lolos
+  checker; tes `test_vfx_realism_gate.py`; pelajaran
+  `docs/PELAJARAN-2026-12-20-EFEK-TEMPELAN-GAME-DIALOG-MENGHENTIKAN-TEMPUR.md`.
+
 ## 1.16.0 — 2026-12-20
 
 - Anggaran timing dialog penuh 10 detik menggantikan batas kaku

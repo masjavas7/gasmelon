@@ -158,7 +158,17 @@ BANNED_STYLE_TERMS = ("perfect gimbal", "ultra detailed",
 # Frasa gaya yang bertabrakan dengan klaim photorealistic dalam
 # satu style_lock (pilot komedi/anime: model menaati frasa ini).
 CONTRADICTORY_STYLE_PHRASES = ("cartoon physics", "anime-inspired",
-                               "anime inspired")
+                               "anime inspired", "fisika kartun",
+                               "game render", "video game")
+# VFX tempur realistis live-action (v1.17.0, vonis pemilik
+# 2026-12-20: pilot komedi/anime efek tempelan game/kartun).
+# Klip tempur fotorealistik / vfx_realism_gate wajib membuktikan
+# interaksi fisik efek, bukan efek bersih ditempel.
+VFX_REALISM_FIELDS = ("light_interaction", "debris_wind",
+                      "camera_reaction", "motion_blur",
+                      "imperfect_effects", "keyframe_documentary")
+COMBAT_VFX_GENRES = {"komedi_laga", "anime", "superhero",
+                     "tempur", "horor_aksi"}
 # Field Attention War baru saat attention_gate menyala: empat
 # pertama wajib (error), dua terakhir peringatan bila hilang.
 ATTENTION_REQUIRED_NEW = ("curiosity_gap", "reward_payoff",
@@ -3546,6 +3556,89 @@ def check_manifest(manifest, manifest_path=None):
                                 "tidak boleh pelan (dialog kilat: "
                                 "orbit/tracking cepat selama "
                                 "dialog)")
+
+
+    # VFX REALISM + DIALOG-TEMPUR SIMULTAN (v1.17.0, vonis
+    # pemilik 2026-12-20 20:42-20:44: pilot komedi-laga dan
+    # anime-laga efek tempelan game/kartun tidak realistis;
+    # dialog jangan menghentikan aksi tempur). Menyala lewat
+    # project.vfx_realism_gate, atau episode baru fotorealistik
+    # genre tempur. Klip tempur wajib vfx_realism live_action
+    # lengkap + aksi kontinu selama dialog: beat berdialog
+    # wajib action_continues=true, kontak membingkai baris
+    # (di luar jendela +-0,2 dtk), min 4 kontak/dampak per
+    # klip 10 dtk berdialog. Beat diam untuk bicara = error.
+    _rmode, _rexplicit, _rinvalid = realism_mode_of(manifest)
+    vfx_gate = bool(project.get("vfx_realism_gate")) or (
+        episode_baru and _rmode == "fotorealistik"
+        and bool(genre_all & COMBAT_VFX_GENRES))
+    if vfx_gate:
+        for clip in clips:
+            cid = clip.get("clip_id", "?")
+            mode = str(clip.get("mode") or "").strip().lower()
+            if mode not in COMBAT_MODES:
+                continue
+            vfx = clip.get("vfx_realism")
+            if not isinstance(vfx, dict):
+                err(f"clip {cid}: vfx_realism wajib objek saat "
+                    "vfx_realism_gate (efek tempur live-action, "
+                    "bukan tempelan game/kartun)")
+                vfx = {}
+            if str(vfx.get("mode") or "").strip().lower() \
+                    != "live_action":
+                err(f"clip {cid}: vfx_realism.mode wajib "
+                    f"live_action, dapat {vfx.get('mode')!r}")
+            for _f in VFX_REALISM_FIELDS:
+                if vfx.get(_f) is not True:
+                    err(f"clip {cid}: vfx_realism.{_f} wajib "
+                        "true (interaksi fisik efek: cahaya "
+                        "memantul kulit/pakaian/tanah, debu/"
+                        "kerikil/angin, getaran kamera, motion "
+                        "blur, efek tidak bersih sempurna, "
+                        "keyframe dokumenter bukan wow bersih)")
+            if clip.get("combat_dialogue_continuous") is not True:
+                err(f"clip {cid}: combat_dialogue_continuous "
+                    "wajib true (dialog sambil bertarung, "
+                    "aksi tidak berhenti untuk bicara)")
+            _contacts = [ct for beat in clip.get("beats", [])
+                         if isinstance(beat, dict)
+                         for ct in (beat.get("contact_at_sec")
+                                    or [])]
+            _has_dialogue = any(
+                isinstance(beat, dict) and beat.get("dialogue")
+                for beat in clip.get("beats", []))
+            if _has_dialogue and len(_contacts) < 4:
+                err(f"clip {cid}: kontak {len(_contacts)} di "
+                    "bawah 4 per klip tempur berdialog "
+                    "(dialog menumpang tempo tempur, bukan "
+                    "menggantikan pertukaran)")
+            for beat in clip.get("beats", []):
+                if not isinstance(beat, dict):
+                    continue
+                if beat.get("dialogue") and beat.get(
+                        "action_continues") is not True:
+                    err(f"clip {cid} beat {beat.get('id','?')}: "
+                        "action_continues wajib true pada beat "
+                        "berdialog (tokoh diam bicara = dialog "
+                        "menghentikan tempur, dilarang)")
+                for line in beat.get("dialogue", []) or []:
+                    if not isinstance(line, dict):
+                        continue
+                    ls, le = (line.get("start_sec"),
+                              line.get("end_sec"))
+                    if not all(isinstance(v, (int, float))
+                               and not isinstance(v, bool)
+                               for v in (ls, le)):
+                        continue
+                    for ct in _contacts:
+                        if ls - CONTACT_GUARD_SEC <= ct \
+                                <= le + CONTACT_GUARD_SEC:
+                            err(f"clip {cid} dialog "
+                                f"{line.get('line_id','?')}: "
+                                f"kontak {ct:g} menimpa jendela "
+                                "dialog +-0,2 dtk (kontak "
+                                "membingkai baris, kata kunci "
+                                "tidak tertimpa)")
 
     for c in clips:
         text = (c.get("prompt_text") or "").lower()

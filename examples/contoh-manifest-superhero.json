@@ -151,7 +151,7 @@
       },
       "combat_evidence": {
         "beat_id": "b2",
-        "at_sec": 5.5
+        "at_sec": 3.8
       },
       "resistance": {
         "type": "serangan petir",
@@ -182,10 +182,13 @@
           "function": "setup",
           "framing": "wide",
           "camera": "slow dolly push-in on 35mm anamorphic lens",
-          "action": "Pak Ember melangkah gemetar masuk jalan retak di tengah debu",
+          "action": "Pak Ember melangkah gemetar maju menahan petir hijau dengan tutup tong sampah sambil berteriak menghadap supervillain, debu kota beterbangan",
           "scale_pct": 40,
           "exchanges": 0,
-          "contact_at_sec": [],
+          "contact_at_sec": [
+            0.4,
+            3.2
+          ],
           "physical_facts": [
             "debu menyapu jalan retak",
             "topi ember miring tertiup ledakan",
@@ -200,9 +203,9 @@
               "speaker_id": "C01",
               "text": "Saya tetap di sini.",
               "language": "id",
-              "delivery": "normal",
-              "start_sec": 0.6,
-              "end_sec": 3.0,
+              "delivery": "cepat",
+              "start_sec": 1.0,
+              "end_sec": 2.8,
               "non_speakers": [],
               "trigger": "petir menyambar",
               "target_id": "C01",
@@ -211,7 +214,8 @@
               "face_to_face": true,
               "effect": "menegaskan keberanian orang biasa sebelum benturan"
             }
-          ]
+          ],
+          "action_continues": true
         },
         {
           "id": "b2",
@@ -220,11 +224,12 @@
           "function": "clash",
           "framing": "medium-wide",
           "camera": "45-degree orbital arc preserving 180-degree axis",
-          "action": "Pak Ember menangkis pukulan supervillain dan terdorong ke mobil terbalik",
+          "action": "Pak Ember menangkis pukulan supervillain dan terdorong ke mobil terbalik sambil menjawab, cahaya petir memantul di kulit dan kaus lusuhnya",
           "scale_pct": 42,
           "exchanges": 1,
           "contact_at_sec": [
-            5.5
+            3.8,
+            6.6
           ],
           "physical_facts": [
             "percikan petir hijau",
@@ -234,7 +239,8 @@
           "sound": [
             "benturan pukulan dan zirah logam"
           ],
-          "dialogue": []
+          "dialogue": [],
+          "action_continues": true
         },
         {
           "id": "b3",
@@ -243,10 +249,13 @@
           "function": "cliff",
           "framing": "close-up",
           "camera": "85mm push-in to bucket hat face",
-          "action": "Topi ember Pak Ember miring saat petir hijau kedua menyala",
+          "action": "Pak Ember bangkit melangkah maju lagi saat petir hijau kedua menyala, kamera bergetar, puing dan debu jatuh dari gedung",
           "scale_pct": 75,
           "exchanges": 0,
-          "contact_at_sec": [],
+          "contact_at_sec": [
+            7.3,
+            9.85
+          ],
           "physical_facts": [
             "debu berhenti sesaat",
             "keringat dan debu di pelipis",
@@ -255,7 +264,8 @@
           "sound": [
             "hening sebelum petir kedua"
           ],
-          "dialogue": []
+          "dialogue": [],
+          "action_continues": true
         }
       ],
       "generate_mode": "image_to_video",
@@ -290,7 +300,17 @@
         "gerak": "belum_dinilai",
         "latar": "belum_dinilai",
         "skala": "belum_dinilai"
-      }
+      },
+      "vfx_realism": {
+        "mode": "live_action",
+        "light_interaction": true,
+        "debris_wind": true,
+        "camera_reaction": true,
+        "motion_blur": true,
+        "imperfect_effects": true,
+        "keyframe_documentary": true
+      },
+      "combat_dialogue_continuous": true
     }
   ]
 }

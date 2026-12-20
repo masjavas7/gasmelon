@@ -732,3 +732,14 @@ posisi tokoh, jarak tempur, kostum, luka, senjata, cahaya, dan arah
 hadap klip N menjadi frame awal klip N+1 tanpa lompatan. Generate
 berurutan memakai frame akhir klip sebelumnya sebagai anchor,
 dilarang generate klip lepas yang posisinya tidak nyambung.
+
+## Dialog-tempur simultan + VFX realism (v1.17.0)
+
+Manifest klip tempur realistis wajib `vfx_realism`
+live_action lengkap dan `combat_dialogue_continuous:
+true`; beat berdialog `action_continues: true`; min 4
+kontak membingkai baris di luar jendela ±0,2 dtk.
+Estimator timing dan face-to-face tetap berlaku. Prompt
+hasil render wajib memuat interaksi fisik efek dan aksi
+yang berjalan selama dialog; frasa cartoon physics /
+fisika kartun / game render dilarang di jalur realistis.

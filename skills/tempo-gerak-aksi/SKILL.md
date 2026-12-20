@@ -393,3 +393,13 @@ nol detik adegan berhenti dan nol segmen dialog tanpa kejadian.
 - Meniru tempo tidak memberi hak atas tokoh, kostum, dialog,
   musik, atau aset referensi. Ragu soal hak = berhenti dan tanya
   pemilik (`reverse-engineering` Bagian 1).
+
+## Dialog tidak menurunkan tempo tempur (v1.17.0)
+
+Vonis pemilik 2026-12-20: dialog jangan mencegah aksi
+tempurnya. Selain dialog kilat Bagian 6, checker menegakkan
+`combat_dialogue_continuous` + `action_continues` per beat
+berdialog + min 4 kontak/klip tempur berdialog saat gate
+VFX realism menyala. Tempo terukur jalan terus; baris
+menumpang micro-jeda napas di antara kontak, bukan
+menggantikan pertukaran.

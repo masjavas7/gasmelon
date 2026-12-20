@@ -201,6 +201,10 @@
      "type": "boolean",
      "description": "Skill tempo-gerak-aksi: klip aksi wajib clip.tempo.segments bertimestamp; checker menegakkan DIALOG KILAT v1.11.0 + TEMPUR UDARA v1.12.0: min 4 dampak/klip aksi 10 dtk, 6-9 kontak, segmen dialog sangat_cepat ber-impact dan ber-udara, min 2 segmen udara/klip tempur, mengitari tanah maks 1 segmen, hold maks 1,5 dtk (keheningan cerita maks 3), kamera bergerak cepat."
     },
+    "vfx_realism_gate": {
+     "type": "boolean",
+     "description": "Gate VFX tempur realistis live-action + dialog-tempur simultan v1.17.0: clip.vfx_realism live_action lengkap (light_interaction/debris_wind/camera_reaction/motion_blur/imperfect_effects/keyframe_documentary), combat_dialogue_continuous, action_continues per beat berdialog, min 4 kontak membingkai baris. Efek tempelan game/kartun dilarang."
+    },
     "attention": {
      "type": "object",
      "description": "Brief Attention War. Saat attention_gate=true checker mewajibkan field lama + curiosity_gap, reward_payoff, comment_trigger, distribution_pack (error bila hilang); multiplication_plan dan measurement_plan diperingatkan bila hilang.",
