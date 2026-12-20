@@ -1,0 +1,9 @@
+# Dependensi tools/qc_video.py dan tools/analisis_referensi.py
+# ffmpeg/ffprobe sistem juga wajib (pasang terpisah).
+yt-dlp
+scenedetect
+moviepy
+pyloudnorm
+pysubs2
+faster-whisper
+av<19

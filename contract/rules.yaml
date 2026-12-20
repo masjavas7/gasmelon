@@ -1,0 +1,36 @@
+# Angka ambang tunggal. Skill/tools membaca file ini; prosa tidak
+# menyalin angka berbeda. Ubah angka = ubah di sini + CHANGELOG.
+version: "1.0.0"
+quota:
+  max_successful_video_generations_per_owner_instruction: 6
+  counts_pilot: true
+  counts_retake: true
+  still_counts: false
+  max_retakes_per_scene: 2
+dialogue:
+  max_lines_per_clip: 2
+  max_words_per_line: 8
+  allowed_distance_codes: ["J3", "J4"]
+combat_distance:
+  codes:
+    J0: "kontak rapat 0-1 m"
+    J1: "dekat 1-2 m"
+    J2: "menengah 2-3 m"
+    J3: "jauh 3-6 m, full-body, celah terbaca"
+    J4: "sangat jauh >6 m, full-body, celah besar terbaca"
+audio:
+  loudness_target_lufs: -14.0
+  loudness_pass_min_lufs: -16.0
+  loudness_pass_max_lufs: -12.0
+  true_peak_max_dbtp: -1.0
+  dialogue_mean_volume_db: [-18.0, -13.0]
+  dialogue_spread_max_db: 2.5
+  music_ducking_min_db: 12
+clip:
+  duration_sec: 10
+  serial_clips_per_episode: 12
+  credit_sec: 3.0
+  max_load_score: 12
+qc:
+  red_blocks_delivery: true
+  yellow_requires_numeric_warning: true

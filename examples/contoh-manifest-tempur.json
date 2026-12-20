@@ -1,0 +1,234 @@
+{
+  "assets": {
+    "C01": {
+      "action_signature": "Low grounded stance, forearms guard high, hips drive every block.",
+      "do_not_inherit": [
+        "background",
+        "pose",
+        "other people"
+      ],
+      "name": "Nadia",
+      "passport": "Indonesian woman, 28 years old, long black braid, rust-red top, black trousers, yellow sash, barefoot.",
+      "reference_role": "face, hair, body, wardrobe",
+      "type": "character",
+      "voice_passport": "Indonesian woman voice, calm deadpan, unhurried."
+    },
+    "C02": {
+      "action_signature": "Wide stance, right straight punch, weight commits forward.",
+      "do_not_inherit": [
+        "background",
+        "pose",
+        "other people"
+      ],
+      "name": "Bima",
+      "passport": "Man in dark grey hoodie with hood up, dark scarf covering lower face, dark trousers.",
+      "reference_role": "hood, scarf, body, wardrobe",
+      "type": "character",
+      "voice_passport": "Silent in this clip; heavy breathing only."
+    },
+    "C03": {
+      "action_signature": "Circles at safe distance, one controlled low right kick.",
+      "do_not_inherit": [
+        "background",
+        "pose",
+        "other people"
+      ],
+      "name": "Raka",
+      "passport": "Man in navy jacket, dark cap, dark trousers.",
+      "reference_role": "cap, jacket, body, wardrobe",
+      "type": "character",
+      "voice_passport": "Silent in this clip; breathing only."
+    },
+    "S01": {
+      "do_not_inherit": [
+        "people",
+        "readable text"
+      ],
+      "geography_lock": "Nadia left foreground facing right; attackers right background facing left; diagonal depth, camera locked on one side of the action line.",
+      "name": "Halaman warung kopi",
+      "passport": "Packed-earth yard before a small coffee stall, low wooden bench far background, cream wall.",
+      "reference_role": "yard geography, bench, wall, daylight",
+      "type": "location"
+    }
+  },
+  "clips": [
+    {
+      "asset_refs": [
+        "C01",
+        "C02",
+        "C03",
+        "S01"
+      ],
+      "attempts": [],
+      "beats": [
+        {
+          "action": "All three hold ready stances two steps apart; Nadia speaks calmly, attackers silent.",
+          "camera": "locked",
+          "dialogue": [
+            {
+              "delivery": "deadpan",
+              "end_sec": 2.4,
+              "language": "Bahasa Indonesia",
+              "line_id": "L01",
+              "non_speakers": [
+                "C02",
+                "C03"
+              ],
+              "speaker_id": "C01",
+              "start_sec": 0.2,
+              "text": "Kopinya belum saya bayar."
+            }
+          ],
+          "end_sec": 2.5,
+          "framing": "medium-wide full body",
+          "function": "deadpan lead-in",
+          "id": "B1",
+          "physical_facts": [
+            "dust still on bare feet",
+            "sash hangs motionless",
+            "breathing visible"
+          ],
+          "sound": [
+            "morning yard ambience",
+            "distant bird"
+          ],
+          "start_sec": 0
+        },
+        {
+          "action": "Bima steps in with one right straight punch to Nadia shoulder; Nadia slips off line and parries his forearm with her left forearm; his weight slides half a step sideways, front heel kicking dust. Raka circles at safe distance.",
+          "camera": "locked",
+          "dialogue": [],
+          "end_sec": 5,
+          "framing": "medium-wide full body",
+          "function": "punch parried",
+          "id": "B2",
+          "physical_facts": [
+            "forearm contact stops the punch",
+            "dust rises from Bima heel",
+            "Nadia braid swings"
+          ],
+          "sound": [
+            "footsteps on earth",
+            "forearm impact",
+            "cloth whoosh"
+          ],
+          "start_sec": 2.5
+        },
+        {
+          "action": "Raka steps in with one controlled low right kick to Nadia front shin; Nadia sinks, bends knees, blocks with both forearms, brief slow motion only at contact, then normal speed; she slides back half a step, dust from bare feet, Raka recovers backward. Bima keeps distance, breathing hard.",
+          "camera": "locked",
+          "dialogue": [],
+          "end_sec": 8,
+          "framing": "medium-wide full body",
+          "function": "kick blocked",
+          "id": "B3",
+          "physical_facts": [
+            "both forearms meet the shin",
+            "dust bursts at Nadia feet",
+            "sash snaps"
+          ],
+          "sound": [
+            "heavier block impact",
+            "earth scuff",
+            "sharp exhale"
+          ],
+          "start_sec": 5
+        },
+        {
+          "action": "Attackers separate to safe distance, stances reset on same sides; Nadia speaks deadpan, ending mid-breath, no victory pose.",
+          "camera": "locked",
+          "dialogue": [
+            {
+              "delivery": "deadpan",
+              "end_sec": 10,
+              "language": "Bahasa Indonesia",
+              "line_id": "L02",
+              "non_speakers": [
+                "C02",
+                "C03"
+              ],
+              "speaker_id": "C01",
+              "start_sec": 8.1,
+              "text": "Boleh saya bayar?"
+            }
+          ],
+          "end_sec": 10,
+          "framing": "medium-wide full body",
+          "function": "deadpan close",
+          "id": "B4",
+          "physical_facts": [
+            "dust settles",
+            "shoulders drop",
+            "small weight shift"
+          ],
+          "sound": [
+            "yard ambience",
+            "distant motorcycle"
+          ],
+          "start_sec": 8
+        }
+      ],
+      "clip_id": "TMP-C01",
+      "depends_on": [],
+      "duration_sec": 10,
+      "function": "Satu pertukaran: pukulan ditangkis, tendangan diblok, deadpan menutup",
+      "state_in": {
+        "facing": {
+          "C01": "right",
+          "C02": "left",
+          "C03": "left"
+        },
+        "light": "warm morning from left",
+        "open_loop": "kopi belum dibayar",
+        "positions": {
+          "C01": "left foreground",
+          "C02": "right background",
+          "C03": "right edge background"
+        },
+        "props": {}
+      },
+      "state_out": {
+        "facing": {
+          "C01": "right",
+          "C02": "left",
+          "C03": "left"
+        },
+        "light": "warm morning from left",
+        "open_loop": "kopi akan dibayar",
+        "positions": {
+          "C01": "left foreground",
+          "C02": "right background",
+          "C03": "right edge background"
+        },
+        "props": {}
+      },
+      "status": "pilot"
+    }
+  ],
+  "project": {
+    "capability": {
+      "generator": "muse-video",
+      "max_prompt_chars": 4000,
+      "supports_dialogue": true,
+      "verified_at": null
+    },
+    "format": {
+      "aspect_ratio": "9:16",
+      "clip_duration_sec": 10,
+      "language": "id-ID"
+    },
+    "negative_lock": [
+      "no subtitles",
+      "no text",
+      "no logo",
+      "no watermark",
+      "no duplicate character",
+      "no extra people",
+      "no music",
+      "screen sides never swap",
+      "limbs never merge"
+    ],
+    "style_lock": "Live-action Indonesian contemporary, warm morning light from frame left, earthy brown/green/cream palette, photorealistic, deep focus so contact stays readable.",
+    "title": "Contoh Klip Tempur: Nadia di Halaman Warung (ilustratif)"
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "assets": {
+    "C01": {
+      "action_signature": "Stands beside the cart, never inside it; economical hand movements, shoulders slightly hunched.",
+      "do_not_inherit": [
+        "background",
+        "pose",
+        "other people"
+      ],
+      "name": "Dimas",
+      "passport": "Indonesian boy, 12 years old, short black hair, brown skin, faded green t-shirt, dark shorts, worn sandals.",
+      "reference_role": "face, hair, body, wardrobe",
+      "type": "character",
+      "voice_passport": "Young Indonesian boy voice, clear, earnest, medium pace."
+    },
+    "C02": {
+      "action_signature": "Upright posture, hands clasped behind back when observing.",
+      "do_not_inherit": [
+        "background",
+        "pose",
+        "other people"
+      ],
+      "name": "Pak Bram",
+      "passport": "Indonesian man, 55 years old, grey-streaked hair, neat batik shirt, dark trousers, leather shoes.",
+      "reference_role": "face, hair, body, wardrobe",
+      "type": "character",
+      "voice_passport": "Older Indonesian man voice, warm baritone, calm, measured pace."
+    },
+    "P01": {
+      "do_not_inherit": [
+        "hands",
+        "background"
+      ],
+      "name": "Dompet kulit",
+      "passport": "Worn brown leather bifold wallet, closed, palm-sized.",
+      "reference_role": "wallet shape and colour",
+      "type": "prop"
+    },
+    "S01": {
+      "do_not_inherit": [
+        "people",
+        "readable text"
+      ],
+      "geography_lock": "Cart occupies frame right; Dimas always stands beside it on frame left, never inside or behind the counter; street depth behind.",
+      "name": "Gerobak cilok",
+      "passport": "Wooden cilok street cart with steamer pot, glass box, red plastic stools, quiet residential street.",
+      "reference_role": "cart shape, street geography, daylight",
+      "type": "location"
+    }
+  },
+  "clips": [
+    {
+      "asset_refs": [
+        "C01",
+        "S01",
+        "P01"
+      ],
+      "attempts": [],
+      "beats": [
+        {
+          "action": "Dimas stops stirring the steamer and stares at the wallet on the counter.",
+          "camera": "locked",
+          "dialogue": [],
+          "end_sec": 3,
+          "framing": "medium-wide full body",
+          "function": "hook discovery",
+          "id": "B1",
+          "physical_facts": [
+            "thin steam crosses the light",
+            "ladle stops mid-air",
+            "metal clink stops"
+          ],
+          "sound": [
+            "street ambience",
+            "steamer hiss"
+          ],
+          "start_sec": 0
+        },
+        {
+          "action": "Dimas picks up the wallet with two fingers and holds it unopened.",
+          "camera": "slow push-in",
+          "dialogue": [
+            {
+              "delivery": "pelan tegas",
+              "end_sec": 6.8,
+              "language": "Bahasa Indonesia",
+              "line_id": "L01",
+              "non_speakers": [],
+              "speaker_id": "C01",
+              "start_sec": 3.5,
+              "text": "Ini bukan punya saya."
+            }
+          ],
+          "end_sec": 7,
+          "framing": "medium shot",
+          "function": "decision",
+          "id": "B2",
+          "physical_facts": [
+            "wallet lifts off counter",
+            "jaw tightens",
+            "short audible breath"
+          ],
+          "prop_transitions": [
+            {
+              "from": "cart counter",
+              "prop_id": "P01",
+              "to": "C01 right hand"
+            }
+          ],
+          "sound": [
+            "cloth rustle",
+            "distant motorcycle"
+          ],
+          "start_sec": 3,
+          "prop_states": {
+            "P01": {
+              "holder": "C01",
+              "position": "C01 right hand",
+              "condition": "closed"
+            }
+          }
+        },
+        {
+          "action": "Dimas puts the wallet back closed and looks down the street.",
+          "camera": "locked",
+          "dialogue": [],
+          "end_sec": 10,
+          "framing": "medium-wide full body",
+          "function": "resolve and hook",
+          "id": "B3",
+          "physical_facts": [
+            "wallet rests closed on counter",
+            "head turns frame right",
+            "steam drifts"
+          ],
+          "prop_transitions": [
+            {
+              "from": "C01 right hand",
+              "prop_id": "P01",
+              "to": "cart counter"
+            }
+          ],
+          "sound": [
+            "wallet touches counter",
+            "street ambience"
+          ],
+          "start_sec": 7,
+          "prop_states": {
+            "P01": {
+              "holder": null,
+              "position": "cart counter",
+              "condition": "closed"
+            }
+          }
+        }
+      ],
+      "clip_id": "EP01-C01",
+      "depends_on": [],
+      "duration_sec": 10,
+      "function": "Hook: Dimas menemukan dompet dan memilih tidak membukanya",
+      "state_in": {
+        "facing": {
+          "C01": "right toward cart"
+        },
+        "light": "late afternoon warm",
+        "open_loop": "dompet siapa ini",
+        "positions": {
+          "C01": "left beside cart"
+        },
+        "props": {
+          "P01": {
+            "condition": "closed",
+            "holder": null,
+            "position": "cart counter"
+          }
+        }
+      },
+      "state_out": {
+        "facing": {
+          "C01": "right toward street"
+        },
+        "light": "late afternoon warm",
+        "open_loop": "pemilik dompet akan kembali",
+        "positions": {
+          "C01": "left beside cart"
+        },
+        "props": {
+          "P01": {
+            "condition": "closed",
+            "holder": null,
+            "position": "cart counter"
+          }
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "asset_refs": [
+        "C01",
+        "C02",
+        "S01",
+        "P01"
+      ],
+      "attempts": [],
+      "beats": [
+        {
+          "action": "Pak Bram enters from frame right background and stops facing Dimas across the cart side.",
+          "camera": "locked",
+          "dialogue": [],
+          "end_sec": 3,
+          "framing": "medium-wide full body",
+          "function": "entrance",
+          "id": "B1",
+          "physical_facts": [
+            "shoes scuff pavement",
+            "Dimas straightens",
+            "steam keeps rising"
+          ],
+          "sound": [
+            "footsteps",
+            "street ambience"
+          ],
+          "start_sec": 0
+        },
+        {
+          "action": "Dimas picks up the wallet and offers it with both hands; Pak Bram receives it.",
+          "camera": "locked",
+          "dialogue": [
+            {
+              "delivery": "normal sopan",
+              "end_sec": 6,
+              "language": "Bahasa Indonesia",
+              "line_id": "L02",
+              "non_speakers": [
+                "C02"
+              ],
+              "speaker_id": "C01",
+              "start_sec": 3.5,
+              "text": "Pak, dompet Bapak ketinggalan."
+            }
+          ],
+          "end_sec": 7,
+          "framing": "medium two-shot",
+          "function": "handover",
+          "id": "B2",
+          "physical_facts": [
+            "wallet passes hand to hand",
+            "Pak Bram eyebrows rise",
+            "Dimas exhales"
+          ],
+          "prop_transitions": [
+            {
+              "from": "cart counter",
+              "prop_id": "P01",
+              "to": "C02 hands"
+            }
+          ],
+          "sound": [
+            "cloth rustle",
+            "quiet street"
+          ],
+          "start_sec": 3,
+          "prop_states": {
+            "P01": {
+              "holder": "C02",
+              "position": "C02 hands",
+              "condition": "closed"
+            }
+          }
+        },
+        {
+          "action": "Pak Bram looks from the closed wallet to Dimas, stunned silent.",
+          "camera": "slow push-in",
+          "dialogue": [],
+          "end_sec": 10,
+          "framing": "medium two-shot",
+          "function": "reaction hook",
+          "id": "B3",
+          "physical_facts": [
+            "wallet stays closed in his hands",
+            "head tilts",
+            "breath catches"
+          ],
+          "sound": [
+            "street ambience",
+            "distant bird"
+          ],
+          "start_sec": 7
+        }
+      ],
+      "clip_id": "EP01-C02",
+      "depends_on": [
+        "EP01-C01"
+      ],
+      "duration_sec": 10,
+      "function": "Pak Bram kembali; Dimas menyerahkan dompet utuh",
+      "state_in": {
+        "facing": {
+          "C01": "right toward street"
+        },
+        "light": "late afternoon warm",
+        "open_loop": "pemilik dompet akan kembali",
+        "positions": {
+          "C01": "left beside cart"
+        },
+        "props": {
+          "P01": {
+            "condition": "closed",
+            "holder": null,
+            "position": "cart counter"
+          }
+        }
+      },
+      "state_out": {
+        "facing": {
+          "C01": "right",
+          "C02": "left"
+        },
+        "light": "late afternoon warm",
+        "open_loop": "mengapa Pak Bram tertegun",
+        "positions": {
+          "C01": "left beside cart",
+          "C02": "right facing Dimas"
+        },
+        "props": {
+          "P01": {
+            "condition": "closed",
+            "holder": "C02",
+            "position": "C02 hands"
+          }
+        }
+      },
+      "status": "planned"
+    }
+  ],
+  "project": {
+    "capability": {
+      "generator": "muse-video",
+      "max_prompt_chars": 4000,
+      "supports_dialogue": true,
+      "verified_at": null
+    },
+    "format": {
+      "aspect_ratio": "9:16",
+      "clip_duration_sec": 10,
+      "language": "id-ID"
+    },
+    "negative_lock": [
+      "no subtitles",
+      "no text",
+      "no logo",
+      "no watermark",
+      "no duplicate character",
+      "no extra people",
+      "screen sides never swap",
+      "props never teleport"
+    ],
+    "style_lock": "Live-action Indonesian contemporary 2024-2026, warm late-afternoon light from frame left, earthy brown/green/cream palette, photorealistic skin and cloth, deep focus.",
+    "title": "Contoh Episode: Dompet di Gerobak Cilok (ilustratif)"
+  }
+}

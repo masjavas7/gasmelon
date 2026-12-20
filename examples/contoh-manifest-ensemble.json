@@ -1,0 +1,676 @@
+{
+  "project": {
+    "title": "CONTOH ENSEMBLE BAKU — SANDAL JEPIT DI RESTORAN MEWAH",
+    "style_lock": "hangat grain.",
+    "format": {
+      "aspect_ratio": "9:16",
+      "clip_duration_sec": 10,
+      "language": "id-ID"
+    },
+    "capability": {
+      "max_prompt_chars": 3800
+    },
+    "negative_lock": [
+      "no text",
+      "no watermark"
+    ],
+    "ensemble_gate": true,
+    "pilot_clip_id": "K06",
+    "genre": "micro_drama",
+    "generator_profile": "seedance",
+    "supporting_arc_ledger": [
+      {
+        "asset_id": "C04",
+        "debt_or_change": "berutang budi dan berubah sikap membela orang kecil",
+        "payoff_episode": "episode-04"
+      },
+      {
+        "asset_id": "C05",
+        "debt_or_change": "berutang budi dan berubah sikap membela orang kecil",
+        "payoff_episode": "episode-04"
+      },
+      {
+        "asset_id": "C06",
+        "debt_or_change": "berutang budi dan berubah sikap membela orang kecil",
+        "payoff_episode": "episode-04"
+      }
+    ],
+    "retention_ledger": {
+      "hook": "sandal jepit dihina di restoran mewah",
+      "reaction_beats_planned": 2,
+      "hook_sec": 1.5,
+      "twist_position_pct": 75,
+      "cliffhanger": "kakek mengenal jam berdetak mundur"
+    }
+  },
+  "assets": {
+    "C01": {
+      "type": "character",
+      "name": "Sang Pahlawan",
+      "reference_role": "face/costume only",
+      "do_not_inherit": [
+        "pose",
+        "background"
+      ],
+      "passport": "Sang Pahlawan kostum terkunci warna khas siluet jelas",
+      "voice_passport": "suara Sang Pahlawan khas umur register",
+      "action_signature": "gerak Sang Pahlawan terkendali",
+      "ensemble_tier": "A",
+      "ref_id": "REF-PAHLAWAN",
+      "reference_file": "referensi/tokoh-utama.webp",
+      "sha256": "a522ad436265baae17ec612e99a7bedf6720c26cc3489b1ef2f5aeeaea217d9b",
+      "reference_angles": {
+        "front": {
+          "reference_file": "referensi/tokoh-utama.webp",
+          "sha256": "a522ad436265baae17ec612e99a7bedf6720c26cc3489b1ef2f5aeeaea217d9b"
+        },
+        "three_quarter": {
+          "reference_file": "referensi/tokoh-utama.webp",
+          "sha256": "a522ad436265baae17ec612e99a7bedf6720c26cc3489b1ef2f5aeeaea217d9b"
+        },
+        "profile": {
+          "reference_file": "referensi/tokoh-utama.webp",
+          "sha256": "a522ad436265baae17ec612e99a7bedf6720c26cc3489b1ef2f5aeeaea217d9b"
+        }
+      },
+      "acting_lock": "Sang Pahlawan berhenti bekerja menunduk lalu menatap lawan perlahan",
+      "reaction_signature": "Sang Pahlawan menoleh kaget mulut tertutup"
+    },
+    "C02": {
+      "type": "character",
+      "name": "Pak Wiryo",
+      "reference_role": "face/costume only",
+      "do_not_inherit": [
+        "pose",
+        "background"
+      ],
+      "passport": "Pak Wiryo kostum terkunci warna khas siluet jelas",
+      "voice_passport": "suara Pak Wiryo khas umur register",
+      "action_signature": "gerak Pak Wiryo terkendali",
+      "ensemble_tier": "A",
+      "ref_id": "REF-WIRYO",
+      "reference_file": "referensi/tokoh-pendamping.webp",
+      "sha256": "444aed0551ce3072725e091a1dc8cc090e82af903eedeeb5712cd475774232ab",
+      "reference_angles": {
+        "front": {
+          "reference_file": "referensi/tokoh-pendamping.webp",
+          "sha256": "444aed0551ce3072725e091a1dc8cc090e82af903eedeeb5712cd475774232ab"
+        },
+        "three_quarter": {
+          "reference_file": "referensi/tokoh-pendamping.webp",
+          "sha256": "444aed0551ce3072725e091a1dc8cc090e82af903eedeeb5712cd475774232ab"
+        },
+        "profile": {
+          "reference_file": "referensi/tokoh-pendamping.webp",
+          "sha256": "444aed0551ce3072725e091a1dc8cc090e82af903eedeeb5712cd475774232ab"
+        }
+      },
+      "acting_lock": "Pak Wiryo berhenti bekerja menunduk lalu menatap lawan perlahan",
+      "reaction_signature": "Pak Wiryo menoleh kaget mulut tertutup"
+    },
+    "C03": {
+      "type": "character",
+      "name": "Bagas",
+      "reference_role": "face/costume only",
+      "do_not_inherit": [
+        "pose",
+        "background"
+      ],
+      "passport": "Bagas kostum terkunci warna khas siluet jelas",
+      "voice_passport": "suara Bagas khas umur register",
+      "action_signature": "gerak Bagas terkendali",
+      "ensemble_tier": "A",
+      "ref_id": "REF-BAGAS",
+      "reference_file": "referensi/tokoh-pendukung-1.webp",
+      "sha256": "48f9271abf582e9260b526c52918bccc9d7b15def77fa76072044d824b586c67",
+      "reference_angles": {
+        "front": {
+          "reference_file": "referensi/tokoh-pendukung-1.webp",
+          "sha256": "48f9271abf582e9260b526c52918bccc9d7b15def77fa76072044d824b586c67"
+        },
+        "three_quarter": {
+          "reference_file": "referensi/tokoh-pendukung-1.webp",
+          "sha256": "48f9271abf582e9260b526c52918bccc9d7b15def77fa76072044d824b586c67"
+        },
+        "profile": {
+          "reference_file": "referensi/tokoh-pendukung-1.webp",
+          "sha256": "48f9271abf582e9260b526c52918bccc9d7b15def77fa76072044d824b586c67"
+        }
+      },
+      "acting_lock": "Bagas berhenti bekerja menunduk lalu menatap lawan perlahan",
+      "reaction_signature": "Bagas menoleh kaget mulut tertutup"
+    },
+    "C04": {
+      "type": "character",
+      "name": "Sari",
+      "reference_role": "face/costume only",
+      "do_not_inherit": [
+        "pose",
+        "background"
+      ],
+      "passport": "Sari kostum terkunci warna khas siluet jelas",
+      "voice_passport": "suara Sari khas umur register",
+      "action_signature": "gerak Sari terkendali",
+      "ensemble_tier": "B",
+      "ref_id": "REF-SARI",
+      "reference_file": "referensi/tokoh-pendukung-2.webp",
+      "sha256": "9a1b70aa0e9e2aaebde12be7ac4967cf5f1640fc9396de356d184880f2bc8d52",
+      "reference_angles": {
+        "front": {
+          "reference_file": "referensi/tokoh-pendukung-2.webp",
+          "sha256": "9a1b70aa0e9e2aaebde12be7ac4967cf5f1640fc9396de356d184880f2bc8d52"
+        },
+        "three_quarter": {
+          "reference_file": "referensi/tokoh-pendukung-2.webp",
+          "sha256": "9a1b70aa0e9e2aaebde12be7ac4967cf5f1640fc9396de356d184880f2bc8d52"
+        },
+        "profile": {
+          "reference_file": "referensi/tokoh-pendukung-2.webp",
+          "sha256": "9a1b70aa0e9e2aaebde12be7ac4967cf5f1640fc9396de356d184880f2bc8d52"
+        }
+      },
+      "acting_lock": "Sari berhenti bekerja menunduk lalu menatap lawan perlahan",
+      "reaction_signature": "Sari menoleh kaget mulut tertutup",
+      "story_function": "penolong",
+      "removal_test": "tanpa Sari tidak ada yang menyambut dan melayani Wiryo"
+    },
+    "C05": {
+      "type": "character",
+      "name": "Dimas",
+      "reference_role": "face/costume only",
+      "do_not_inherit": [
+        "pose",
+        "background"
+      ],
+      "passport": "Dimas kostum terkunci warna khas siluet jelas",
+      "voice_passport": "suara Dimas khas umur register",
+      "action_signature": "gerak Dimas terkendali",
+      "ensemble_tier": "B",
+      "ref_id": "REF-DIMAS",
+      "reference_file": "referensi/tokoh-pendukung-3.webp",
+      "sha256": "bc280824be54c606d97bb945f805c3f025ef8bd7866a85676b8fa94db3a7936c",
+      "reference_angles": {
+        "front": {
+          "reference_file": "referensi/tokoh-pendukung-3.webp",
+          "sha256": "bc280824be54c606d97bb945f805c3f025ef8bd7866a85676b8fa94db3a7936c"
+        },
+        "three_quarter": {
+          "reference_file": "referensi/tokoh-pendukung-3.webp",
+          "sha256": "bc280824be54c606d97bb945f805c3f025ef8bd7866a85676b8fa94db3a7936c"
+        },
+        "profile": {
+          "reference_file": "referensi/tokoh-pendukung-3.webp",
+          "sha256": "bc280824be54c606d97bb945f805c3f025ef8bd7866a85676b8fa94db3a7936c"
+        }
+      },
+      "acting_lock": "Dimas berhenti bekerja menunduk lalu menatap lawan perlahan",
+      "reaction_signature": "Dimas menoleh kaget mulut tertutup",
+      "story_function": "penghalang",
+      "removal_test": "tanpa Dimas ancaman usir Bagas tidak punya tenaga nyata"
+    },
+    "C06": {
+      "type": "character",
+      "name": "Bu Ratna",
+      "reference_role": "face/costume only",
+      "do_not_inherit": [
+        "pose",
+        "background"
+      ],
+      "passport": "Bu Ratna kostum terkunci warna khas siluet jelas",
+      "voice_passport": "suara Bu Ratna khas umur register",
+      "action_signature": "gerak Bu Ratna terkendali",
+      "ensemble_tier": "B",
+      "ref_id": "REF-RATNA",
+      "reference_file": "referensi/tokoh-pendukung-4.webp",
+      "sha256": "3df92145e27c1a0cc52fe7789b381ac45fe169bcb326ca2b4e9e06e937ee0fe6",
+      "reference_angles": {
+        "front": {
+          "reference_file": "referensi/tokoh-pendukung-4.webp",
+          "sha256": "3df92145e27c1a0cc52fe7789b381ac45fe169bcb326ca2b4e9e06e937ee0fe6"
+        },
+        "three_quarter": {
+          "reference_file": "referensi/tokoh-pendukung-4.webp",
+          "sha256": "3df92145e27c1a0cc52fe7789b381ac45fe169bcb326ca2b4e9e06e937ee0fe6"
+        },
+        "profile": {
+          "reference_file": "referensi/tokoh-pendukung-4.webp",
+          "sha256": "3df92145e27c1a0cc52fe7789b381ac45fe169bcb326ca2b4e9e06e937ee0fe6"
+        }
+      },
+      "acting_lock": "Bu Ratna berhenti bekerja menunduk lalu menatap lawan perlahan",
+      "reaction_signature": "Bu Ratna menoleh kaget mulut tertutup",
+      "story_function": "saksi",
+      "removal_test": "tanpa Bu Ratna janji Bagas tidak ditagih saksi publik"
+    },
+    "C07": {
+      "type": "character",
+      "name": "Tamu latar",
+      "reference_role": "face/costume only",
+      "do_not_inherit": [
+        "pose",
+        "background"
+      ],
+      "passport": "Tamu latar kostum terkunci warna khas siluet jelas",
+      "voice_passport": "suara Tamu latar khas umur register",
+      "action_signature": "gerak Tamu latar terkendali",
+      "ensemble_tier": "C",
+      "ref_id": "REF-TAMU",
+      "reference_file": "referensi/figuran.webp",
+      "sha256": "879f8f6c3e703409bd78fb86808e5fb353386f378678e8ad98041192cffcd1dc",
+      "reference_angles": {
+        "front": {
+          "reference_file": "referensi/figuran.webp",
+          "sha256": "879f8f6c3e703409bd78fb86808e5fb353386f378678e8ad98041192cffcd1dc"
+        },
+        "three_quarter": {
+          "reference_file": "referensi/figuran.webp",
+          "sha256": "879f8f6c3e703409bd78fb86808e5fb353386f378678e8ad98041192cffcd1dc"
+        },
+        "profile": {
+          "reference_file": "referensi/figuran.webp",
+          "sha256": "879f8f6c3e703409bd78fb86808e5fb353386f378678e8ad98041192cffcd1dc"
+        }
+      },
+      "acting_lock": "Tamu latar berhenti bekerja menunduk lalu menatap lawan perlahan",
+      "reaction_signature": "Tamu latar menoleh kaget mulut tertutup",
+      "headcount": 4,
+      "group_lock": "pakaian pesta redup makan berbisik di meja latar"
+    },
+    "S01": {
+      "type": "location",
+      "name": "Restoran",
+      "reference_role": "space/light only",
+      "do_not_inherit": [
+        "people"
+      ],
+      "passport": "restoran marmer lampu hangat",
+      "geography_lock": "meja tengah pintu kiri",
+      "ref_id": "REF-RESTORAN",
+      "reference_file": "referensi/lokasi.webp",
+      "sha256": "3543966f1d933f819e04c7d2f668b6834a3e4dd464e7eefaa528a7061fc217d0",
+      "zone_plan": {
+        "meja": {
+          "plate_file": "referensi/lokasi.webp",
+          "sha256": "3543966f1d933f819e04c7d2f668b6834a3e4dd464e7eefaa528a7061fc217d0",
+          "camera_side": "selatan sumbu meja",
+          "blocking_lock": "Sang Pahlawan kiri menghadap kanan, Bagas kanan menghadap kiri, Sari midground belakang meja, tamu latar jauh"
+        }
+      }
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "K01",
+      "duration_sec": 10,
+      "function": "taruhan",
+      "status": "planned",
+      "attempts": [],
+      "mode": "drama",
+      "cut_policy": "continuous",
+      "transition": "match_action",
+      "asset_refs": [
+        "C01",
+        "C02",
+        "C04",
+        "S01",
+        "C07"
+      ],
+      "depends_on": [],
+      "state_in": {
+        "pos": "kiri"
+      },
+      "state_out": {
+        "pos": "kanan"
+      },
+      "ensemble": {
+        "zone": "meja",
+        "tier_a": [
+          "C01",
+          "C02"
+        ],
+        "tier_b": [
+          "C04"
+        ],
+        "tier_c_headcount": 0,
+        "visible_people": 3,
+        "readable_faces": 3,
+        "blocking_lock": "Sang Pahlawan kiri menghadap kanan, Bagas kanan menghadap kiri, Sari midground belakang meja, tamu latar jauh"
+      },
+      "shot": {
+        "story_information": "taruhan menjadi janji publik disaksikan pendukung",
+        "coverage_role": "dialog",
+        "difficulty_score": 4,
+        "retry_budget": 2,
+        "axis_side": "left"
+      },
+      "reference_slots": [
+        {
+          "slot": 1,
+          "role": "identity",
+          "asset_id": "C01"
+        },
+        {
+          "slot": 2,
+          "role": "identity",
+          "asset_id": "C02"
+        },
+        {
+          "slot": 3,
+          "role": "identity",
+          "asset_id": "C04"
+        }
+      ],
+      "spatial_separation": "wajah terpisah jelas tanpa kontak overlap antar tokoh terbaca",
+      "continuity_ledger": {
+        "characters": {
+          "C01": {
+            "position": "kiri meja",
+            "costume_state": "kostum utuh kering",
+            "emotion_physical": "bahu turun napas pelan"
+          },
+          "C02": {
+            "position": "midground belakang meja",
+            "costume_state": "kostum utuh kering",
+            "emotion_physical": "bahu turun napas pelan"
+          },
+          "C04": {
+            "position": "midground belakang meja",
+            "costume_state": "kostum utuh kering",
+            "emotion_physical": "bahu turun napas pelan"
+          }
+        },
+        "props": {},
+        "movement_events": []
+      },
+      "qc_plan": {
+        "person_count_expected": 3,
+        "face_drift_checkpoints_sec": [
+          0,
+          5,
+          10
+        ],
+        "identity_assets": [
+          "C01",
+          "C02",
+          "C04"
+        ],
+        "contact_sheet_sec": [
+          0,
+          3,
+          6,
+          9
+        ],
+        "prop_anchors": [
+          {
+            "name": "prop jangkar zona meja",
+            "frame_position": "tetap terlihat posisi frame sama sepanjang klip"
+          }
+        ]
+      },
+      "first_frame": {
+        "prompt": "frame awal restoran mewah tokoh berhadapan pendukung menyaksikan tamu latar berhenti",
+        "status": "planned",
+        "asset_refs": [
+          "C01",
+          "C02",
+          "C04"
+        ]
+      },
+      "beats": [
+        {
+          "id": "B1",
+          "start_sec": 0,
+          "end_sec": 10,
+          "function": "taruhan",
+          "framing": "medium-wide",
+          "camera": "locked",
+          "action": "tokoh berhadapan di meja",
+          "scale_pct": 40,
+          "physical_facts": [
+            "uap tudung saji"
+          ],
+          "sound": [
+            "dentang gelas"
+          ],
+          "dialogue": [
+            {
+              "line_id": "K01L0",
+              "speaker_id": "C01",
+              "text": "Bagas, saya terima.",
+              "language": "id-ID",
+              "delivery": "normal",
+              "start_sec": 5,
+              "end_sec": 8,
+              "non_speakers": [
+                "C02"
+              ],
+              "trigger": "penghinaan terlihat",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "mata lawan bicara",
+              "effect": "taruhan menjadi publik"
+            },
+            {
+              "line_id": "K01L1",
+              "speaker_id": "C02",
+              "text": "Pak Wiryo, duduk dulu.",
+              "language": "id-ID",
+              "delivery": "normal",
+              "start_sec": 1,
+              "end_sec": 4,
+              "non_speakers": [
+                "C01"
+              ],
+              "trigger": "penghinaan terlihat",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "mata lawan bicara",
+              "effect": "taruhan menjadi publik"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "clip_id": "K06",
+      "duration_sec": 10,
+      "function": "taruhan",
+      "status": "planned",
+      "attempts": [],
+      "mode": "drama",
+      "cut_policy": "continuous",
+      "transition": "match_action",
+      "asset_refs": [
+        "C01",
+        "C03",
+        "C04",
+        "C06",
+        "S01",
+        "C07"
+      ],
+      "depends_on": [],
+      "state_in": {
+        "pos": "kiri"
+      },
+      "state_out": {
+        "pos": "kanan"
+      },
+      "ensemble": {
+        "zone": "meja",
+        "tier_a": [
+          "C01",
+          "C03"
+        ],
+        "tier_b": [
+          "C04",
+          "C06"
+        ],
+        "tier_c_headcount": 2,
+        "visible_people": 6,
+        "readable_faces": 4,
+        "blocking_lock": "Sang Pahlawan kiri menghadap kanan, Bagas kanan menghadap kiri, Sari midground belakang meja, tamu latar jauh",
+        "witness_required": true,
+        "witness_id": "C06",
+        "reaction_beats": [
+          {
+            "asset_id": "C04",
+            "reaction": "Sari menunduk malu berhenti bekerja"
+          },
+          {
+            "asset_id": "C06",
+            "reaction": "Bu Ratna menoleh kaget menatap Bagas"
+          }
+        ]
+      },
+      "shot": {
+        "story_information": "taruhan menjadi janji publik disaksikan pendukung",
+        "coverage_role": "dialog",
+        "difficulty_score": 4,
+        "retry_budget": 2,
+        "axis_side": "left"
+      },
+      "reference_slots": [
+        {
+          "slot": 1,
+          "role": "identity",
+          "asset_id": "C01"
+        },
+        {
+          "slot": 2,
+          "role": "identity",
+          "asset_id": "C03"
+        },
+        {
+          "slot": 3,
+          "role": "identity",
+          "asset_id": "C04"
+        },
+        {
+          "slot": 4,
+          "role": "identity",
+          "asset_id": "C06"
+        }
+      ],
+      "spatial_separation": "wajah terpisah jelas tanpa kontak overlap antar tokoh terbaca",
+      "continuity_ledger": {
+        "characters": {
+          "C01": {
+            "position": "kiri meja",
+            "costume_state": "kostum utuh kering",
+            "emotion_physical": "bahu turun napas pelan"
+          },
+          "C03": {
+            "position": "midground belakang meja",
+            "costume_state": "kostum utuh kering",
+            "emotion_physical": "bahu turun napas pelan"
+          },
+          "C04": {
+            "position": "midground belakang meja",
+            "costume_state": "kostum utuh kering",
+            "emotion_physical": "bahu turun napas pelan"
+          },
+          "C06": {
+            "position": "midground belakang meja",
+            "costume_state": "kostum utuh kering",
+            "emotion_physical": "bahu turun napas pelan"
+          }
+        },
+        "props": {},
+        "movement_events": []
+      },
+      "qc_plan": {
+        "person_count_expected": 6,
+        "face_drift_checkpoints_sec": [
+          0,
+          5,
+          10
+        ],
+        "identity_assets": [
+          "C01",
+          "C03",
+          "C04",
+          "C06"
+        ],
+        "contact_sheet_sec": [
+          0,
+          3,
+          6,
+          9
+        ],
+        "prop_anchors": [
+          {
+            "name": "prop jangkar zona meja",
+            "frame_position": "tetap terlihat posisi frame sama sepanjang klip"
+          }
+        ]
+      },
+      "first_frame": {
+        "prompt": "frame awal restoran mewah tokoh berhadapan pendukung menyaksikan tamu latar berhenti",
+        "status": "approved",
+        "asset_refs": [
+          "C01",
+          "C03",
+          "C04",
+          "C06"
+        ],
+        "reference_file": "referensi/tokoh-utama.webp"
+      },
+      "beats": [
+        {
+          "id": "B1",
+          "start_sec": 0,
+          "end_sec": 10,
+          "function": "taruhan",
+          "framing": "medium-wide",
+          "camera": "locked",
+          "action": "tokoh berhadapan di meja",
+          "scale_pct": 40,
+          "physical_facts": [
+            "uap tudung saji"
+          ],
+          "sound": [
+            "dentang gelas"
+          ],
+          "dialogue": [
+            {
+              "line_id": "K06L0",
+              "speaker_id": "C03",
+              "text": "Pesan yang termahal, berani?",
+              "language": "id-ID",
+              "delivery": "normal",
+              "start_sec": 5,
+              "end_sec": 8,
+              "non_speakers": [
+                "C01"
+              ],
+              "trigger": "penghinaan terlihat",
+              "target_id": "C03",
+              "target_visible": true,
+              "eyeline": "mata lawan bicara",
+              "effect": "taruhan menjadi publik"
+            },
+            {
+              "line_id": "K06L1",
+              "speaker_id": "C01",
+              "text": "Saya layani sendiri nanti.",
+              "language": "id-ID",
+              "delivery": "normal",
+              "start_sec": 1,
+              "end_sec": 4,
+              "non_speakers": [
+                "C03"
+              ],
+              "trigger": "penghinaan terlihat",
+              "target_id": "C03",
+              "target_visible": true,
+              "eyeline": "mata lawan bicara",
+              "effect": "taruhan menjadi publik"
+            }
+          ]
+        }
+      ],
+      "is_pilot": true,
+      "state_break_reason": "location_jump: contoh dua klip tidak berantai langsung"
+    }
+  ]
+}

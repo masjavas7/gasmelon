@@ -1,0 +1,111 @@
+# AGENTS.md — Router dan Gerbang
+
+Baca file ini utuh sebelum memakai repo. Prinsip: agent tidak
+dipercaya mengingat aturan; sistem menegakkannya. Angka ambang
+tunggal di `contract/rules.yaml`, skema di
+`contract/manifest.schema.json`, versi terkunci di
+`skills.lock.json`. Prosa berbeda dengan kontrak = kontrak menang.
+
+## Presedensi
+
+1. Keselamatan dan izin pemilik pada tugas ini.
+2. File ini: routing, kuota, izin, berhenti, laporan.
+3. Skill genre/episode terpilih; master bible proyek pemilik
+   adalah sumber fakta canon tokoh/cerita.
+4. `standar-produksi-video` standar umum.
+5. Contoh dan lampiran bertanggal.
+
+Aturan baru menandai aturan lama `[DIGANTI: ...]` atau
+menghapusnya. Dua aturan setingkat bertentangan: berhenti pada
+keputusan itu, laporkan ke pemilik, jangan memilih sendiri.
+Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
+
+## Urutan baca
+
+1. File ini.
+2. Skill utama + pendamping dari tabel routing.
+3. `standar-produksi-video`: Kontrak pemakaian + Bagian 0/1 +
+   bagian genre relevan.
+4. Satu contoh relevan di `examples/`.
+5. `contract/rules.yaml` untuk semua angka.
+
+## Routing kata kerja → skill
+
+| Permintaan berbunyi seperti | Skill utama | Pendamping wajib |
+|---|---|---|
+| buatkan video/film/iklan/edukasi (umum) | `standar-produksi-video` | `kompilator-narasi-prompt`, `gerbang-janji-produksi-video`, `gerbang-audio-narasi` |
+| cerita/narasi/arc/cliffhanger/dialog | `narasi-micro-drama` | `micro-drama-sinematik`, `kompilator-narasi-prompt` |
+| micro-drama/short drama vertikal | `micro-drama-sinematik` | `narasi-micro-drama`, `kompilator-narasi-prompt`, kedua gerbang |
+| naskah jadi manifest/prompt pack/perbaiki prompt | `kompilator-narasi-prompt` | skill genre adegannya |
+| berkelahi/duel/bela diri/tempur | `tempur-sinematik` | `kompilator-narasi-prompt`, kedua gerbang |
+| gerak sama persis seperti video ini | `motion-control-referensi` | `standar-produksi-video` QC adegan |
+| bedah cara kerja X, buat skill sendiri | `reverse-engineering` | `standar-produksi-video` bila hasil skill video |
+| narator tenggelam/suara tidak jelas | `gerbang-audio-narasi` | `standar-produksi-video` audio |
+| generator menolak/403/kuota habis | `gerbang-janji-produksi-video` | — |
+| produksi lambat/paralel/worker | `orkestrasi-worker-paralel` | skill domain tugasnya |
+| episode hidup/latar jangan sama/shot list | `sutradara-film` | `narasi-micro-drama`; `serial-pahlawan` bila serial |
+| episode berikutnya/tokoh serial sama | `serial-pahlawan` | `sutradara-film`, `tempur-sinematik`, `kompilator-narasi-prompt` |
+| perbaiki/tambah aturan skill | skill pemilik aturan | perbarui routing + CHANGELOG bersamaan |
+
+Tie-break: `serial-pahlawan` > `motion-control-referensi` >
+`tempur-sinematik` > `micro-drama-sinematik` > `sutradara-film` >
+`narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
+baris cocok tetap wajib.
+
+Daftar skill lengkap: `gerbang-audio-narasi`,
+`gerbang-janji-produksi-video`, `kompilator-narasi-prompt`,
+`micro-drama-sinematik`, `motion-control-referensi`,
+`narasi-micro-drama`, `orkestrasi-worker-paralel`,
+`reverse-engineering`, `serial-pahlawan`,
+`standar-produksi-video`, `sutradara-film`, `tempur-sinematik`.
+
+## Fase 0–10 (tidak dilompati)
+
+0 brief tertulis → 1 naskah → 2 bible canon terkunci →
+3 shot list/blocking → 4 manifest + `tools/check_prompts.py`
+hijau + prompt render + hash → 5 pilot klip risiko terbesar →
+vonis pemilik → 6 generate batch dalam kuota, rantai frame
+serial → 7 QC mentah per klip → 8 edit/grade/audio gate/
+subtitle → 9 QC final berangka → 10 paket posting + pembaruan
+bible. Kegagalan kembali ke fase pemiliknya.
+
+## Gerbang mutlak
+
+- Tidak ada generate sebelum manifest lolos checker dan pilot
+  direncanakan. Prompt hanya hasil render manifest.
+- Kuota maks 6 generate video sukses per instruksi pemilik,
+  termasuk pilot+retake; still tidak terhitung; retake maks
+  2×/scene sebelum eskalasi. Angka resmi: `contract/rules.yaml`.
+- Dialog maks 2 baris/klip, ≤8 kata/baris, hanya jarak J3/J4
+  full-body celah terbaca; kontak dulu, pisah, baru dialog.
+- Frame akhir klip N = anchor awal N+1. Rantai serial tidak
+  diparalelkan; paralel hanya persiapan independen.
+- Subtitle mengikuti audio terucap, bukan naskah.
+- Loudness final −14 LUFS, lolos −16..−12, true peak ≤−1 dBTP,
+  terukur di file final.
+- Generator menolak 403/kuota: berhenti giliran yang sama,
+  laporkan error persis, jangan ganti rute/biaya diam-diam.
+- Tidak unggah bahan pemilik ke layanan luar, tidak rute
+  berbayar/berakun, tanpa izin eksplisit menyebut layanan+bahan.
+- Rahasia tidak ditulis ke repo/laporan/chat.
+- QC: hijau lolos; kuning lolos + peringatan berangka; merah
+  berhenti. Satu merah = tidak lolos.
+
+## Berhenti dan tanya pemilik
+
+Konsep belum dipilih; rute berbayar/unggah luar diperlukan;
+generator menolak dan fallback mengubah janji; canon akan
+dilanggar (termasuk menghidupkan tokoh mati); aturan setingkat
+bertentangan. Perintah singkat ("lanjut") hanya mengizinkan
+langkah berikutnya yang sudah tertulis di laporan terakhir,
+kuota sama, tanpa ubah cerita/biaya/layanan.
+
+## Format laporan wajib
+
+Berurutan: (1) tahap fase 0–10, (2) selesai+terverifikasi
+berangka QC, (3) hambatan persis termasuk teks error,
+(4) kekurangan jujur, (5) langkah berikut + keputusan yang
+dibutuhkan, (6) versi skill dari `skills.lock.json`.
+Dilarang janji jam selesai tak terverifikasi, klaim setara
+referensi/film mahal sebelum pemilik menilai, sembunyikan
+fallback.

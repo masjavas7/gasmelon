@@ -1,0 +1,2174 @@
+#!/usr/bin/env python3
+"""Pustaka bersama manifest produksi video: muat, estimasi tuturan
+Bahasa Indonesia, render prompt deterministik, dan checker pra-generate.
+
+Manifest JSON adalah sumber kebenaran; prompt final adalah hasil render,
+bukan dokumen yang diedit bebas. Hanya pustaka standar Python.
+
+Skema ringkas:
+  project: title, format{aspect_ratio, clip_duration_sec, language},
+           capability{max_prompt_chars,...}, style_lock, negative_lock[]
+  assets:  {C01|S01|P01: type, name, reference_role, do_not_inherit[],
+           passport, voice_passport/action_signature (tokoh),
+           geography_lock (lokasi)}
+  clips:   [{clip_id, duration_sec=10, function, asset_refs[], depends_on[],
+             status, mode (gang|tempur|drama|statis|...), gang (bool),
+             cut_policy (continuous|cut_on_impact),
+             transition (match_action|match_impact|match_object),
+             state_in{}, beats[], state_out{}, attempts[]}]
+  assets boleh memuat reference_file (relatif folder manifest) + sha256;
+  bila ada, checker memverifikasi file dan hash-nya.
+  beats:   [{id, start_sec, end_sec, function, framing, camera, action,
+             scale_pct, exchanges, contact_at_sec[], physical_facts[],
+             sound[], dialogue[], prop_transitions[]}]
+  dialogue HANYA di beats[].dialogue[] (level klip ditolak):
+           [{line_id, speaker_id, text, language, delivery(enum),
+             start_sec, end_sec, non_speakers[], trigger, target_id,
+             target_visible, eyeline, effect}]  # uji dialog 5 pintu
+  story per klip: {new_info, carrier, consequence}  # tempur bercerita
+  klip tempur: mode, combat_evidence{beat_id, at_sec}, resistance{},
+               continuity{first_frame_ref, cause_effect, screen_direction}
+  Episode baru = project.dialogue_gate_5pintu dan/atau
+  tempur_dialog_gate true (salah satu menyalakan keduanya): field
+  wajib kosong = ERROR. Tanpa gate (manifest lama) field yang sama
+  hanya PERINGATAN; frasa dialog terlarang pemilik selalu ERROR.
+  Mode Hero Kilat vs Monster Kejam = project.hero_kilat_gate true
+  (opt-in, pelajaran Ep.7): per klip wajib 7 field ledger
+  (hero_impacts, hero_positions, monster_kills, destruction,
+  casualty_ledger, destruction_ledger, cruelty_beat);
+  hero_impacts harus sama total beats[].contact_at_sec; klip
+  hero_kilat:true wajib 6-9 kontak, klip hero_kilat:false wajib
+  ledger_exempt_reason >=3 kata; ledger_cumulative
+  {bitten, transformed, killed} bila ada wajib monoton dan
+  selisih bitten/transformed konsisten neck_bites/
+  zombie_transformations; klip horde/hero_kilat wajib
+  monster_kills>0 atau destruction non-kosong. Tanpa gate hanya
+  PERINGATAN (manifest lama tidak rusak retroaktif). Flag
+  hero_kilat / ledger_cumulative yang belum eksplisit saat gate
+  menyala = peringatan migrasi, bukan error.
+  Ensemble hidup = project.ensemble_gate true (P0 2026-12-19):
+  cast registry ref_id REF-* semua aset, tokoh ensemble_tier A/B/C
+  (A 1-3, B 2-4 ber-story_function+removal_test, C figuran total
+  3-8 ber-group_lock), matriks clips[].ensemble per klip (zona,
+  tier_a/tier_b, tier_c_headcount, readable_faces<=4,
+  visible_people<=6 dan sama A+B+C, blocking_lock verbatim per
+  zona), maks 2 pembicara/klip, pendukung maks 2 baris/episode,
+  >=2 reaction_beats pendukung, >=1 klip witness_required
+  disaksikan lapis B, first_frame storyboard per klip, dan pilot
+  project.pilot_clip_id = klip beban ensemble tertinggi dengan
+  first_frame approved. Tanpa gate hanya PERINGATAN.
+"""
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+
+CLIP_DURATION = 10.0
+DEFAULT_MAX_PROMPT_CHARS = 4000
+STATUSES = {"planned", "checked", "pilot", "submitted", "outcome_unknown",
+            "generated", "qc_pass", "qc_fail", "approved", "assembled"}
+ASSET_TYPES = {"C": "character", "S": "location", "P": "prop"}
+CUT_POLICIES = {"continuous", "cut_on_impact"}
+TRANSITIONS = {"match_action", "match_impact", "match_object"}
+GANG_MODES = {"gang", "tempur", "keroyokan", "fight"}
+GENRES = {"tempur", "horor_aksi", "drama", "micro_drama",
+          "edukasi", "iklan", "horor", "umum"}
+GENERATOR_PROFILES = {"seedance", "kling", "veo", "runway",
+                      "hailuo", "wan"}
+COVERAGE_ROLES = {"master", "insert", "reaksi", "cutaway",
+                  "establishing", "dialog"}
+REF_ROLES = {"first_frame", "identity", "wardrobe", "location",
+             "prop", "motion", "voice"}
+FAILURE_CLASSES = {"transport", "filter_prompt", "filter_aset",
+                   "drift_identitas", "drift_blocking",
+                   "dialog_salah", "anatomi", "amalgamation",
+                   "pacing", "audio"}
+STATIC_MODES = {"statis", "static", "still"}
+# Mode tempur dipilih SATU per klip (skill tempur-sinematik Bagian 1).
+COMBAT_MODES = {"duel", "cepat", "keroyokan", "blockbuster"} | GANG_MODES
+MODE_ENUM = COMBAT_MODES | {"drama", "dialog", "perjalanan", "statis",
+                            "static", "still", "hook", "cliffhanger"}
+# Rentang beat manifest & pertukaran tuntas per mode (gate episode baru).
+MODE_BEATS = {"duel": (3, 4), "drama": (3, 4), "dialog": (3, 4),
+              "cepat": (5, 6), "gang": (5, 6), "tempur": (5, 6),
+              "fight": (5, 6), "keroyokan": (3, 6), "blockbuster": (4, 6)}
+MODE_EXCHANGES = {"duel": (1, 1), "cepat": (4, 6), "keroyokan": (3, 3),
+                  "gang": (3, 99), "tempur": (3, 99), "fight": (3, 99),
+                  "blockbuster": (1, 99)}
+FRAMING_ENUM = {"extreme-wide", "wide", "wide-medium", "medium-wide",
+                "medium", "medium-close", "close-up", "insert",
+                "insert-close-up", "macro", "pov", "over-shoulder",
+                "low-angle", "high-angle", "top-down"}
+INSERT_FRAMINGS = {"close-up", "insert", "insert-close-up", "macro"}
+STATE_BREAK_TYPES = {"time_skip", "location_jump", "accepted_take_differs"}
+DEFAULT_MAX_DIALOGUE_TURNS = 12
+MAX_PROMPT_CHARS_NEW = 3800  # terukur Ep.3; episode baru wajib <= ini
+REACTION_SEC = 0.3  # jeda reaksi pendengar sesudah baris (jendela dialog)
+CONTACT_GUARD_SEC = 0.2  # dialog tidak boleh dalam +-0,2 dtk dari kontak
+ASPECT_RATIOS = {"21:9", "16:9", "4:3", "3:2", "1:1", "4:5", "3:4",
+                 "2:3", "9:16"}
+CROP_METHODS = {"center_crop", "crop", "pad", "letterbox", "none"}
+# 7 field ledger Hero Kilat per klip (skill tempur-sinematik /
+# kompilator-narasi-prompt); ditegakkan checker bila
+# project.hero_kilat_gate true (Ep.7: sebelumnya 0 validasi).
+LEDGER_FIELDS = ("hero_impacts", "hero_positions", "monster_kills",
+                 "destruction", "casualty_ledger", "destruction_ledger",
+                 "cruelty_beat")
+LEDGER_LINE_MAX = 90  # baris LEDGER hasil render maks karakter
+PROMPT_MARGIN_WARN = 100  # peringatan dini margin prompt (karakter)
+PROMPT_MARGIN_WARN_PCT = 0.03
+# Frasa dialog terlarang pemilik, dicocokkan pada teks ternormalisasi
+# (huruf kecil, tanda baca dibuang): varian kapital/tanda baca tertangkap.
+FORBIDDEN_DIALOGUE = [
+    re.compile(r"\bantre\b.*\bsatu satu\b"),
+    re.compile(r"^antre( dulu| saja)?$"),
+    re.compile(r"^satu satu( saja)?$"),
+    re.compile(r"^sudah berikutnya( siapa)?$"),
+    re.compile(r"^siapa lagi$"),
+    re.compile(r"^berikutnya( siapa)?$"),
+]
+# Frasa absolut di style_lock yang bertabrakan dengan cut_policy klip.
+STYLE_NO_CUT = ("no cuts", "no cut", "continuous take", "single take",
+                "one continuous", "tanpa potong", "tanpa cut")
+STYLE_CUT = ("cut on impact", "rapid cuts", "cut every", "potong pada dampak",
+             "potong tiap")
+STYLE_CUT_QUALIFIER = ("cut_policy", "only where ordered",
+                       "sesuai cut_policy")
+
+# Suku kata per detik per jenis delivery. Angka awal hipotesis kerja;
+# wajib dikalibrasi dari transkrip pilot generator sendiri.
+# Enum tertutup delivery dialog episode baru. "deadpan" di sini hanya
+# kualitas suara datar, BUKAN template dialog (dilarang pemilik).
+DELIVERY_RATES = {
+    "pelan": 4.2, "berbisik": 4.4, "deadpan": 5.2, "emosional": 5.4,
+    "narasi": 5.6, "tegas": 5.8, "normal": 6.0, "teriak": 6.2,
+    "cepat": 7.0,
+}
+# Alias lama hanya untuk estimator manifest lama, bukan enum sah.
+DELIVERY_ALIASES = {"lambat": "pelan"}
+DEFAULT_RATE = 6.0
+BREATH_SEC = 0.1
+PAUSE_SEC = {",": 0.25, ";": 0.3, ":": 0.3, "—": 0.3, "-": 0.15,
+             ".": 0.4, "!": 0.4, "?": 0.4}
+
+
+def load_manifest(path):
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, dict):
+        raise ValueError("manifest harus objek JSON")
+    return data
+
+
+# ---------------------------------------------------------------- estimasi
+def count_syllables_id(text):
+    """Hitung suku kata Bahasa Indonesia secara aproksimasi.
+
+    Tiap gugus vokal adalah satu suku kata, kecuali diftong ai/au/ei/oi
+    yang menyatu; vokal berurutan lain (ia, ua, aa) dihitung terpisah.
+    Angka dibaca sebagai kata bilangan kasar: tiap digit satu suku kata.
+    """
+    total = 0
+    for token in re.findall(r"[a-zA-Z]+|\d+", text.lower()):
+        if token.isdigit():
+            total += len(token)
+            continue
+        i = 0
+        word_syllables = 0
+        while i < len(token):
+            if token[i] in "aiueo":
+                word_syllables += 1
+                if token[i:i + 2] in ("ai", "au", "ei", "oi"):
+                    i += 2
+                else:
+                    i += 1
+            else:
+                i += 1
+        total += max(word_syllables, 1)
+    return total
+
+
+def estimate_speech(text, delivery="normal"):
+    """Estimasi detik tuturan: suku kata/rate + jeda tanda baca + napas."""
+    delivery_key = (delivery or "normal").strip().lower()
+    delivery_key = DELIVERY_ALIASES.get(delivery_key, delivery_key)
+    if delivery_key in DELIVERY_RATES:
+        rate = DELIVERY_RATES[delivery_key]
+    else:
+        # Manifest lama delivery bebas: ambil kata rate pertama yang
+        # muncul; episode baru ditolak checker bila di luar enum.
+        hits = [(delivery_key.find(k), v) for k, v in DELIVERY_RATES.items()
+                if k in delivery_key]
+        rate = min(hits)[1] if hits else DEFAULT_RATE
+    syllables = count_syllables_id(text)
+    words = len(re.findall(r"\S+", text))
+    # Tanda baca penutup kalimat tidak menambah durasi ucap baris ini.
+    pause = sum(PAUSE_SEC.get(ch, 0.0) for ch in text.rstrip(".!?"))
+    pause += 0.6 * text.count("...")
+    seconds = syllables / rate + pause + BREATH_SEC if syllables else 0.0
+    return {"text": text, "delivery": delivery, "words": words,
+            "syllables": syllables, "rate_syllables_per_sec": rate,
+            "pause_sec": round(pause, 2), "seconds": round(seconds, 2)}
+
+
+# ---------------------------------------------------------------- render
+def _state_line(state):
+    parts = []
+    for key in sorted(state):
+        value = state[key]
+        if isinstance(value, dict):
+            inner = ", ".join(f"{k}={value[k]}" for k in sorted(value))
+            parts.append(f"{key}[{inner}]")
+        else:
+            parts.append(f"{key}={value}")
+    return "; ".join(parts)
+
+
+def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None):
+    """Render dasar satu prompt; facts_per_beat memangkas fakta fisik
+    per beat (kompresi budget), ledger_line disisipkan sebelum
+    STATE OUT bila diberikan."""
+    project = manifest.get("project", {})
+    fmt = project.get("format", {})
+    assets = manifest.get("assets", {})
+    refs = [assets[r] for r in clip.get("asset_refs", []) if r in assets]
+    lines = []
+    cut_policy = clip.get("cut_policy", "continuous")
+    transition = clip.get("transition", "match_action")
+    if cut_policy == "cut_on_impact":
+        cut_line = "cuts on impact only"
+    else:
+        cut_line = "one continuous take, no cuts"
+    mode = str(clip.get("mode", "")).strip()
+    lines.append(
+        f"FORMAT: {clip.get('duration_sec', 10):g}s, "
+        f"{fmt.get('aspect_ratio', '9:16')}, {cut_line}"
+        + (f", mode {mode}" if mode else "")
+        + f". {clip.get('function', '')}")
+    if clip.get("transition"):
+        lines.append(
+            f"TRANSITION: {transition}, continue "
+            "pose/motion; J/L 0.3-0.5s.")
+    cont = clip.get("continuity") or {}
+    # screen_direction dirender (generator butuh arahnya);
+    # cause_effect/first_frame_ref adalah field audit/referensi.
+    if cont.get("screen_direction"):
+        lines.append(f"SCREEN: {cont['screen_direction']}.")
+    story = clip.get("story") or {}
+    if story.get("new_info") or story.get("consequence"):
+        lines.append(
+            f"INFO: {story.get('new_info', '')} "
+            f"(carrier {story.get('carrier', '')}); "
+            f"consequence: {story.get('consequence', '')}.")
+    lines.append(f"STYLE: {project.get('style_lock', '')}")
+    lines.append("REFS:")
+    for ref_id, asset in zip(clip.get("asset_refs", []), refs):
+        avoid = ", ".join(asset.get("do_not_inherit", []))
+        lines.append(f"- {ref_id} {asset.get('name', '')}: "
+                     f"{asset.get('reference_role', '')}; no {avoid}.")
+    lines.append("LOCKS:")
+    for ref_id, asset in zip(clip.get("asset_refs", []), refs):
+        if asset.get("type") == "character":
+            lines.append(f"- {ref_id} {asset.get('name', '')}: {asset.get('passport', '')} "
+                         f"Voice: {asset.get('voice_passport', '')} "
+                         f"Action: {asset.get('action_signature', '')}")
+        elif asset.get("type") == "location":
+            lines.append(f"- {ref_id} {asset.get('name', '')}: {asset.get('passport', '')} "
+                         f"Geo: {asset.get('geography_lock', '')}")
+        else:
+            lines.append(f"- {ref_id} {asset.get('name', '')}: {asset.get('passport', '')}")
+    ens = clip.get("ensemble") or {}
+    if ens:
+        def _names(ids):
+            return ", ".join(
+                f"{assets[i].get('name', i)} ({assets[i].get('ref_id', i)})"
+                for i in ids if i in assets)
+        lines.append(
+            f"ENSEMBLE: zone {ens.get('zone', '')}; leads "
+            f"{_names(ens.get('tier_a', []))}; supporting "
+            f"{_names(ens.get('tier_b', []))} react silently, mouths "
+            f"closed unless speaking; {ens.get('tier_c_headcount', 0)} "
+            f"background extras; exactly {ens.get('visible_people', '?')} "
+            f"people visible, at most {ens.get('readable_faces', '?')} "
+            f"readable faces. Blocking: {ens.get('blocking_lock', '')}")
+    lines.append(f"STATE IN: {_state_line(clip.get('state_in', {}))}")
+    lines.append("BEATS:")
+    for beat in clip.get("beats", []):
+        scale = beat.get("scale_pct")
+        scale_txt = (f"; scale<={scale:g}% frame height"
+                     if isinstance(scale, (int, float))
+                     and not isinstance(scale, bool) else "")
+        contacts = beat.get("contact_at_sec") or []
+        contact_txt = ("; contact@" + ",".join(f"{c:g}s" for c in contacts
+                       if isinstance(c, (int, float))) if contacts else "")
+        lines.append(
+            f"[{beat.get('start_sec', 0):g}-{beat.get('end_sec', 0):g}s] "
+            f"{beat.get('framing', '')}; cam {beat.get('camera', '')}"
+            f"{scale_txt}{contact_txt}. "
+            f"{beat.get('action', '')}")
+        facts = beat.get("physical_facts", [])
+        if facts_per_beat is not None:
+            facts = facts[:facts_per_beat]
+        if facts:
+            lines.append("  Facts: " + "; ".join(facts) + ".")
+        for line in beat.get("dialogue", []):
+            speaker = assets.get(line.get("speaker_id"), {})
+            non = ", ".join(
+                f"{assets.get(n, {}).get('name', n)} mouth closed and still"
+                for n in line.get("non_speakers", []))
+            target = assets.get(line.get("target_id"), {})
+            gate_txt = ""
+            if line.get("trigger") or line.get("effect"):
+                gate_txt = (f" [trigger: {line.get('trigger', '')}; "
+                            f"target: {target.get('name', line.get('target_id', ''))}"
+                            + (f", eyeline {line['eyeline']}"
+                               if line.get("eyeline") else "")
+                            + f"; effect: {line.get('effect', '')}]")
+            lines.append(
+                f"  Dialogue [{line.get('start_sec', 0):g}-{line.get('end_sec', 0):g}s] "
+                f"{speaker.get('name', line.get('speaker_id', ''))} only, "
+                f"{line.get('language', 'Bahasa Indonesia')}, "
+                f"{line.get('delivery', 'normal')}, exact: "
+                f"\"{line.get('text', '')}\"{gate_txt}"
+                + (f" Non: {non}." if non else ""))
+        sounds = beat.get("sound", [])
+        if sounds:
+            lines.append("  Sound: " + "; ".join(sounds) + ".")
+    if ledger_line:
+        lines.append(ledger_line)
+    lines.append(f"STATE OUT: "
+                 f"{_state_line(clip.get('state_out', {}))}")
+    negatives = project.get("negative_lock", [])
+    if negatives:
+        lines.append("NEGATIVE: " + "; ".join(negatives) + ".")
+    return "\n".join(lines)
+
+
+def render_all(manifest):
+    return {clip.get("clip_id", f"clip-{i}"): render_clip(manifest, clip)
+            for i, clip in enumerate(manifest.get("clips", []))}
+
+
+def _ledger_line(clip, short=False):
+    """Baris LEDGER ringkas <=90 karakter, atau None bila tidak ada
+    kill/gigitan. Menggantikan pengulangan fakta ledger yang sama
+    di physical_facts (pelajaran Ep.7: gigitan terbaca cengkeraman
+    karena cruelty_beat tidak pernah dirender)."""
+    def _int(field):
+        value = clip.get(field)
+        return value if isinstance(value, int) \
+            and not isinstance(value, bool) else 0
+    kills, bites = _int("monster_kills"), _int("neck_bites")
+    if kills <= 0 and bites <= 0:
+        return None
+    parts = [f"hero {_int('hero_impacts')} contacts"]
+    if bites > 0:
+        parts.append(f"neck bite x{bites}, "
+                     f"transforms x{_int('zombie_transformations')}")
+    if kills > 0 and kills != bites:
+        parts.append(f"monster kills x{kills}")
+    line = "LEDGER: " + "; ".join(parts) + "."
+    destruction = str(clip.get("destruction", "")).strip()
+    if destruction and not short:
+        room = LEDGER_LINE_MAX - len(line) - 1
+        if room >= 8:
+            tail = destruction if len(destruction) <= room \
+                else destruction[:room - 1].rstrip() + "…"
+            line = f"{line} {tail}"
+    return line[:LEDGER_LINE_MAX]
+
+
+def render_clip(manifest, clip):
+    """Render satu prompt teks deterministik dari manifest + klip.
+
+    Bila project.hero_kilat_gate menyala dan klip punya kill/
+    gigitan, baris LEDGER ringkas disisipkan. Bila itu menjebol
+    capability.max_prompt_chars, fakta fisik generik per beat
+    dipangkas bertahap (3->2->1) lalu ekor destruction LEDGER
+    dibuang, agar prompt tetap dalam budget (Ep.7 C01 margin
+    hanya 10 karakter). Tanpa gate render identik perilaku lama.
+    """
+    project = manifest.get("project", {})
+    if not project.get("hero_kilat_gate"):
+        return _render_clip_base(manifest, clip)
+    ledger = _ledger_line(clip)
+    if not ledger:
+        return _render_clip_base(manifest, clip)
+    max_chars = (project.get("capability") or {}).get("max_prompt_chars")
+    prompt = _render_clip_base(manifest, clip, ledger_line=ledger)
+    if not isinstance(max_chars, int) or len(prompt) <= max_chars:
+        return prompt
+    for facts_per_beat in (2, 1):
+        prompt = _render_clip_base(manifest, clip,
+                                   facts_per_beat=facts_per_beat,
+                                   ledger_line=ledger)
+        if len(prompt) <= max_chars:
+            return prompt
+    return _render_clip_base(manifest, clip, facts_per_beat=1,
+                             ledger_line=_ledger_line(clip, short=True))
+
+
+# Header seksi render untuk breakdown budget prompt.
+PROMPT_SECTIONS = ("FORMAT", "TRANSITION", "SCREEN", "INFO", "STYLE",
+                   "REFS", "LOCKS", "ENSEMBLE", "STATE IN", "BEATS", "LEDGER",
+                   "STATE OUT", "NEGATIVE")
+
+
+def prompt_breakdown(prompt):
+    """Karakter per seksi prompt hasil render; jumlah = len(prompt).
+
+    Baris sebelum header pertama (tidak ada pada render baku)
+    dihitung sebagai OTHER. Newline antar-baris dihitung ke seksi
+    baris sebelumnya agar total persis.
+    """
+    breakdown = {}
+    section = "OTHER"
+    for line in prompt.split("\n"):
+        for header in PROMPT_SECTIONS:
+            if line.startswith(header + ":") or line == header + ":":
+                section = header
+                break
+        breakdown[section] = breakdown.get(section, 0) + len(line) + 1
+    if breakdown:  # newline terakhir tidak ada di prompt
+        breakdown[section] -= 1
+    return {k: v for k, v in breakdown.items() if v}
+
+
+def prompt_stats(manifest, clip, max_chars=None):
+    """Statistik budget satu klip: prompt_chars, margin, breakdown."""
+    if max_chars is None:
+        max_chars = (manifest.get("project", {}).get("capability")
+                     or {}).get("max_prompt_chars",
+                               DEFAULT_MAX_PROMPT_CHARS)
+    prompt = render_clip(manifest, clip)
+    return {"clip_id": clip.get("clip_id"),
+            "prompt_chars": len(prompt),
+            "max_prompt_chars": max_chars,
+            "margin": max_chars - len(prompt),
+            "breakdown": prompt_breakdown(prompt)}
+
+
+# ---------------------------------------------------------------- checker
+def _blank(value):
+    return value is None or (isinstance(value, str) and not value.strip()) \
+        or (isinstance(value, (list, dict)) and not value)
+
+
+# Pasangan konflik sederhana: frasa negative -> kata pemicu di aksi/suara.
+NEGATIVE_CONFLICTS = [
+    (("no people", "tanpa orang", "no crowd", "tanpa keramaian"),
+     ("crowd", "keramaian", "pasar ramai", "banyak orang")),
+    (("no music", "tanpa musik"), ("music", "musik", "soundtrack")),
+    (("no text", "tanpa teks"),
+     ("readable sign", "papan tulisan terbaca", "tulisan terbaca")),
+]
+
+
+def check_manifest(manifest, manifest_path=None):
+    """Kembalikan (errors, warnings); errors non-kosong = gagal gerbang."""
+    errors, warnings = [], []
+
+    def err(msg):
+        errors.append(msg)
+
+    def require(obj, field, where):
+        if not isinstance(obj, dict) or _blank(obj.get(field)):
+            err(f"{where}: field wajib kosong/hilang: {field}")
+            return False
+        return True
+
+    project = manifest.get("project")
+    assets = manifest.get("assets")
+    clips = manifest.get("clips")
+    if not isinstance(project, dict):
+        err("project: hilang/bukan objek"); project = {}
+    if not isinstance(assets, dict) or not assets:
+        err("assets: hilang/kosong"); assets = {}
+    if not isinstance(clips, list) or not clips:
+        err("clips: hilang/kosong"); clips = []
+
+    require(project, "title", "project")
+    require(project, "style_lock", "project")
+    fmt = project.get("format", {})
+    require(fmt, "aspect_ratio", "project.format")
+    if fmt.get("aspect_ratio") is not None \
+            and fmt.get("aspect_ratio") not in ASPECT_RATIOS:
+        err(f"project.format.aspect_ratio {fmt.get('aspect_ratio')!r} "
+            f"di luar enum {sorted(ASPECT_RATIOS)}")
+    if fmt.get("clip_duration_sec") != CLIP_DURATION:
+        err(f"project.format.clip_duration_sec harus {CLIP_DURATION:g} "
+            f"(satuan baku pemilik), dapat {fmt.get('clip_duration_sec')!r}")
+    tempur_gate = bool(project.get("tempur_dialog_gate"))
+    # [DIGANTI 2026-12-19: gerbang dialog dipisah dari rasio
+    # tempur] dialogue_gate_5pintu menegakkan kualitas dialog saja;
+    # rasio tempur bercerita hanya menyala lewat tempur_dialog_gate
+    # atau genre tempur/horor_aksi. Drama tanpa perkelahian tidak
+    # lagi dipaksa rasio kontak. Field wajib kosong = error;
+    # manifest lama tanpa gate = peringatan.
+    genre = str(project.get("genre") or "").strip().lower()
+    if genre and genre not in GENRES:
+        err(f"project.genre {genre!r} di luar enum {sorted(GENRES)}")
+    combat_ratio = tempur_gate or genre in ("tempur", "horor_aksi")
+    gate5 = bool(project.get("dialogue_gate_5pintu")) or tempur_gate
+    episode_baru = gate5
+
+    def wajib(msg):
+        """Wajib episode baru: error bila gate, peringatan bila lama."""
+        if episode_baru:
+            err(msg)
+        else:
+            warnings.append(msg)
+
+    capability = project.get("capability", {})
+    max_chars = capability.get("max_prompt_chars")
+    if max_chars is None:
+        wajib("project.capability.max_prompt_chars kosong; episode baru "
+              f"wajib eksplisit <={MAX_PROMPT_CHARS_NEW} (terukur Ep.3)")
+        max_chars = DEFAULT_MAX_PROMPT_CHARS
+    elif not isinstance(max_chars, int) or isinstance(max_chars, bool) \
+            or max_chars <= 0:
+        err("project.capability.max_prompt_chars harus bilangan positif")
+        max_chars = DEFAULT_MAX_PROMPT_CHARS
+    elif episode_baru and max_chars > MAX_PROMPT_CHARS_NEW:
+        err(f"project.capability.max_prompt_chars {max_chars} melebihi "
+            f"{MAX_PROMPT_CHARS_NEW} untuk episode baru (terukur Ep.3)")
+    # Kemampuan generator vs rasio target (Ep.7: generator 3:4
+    # di-crop tengah ke 4:5 tetapi rencana crop tidak tercatat).
+    native_aspect = capability.get("native_aspect")
+    if native_aspect is not None and native_aspect not in ASPECT_RATIOS:
+        err(f"project.capability.native_aspect {native_aspect!r} "
+            f"di luar enum {sorted(ASPECT_RATIOS)}")
+    crop_plan = capability.get("crop_plan")
+    if crop_plan is not None:
+        if not isinstance(crop_plan, dict):
+            err("project.capability.crop_plan wajib objek "
+                "{native_aspect, target_aspect, method, safe_zone_pct}")
+        else:
+            for key in ("native_aspect", "target_aspect"):
+                if crop_plan.get(key) is not None \
+                        and crop_plan[key] not in ASPECT_RATIOS:
+                    err(f"project.capability.crop_plan.{key} "
+                        f"{crop_plan[key]!r} di luar enum "
+                        f"{sorted(ASPECT_RATIOS)}")
+            if crop_plan.get("target_aspect") is not None \
+                    and fmt.get("aspect_ratio") is not None \
+                    and crop_plan["target_aspect"] != fmt["aspect_ratio"]:
+                err("project.capability.crop_plan.target_aspect "
+                    f"{crop_plan['target_aspect']!r} != "
+                    f"format.aspect_ratio {fmt['aspect_ratio']!r}")
+            if crop_plan.get("method") is not None \
+                    and crop_plan["method"] not in CROP_METHODS:
+                err(f"project.capability.crop_plan.method "
+                    f"{crop_plan['method']!r} di luar enum "
+                    f"{sorted(CROP_METHODS)}")
+            safe_zone = crop_plan.get("safe_zone_pct")
+            if safe_zone is not None and (
+                    not isinstance(safe_zone, (int, float))
+                    or isinstance(safe_zone, bool)
+                    or not 50 <= safe_zone <= 100):
+                err("project.capability.crop_plan.safe_zone_pct wajib "
+                    f"angka 50-100, dapat {safe_zone!r}")
+    hero_gate = bool(project.get("hero_kilat_gate"))
+    if not hero_gate and (combat_ratio or genre in ("horor", "")):
+        warnings.append(
+            "project.hero_kilat_gate belum menyala; ledger Hero Kilat "
+            "(hero_impacts/monster_kills/casualty_ledger/dll) tidak "
+            "ditegakkan checker. Episode horor-aksi baru wajib "
+            "hero_kilat_gate=true (pelajaran Ep.7)")
+    # Jarak tempur J0-J4 (2026-12-20): episode mode pahlawan atau
+    # project.combat_distance_gate=true wajib field combat_distance
+    # per klip tempur; musuh berdekatan tanpa penanda konflik =
+    # error. Manifest lama tanpa gate hanya divalidasi bila field ada.
+    distance_gate = bool(project.get("combat_distance_gate")
+                         or project.get("superhero_mode"))
+    for _clip in clips:
+        _cid = _clip.get("clip_id", "?")
+        _dist = _clip.get("combat_distance")
+        if _dist is None:
+            if distance_gate and _clip.get("mode") == "tempur":
+                err(f"clip {_cid}: combat_distance wajib saat "
+                    "combat_distance_gate/superhero_mode menyala "
+                    "(zona J0-J4, sebab perubahan, tension_marker)")
+            continue
+        if not isinstance(_dist, dict):
+            err(f"clip {_cid}: combat_distance wajib objek")
+            continue
+        for _field in ("in", "out"):
+            if _dist.get(_field) not in ("J0", "J1", "J2", "J3", "J4"):
+                err(f"clip {_cid}: combat_distance.{_field} wajib "
+                    f"J0-J4, dapat {_dist.get(_field)!r}")
+        if _dist.get("in") != _dist.get("out") and _blank(
+                _dist.get("distance_change_cause")):
+            err(f"clip {_cid}: perubahan jarak tempur wajib "
+                "distance_change_cause yang terlihat")
+        if _dist.get("out") in ("J0", "J1") and _dist.get(
+                "tension_marker") not in ("kontak", "senjata_terarah",
+                                          "kuda_kuda_tatapan"):
+            err(f"clip {_cid}: jarak rapat {_dist.get('out')} wajib "
+                "tension_marker kontak/senjata_terarah/"
+                "kuda_kuda_tatapan; musuh berdekatan santai dilarang")
+    ledger_flag_missing = 0
+    ledger_cumulative_missing = 0
+    prev_cumulative = {"bitten": 0, "transformed": 0, "killed": 0}
+    # max_dialogue_turns [DIGANTI rasio tempur bercerita untuk episode
+    # baru]: diabaikan bila gate menyala; manifest lama tanpa gate
+    # tetap batas 12 (atau nilai eksplisitnya).
+    max_turns = project.get("max_dialogue_turns",
+                            DEFAULT_MAX_DIALOGUE_TURNS)
+    if not isinstance(max_turns, int) or isinstance(max_turns, bool) \
+            or max_turns <= 0:
+        err("project.max_dialogue_turns harus bilangan positif")
+        max_turns = DEFAULT_MAX_DIALOGUE_TURNS
+    if episode_baru and "max_dialogue_turns" in project:
+        warnings.append("project.max_dialogue_turns diabaikan untuk "
+                        "episode baru; total baris diatur rasio tempur "
+                        "bercerita, hapus field ini")
+    style_text = str(project.get("style_lock", "")).lower()
+    negatives = project.get("negative_lock")
+    if not isinstance(negatives, list) or not negatives:
+        err("project.negative_lock: wajib daftar non-kosong")
+        negatives = []
+
+    for asset_id, asset in assets.items():
+        where = f"assets.{asset_id}"
+        m = re.fullmatch(r"([CSP])\d+", asset_id)
+        if not m:
+            err(f"{where}: ID harus pola C01/S01/P01")
+            continue
+        if asset.get("type") != ASSET_TYPES[m.group(1)]:
+            err(f"{where}: type harus {ASSET_TYPES[m.group(1)]!r}")
+        for field in ("name", "reference_role", "passport"):
+            require(asset, field, where)
+        if not isinstance(asset.get("do_not_inherit"), list):
+            err(f"{where}: do_not_inherit wajib daftar (boleh kosong)")
+        if asset.get("type") == "character":
+            require(asset, "voice_passport", where)
+            require(asset, "action_signature", where)
+        if asset.get("type") == "location":
+            require(asset, "geography_lock", where)
+        ref_file = asset.get("reference_file")
+        if ref_file is not None:
+            if _blank(ref_file) or not isinstance(ref_file, str):
+                err(f"{where}: reference_file harus path string non-kosong")
+            elif manifest_path is None:
+                warnings.append(
+                    f"{where}: reference_file tidak terverifikasi "
+                    "(manifest_path tidak diberikan ke checker)")
+            else:
+                ref_path = Path(manifest_path).resolve().parent / ref_file
+                if not ref_path.is_file():
+                    err(f"{where}: reference_file tidak ditemukan: {ref_file}")
+                elif asset.get("sha256"):
+                    digest = hashlib.sha256(
+                        ref_path.read_bytes()).hexdigest()
+                    if digest != str(asset["sha256"]).lower():
+                        err(f"{where}: sha256 reference_file tidak cocok "
+                            f"(manifest {asset['sha256']}, file {digest})")
+            if ref_file and not asset.get("sha256"):
+                warnings.append(f"{where}: reference_file tanpa sha256; "
+                                "sheet bisa berganti tanpa terdeteksi")
+
+    clip_ids = [c.get("clip_id") for c in clips if isinstance(c, dict)]
+    if len(clip_ids) != len(set(clip_ids)):
+        err("clips: clip_id duplikat")
+    line_ids = set()
+    prev_clip = None
+    total_dialogue_turns = 0
+    seen_line_texts = {}
+    combat_clips = 0
+    dialogue_clips = 0
+    filler_streak = 0
+    max_filler_streak = 0
+    prev_new_info = ""
+    clips_by_id = {c.get("clip_id"): c for c in clips
+                   if isinstance(c, dict)}
+
+    for clip in clips:
+        if not isinstance(clip, dict):
+            err("clips: entri bukan objek"); continue
+        cid = clip.get("clip_id", "?")
+        where = f"clip {cid}"
+        require(clip, "clip_id", where)
+        require(clip, "function", where)
+        if clip.get("duration_sec") != CLIP_DURATION:
+            err(f"{where}: duration_sec harus {CLIP_DURATION:g}, "
+                f"dapat {clip.get('duration_sec')!r}")
+        if clip.get("status") not in STATUSES:
+            err(f"{where}: status {clip.get('status')!r} di luar enum {sorted(STATUSES)}")
+        if not isinstance(clip.get("attempts"), list):
+            err(f"{where}: attempts wajib daftar (boleh kosong)")
+        cut_policy = clip.get("cut_policy")
+        if cut_policy is None:
+            wajib(f"{where}: cut_policy belum diisi "
+                  "(continuous|cut_on_impact); renderer "
+                  "menganggap continuous")
+            cut_policy = "continuous"
+        elif cut_policy not in CUT_POLICIES:
+            err(f"{where}: cut_policy {cut_policy!r} di luar enum "
+                f"{sorted(CUT_POLICIES)}")
+        transition = clip.get("transition")
+        if transition is None:
+            wajib(f"{where}: transition belum diisi "
+                  "(match_action|match_impact|match_object)")
+        elif transition not in TRANSITIONS:
+            err(f"{where}: transition {transition!r} di luar enum "
+                f"{sorted(TRANSITIONS)}")
+        if cut_policy == "cut_on_impact" and any(
+                p in style_text for p in STYLE_NO_CUT):
+            err(f"{where}: cut_policy cut_on_impact bertabrakan dengan "
+                "style_lock yang melarang potongan (no cuts/continuous "
+                "take); ubah salah satu")
+        if cut_policy == "continuous" and any(
+                p in style_text for p in STYLE_CUT) and not any(
+                q in style_text for q in STYLE_CUT_QUALIFIER):
+            err(f"{where}: cut_policy continuous bertabrakan dengan "
+                "style_lock yang memerintahkan potongan (cut on impact); "
+                "beri kualifikasi cut_policy di style_lock atau ubah klip")
+        if clip.get("dialogue"):
+            err(f"{where}: dialogue di level klip tidak sah dan tidak "
+                "dirender; pindahkan ke beats[].dialogue[] "
+                "(satu-satunya lokasi sah)")
+        mode = str(clip.get("mode", "")).strip().lower()
+        if episode_baru:
+            if not mode:
+                err(f"{where}: mode kosong; episode baru wajib satu mode "
+                    f"per klip dari {sorted(MODE_ENUM)}")
+            elif mode not in MODE_ENUM:
+                err(f"{where}: mode {mode!r} di luar enum "
+                    f"{sorted(MODE_ENUM)}")
+        is_gang = bool(clip.get("gang")) or mode in GANG_MODES
+        is_combat_label = is_gang or bool(clip.get("combat")) \
+            or mode in COMBAT_MODES
+        is_static = bool(clip.get("static")) or mode in STATIC_MODES
+        if (isinstance(clip.get("state_in"), dict)
+                and clip.get("state_in")
+                and clip.get("state_in") == clip.get("state_out")
+                and not is_static):
+            err(f"{where}: state_out identik state_in (kontinuitas palsu); "
+                "catat perubahan posisi/prop/open_loop yang nyata, atau "
+                "tandai mode statis bila memang diam")
+        refs = clip.get("asset_refs")
+        if not isinstance(refs, list) or not refs:
+            err(f"{where}: asset_refs wajib daftar non-kosong"); refs = []
+        for ref in refs:
+            if ref not in assets:
+                err(f"{where}: aset tak terdaftar direferensikan: {ref}")
+        for dep in clip.get("depends_on", []):
+            if dep not in clip_ids:
+                err(f"{where}: depends_on tak dikenal: {dep}")
+            if dep == cid:
+                err(f"{where}: depends_on menunjuk diri sendiri")
+        # Pelajaran Ep.4: cerita terasa tidak urut bila klip dependen
+        # digenerate tanpa frame akhir klip sebelumnya sebagai acuan.
+        cont = clip.get("continuity") or {}
+        if clip.get("depends_on") and not cont.get("first_frame_ref"):
+            wajib(f"{where}: depends_on tanpa continuity.first_frame_ref "
+                  "(frame akhir klip sebelumnya); risiko cerita tidak nyambung")
+        if (clip.get("depends_on") or episode_baru) \
+                and not cont.get("cause_effect"):
+            wajib(f"{where}: continuity.cause_effect kosong; tulis rantai "
+                  "sebab-akibat dari klip sebelumnya (karena itu/tetapi)")
+        if (clip.get("depends_on") or episode_baru) \
+                and not cont.get("screen_direction"):
+            wajib(f"{where}: continuity.screen_direction kosong; arah "
+                  "perjalanan layar wajib konsisten mengikuti rute")
+        for state_name in ("state_in", "state_out"):
+            if not isinstance(clip.get(state_name), dict) or not clip[state_name]:
+                err(f"{where}: {state_name} wajib objek non-kosong")
+
+        beats = clip.get("beats")
+        if not isinstance(beats, list) or not beats:
+            err(f"{where}: beats wajib daftar non-kosong"); beats = []
+        if is_combat_label:
+            res = clip.get("resistance") or {}
+            for field in ("hero_counter", "near_win", "enemy_cost", "hero_dignity"):
+                if not res.get(field):
+                    wajib(f"{where}: klip tempur tanpa resistance.{field}; "
+                          "hero kalah wajib melawan sengit, nyaris menang, "
+                          "dan musuh membayar harga")
+        if episode_baru and mode in MODE_BEATS:
+            lo, hi = MODE_BEATS[mode]
+            if not lo <= len(beats) <= hi:
+                err(f"{where}: mode {mode} wajib {lo}-{hi} beat manifest "
+                    f"per 10 detik, dapat {len(beats)}")
+        elif is_gang and len(beats) < 5:
+            err(f"{where}: klip gang/tempur wajib >=5 beat pertukaran "
+                f"nyata per 10 detik, dapat {len(beats)}")
+        elif len(beats) > 4 and not is_gang:
+            warnings.append(f"{where}: {len(beats)} beat besar; baku maks 4 segmen per 10 detik")
+        cursor = 0.0
+        dialogue_turns = 0
+        action_text = []
+        prop_transitions = set()
+        contact_times = []       # detik kontak nyata klip ini
+        total_exchanges = 0      # pertukaran tuntas (beats[].exchanges)
+        clip_line_ids = []
+        dialogue_windows = []  # cek kontak pasca-loop semua beat
+        for beat in beats:
+            bwhere = f"{where} beat {beat.get('id', '?')}"
+            for field in ("id", "function", "framing", "camera", "action"):
+                require(beat, field, bwhere)
+            start, end = beat.get("start_sec"), beat.get("end_sec")
+            if not isinstance(start, (int, float)) or not isinstance(end, (int, float)):
+                err(f"{bwhere}: start_sec/end_sec wajib angka"); continue
+            if end <= start:
+                err(f"{bwhere}: end_sec <= start_sec")
+            if abs(start - cursor) > 1e-9:
+                kind = "celah" if start > cursor else "tumpang tindih"
+                err(f"{bwhere}: timeline {kind} di {cursor:g}s -> {start:g}s")
+            cursor = end
+            action_text.append(str(beat.get("action", "")))
+            action_text.extend(str(s) for s in beat.get("sound", []))
+            facts = beat.get("physical_facts") or []
+            if not facts:
+                wajib(f"{bwhere}: tanpa physical_facts "
+                      "(wajib >=1, target 3 fakta fisik)")
+            elif episode_baru and len(facts) < 3:
+                warnings.append(f"{bwhere}: physical_facts {len(facts)} "
+                                "fakta; target 3")
+            # Framing enum tertutup (episode baru); insert ditentukan
+            # field framing persis, bukan substring action.
+            framing_norm = re.sub(r"[\s_]+", "-",
+                                  str(beat.get("framing", "")).strip().lower())
+            if episode_baru and framing_norm not in FRAMING_ENUM:
+                err(f"{bwhere}: framing {beat.get('framing')!r} di luar "
+                    f"enum {sorted(FRAMING_ENUM)}")
+            is_insert = framing_norm in INSERT_FRAMINGS
+            # Pelajaran Ep.4: skala tokoh wajib angka, bukan kata sifat.
+            scale = beat.get("scale_pct")
+            if scale is None:
+                wajib(f"{bwhere}: tanpa scale_pct (tinggi tokoh % frame); "
+                      "wajib <=30 extreme-wide, <=45 wide/medium")
+            elif not isinstance(scale, (int, float)) \
+                    or isinstance(scale, bool):
+                err(f"{bwhere}: scale_pct wajib angka 5-100, "
+                    f"dapat {scale!r}")
+            elif not 5 <= scale <= 100:
+                err(f"{bwhere}: scale_pct {scale:g} di luar 5-100")
+            elif framing_norm == "extreme-wide" and scale > 30:
+                wajib(f"{bwhere}: scale_pct {scale:g} >30 pada "
+                      "extreme-wide; tokoh menelan geografi")
+            elif not is_insert and scale > 55:
+                wajib(f"{bwhere}: scale_pct {scale:g} >55 di luar "
+                      "insert/close-up; cacat skala, retake")
+            elif not is_insert and scale > 45:
+                warnings.append(
+                    f"{bwhere}: scale_pct {scale:g} >45 di luar insert/close-up; "
+                    "tokoh terlalu besar, medan terpotong")
+            # Pertukaran & kontak nyata per beat.
+            exchanges = beat.get("exchanges")
+            if episode_baru and is_combat_label and exchanges is None:
+                err(f"{bwhere}: exchanges kosong; jumlah pertukaran "
+                    "tuntas beat ini wajib ditulis (0 untuk beat "
+                    "dialog/jeda napas)")
+                exchanges = 0
+            if exchanges is not None:
+                if not isinstance(exchanges, int) \
+                        or isinstance(exchanges, bool) or exchanges < 0:
+                    err(f"{bwhere}: exchanges wajib bilangan bulat >=0, "
+                        f"dapat {exchanges!r}")
+                    exchanges = 0
+                total_exchanges += exchanges
+            beat_contacts = beat.get("contact_at_sec") or []
+            if not isinstance(beat_contacts, list):
+                err(f"{bwhere}: contact_at_sec wajib daftar detik")
+                beat_contacts = []
+            for ct in beat_contacts:
+                if not isinstance(ct, (int, float)) \
+                        or isinstance(ct, bool):
+                    err(f"{bwhere}: contact_at_sec wajib angka, "
+                        f"dapat {ct!r}")
+                elif not start <= ct <= end:
+                    err(f"{bwhere}: contact_at_sec {ct:g} di luar beat "
+                        f"{start:g}-{end:g}s")
+                else:
+                    contact_times.append(float(ct))
+            if episode_baru and exchanges and not beat_contacts \
+                    and "near-miss" not in str(beat.get("action", "")).lower() \
+                    and "near miss" not in str(beat.get("action", "")).lower():
+                err(f"{bwhere}: exchanges={exchanges} tanpa bukti kontak "
+                    "(contact_at_sec atau near-miss di action); beat "
+                    "tanpa kontak tidak dihitung pertukaran")
+            framing_action = f"{beat.get('framing', '')} {beat.get('action', '')}".lower()
+            if "close-up" in framing_action and ("full body" in framing_action
+                                                 or "badan penuh" in framing_action):
+                err(f"{bwhere}: konflik framing close-up vs badan penuh")
+            for trans in beat.get("prop_transitions", []):
+                prop_transitions.add(trans.get("prop_id"))
+            for line in beat.get("dialogue", []):
+                dialogue_turns += 1
+                lwhere = f"{bwhere} dialog {line.get('line_id', '?')}"
+                if line.get("line_id") in line_ids:
+                    err(f"{lwhere}: line_id duplikat")
+                line_ids.add(line.get("line_id"))
+                total_dialogue_turns += 1
+                norm_text = " ".join(normalize_tokens(
+                    str(line.get("text", ""))))
+                if norm_text and not line.get("allow_repeat"):
+                    if norm_text in seen_line_texts:
+                        err(f"{lwhere}: dialog duplikat dalam episode, "
+                            f"sama dengan {seen_line_texts[norm_text]}: "
+                            f"{line.get('text')!r}; dialog warisan cukup "
+                            "sekali per episode (allow_repeat=true bila "
+                            "pengulangan disengaja)")
+                    else:
+                        seen_line_texts[norm_text] = lwhere
+                for field in ("line_id", "speaker_id", "text", "language", "delivery"):
+                    require(line, field, lwhere)
+                clip_line_ids.append(line.get("line_id"))
+                # Dialog nyambung 5 pintu (pemilik 2026-12-18):
+                # frasa template terlarang = error selalu (varian
+                # kapital/tanda baca tertangkap normalisasi); field
+                # pemicu/sasaran/akibat kosong = error episode baru
+                # (gate5), peringatan manifest lama.
+                if any(rx.search(norm_text) for rx in FORBIDDEN_DIALOGUE):
+                    err(f"{lwhere}: dialog terlarang pemilik "
+                        f"{line.get('text')!r}; one-liner template "
+                        "tanpa sebab-akibat, tulis ulang terikat adegan")
+                for field in ("trigger", "target_id", "effect"):
+                    if not line.get(field):
+                        wajib(f"{lwhere}: field dialog nyambung "
+                              f"{field} kosong (uji 5 pintu)")
+                if episode_baru:
+                    if line.get("target_visible") is not True:
+                        err(f"{lwhere}: target_visible wajib true "
+                            "(sasaran hadir terlihat saat baris diucapkan)")
+                    if _blank(line.get("eyeline")):
+                        err(f"{lwhere}: eyeline kosong; arah tatap "
+                            "pembicara ke sasaran wajib tertulis")
+                    delivery = str(line.get("delivery", "")).strip().lower()
+                    if delivery not in DELIVERY_RATES:
+                        err(f"{lwhere}: delivery {line.get('delivery')!r} "
+                            f"di luar enum {sorted(DELIVERY_RATES)}")
+                target = line.get("target_id")
+                if target and target not in refs:
+                    err(f"{lwhere}: target_id dialog absen dari "
+                        f"asset_refs klip: {target}")
+                elif target and episode_baru and target in assets \
+                        and assets[target].get("type") != "character":
+                    # Sasaran bukan tokoh hanya sah bila benda itu
+                    # disebut persis di teks baris.
+                    tname = str(assets[target].get("name", "")).lower()
+                    if assets[target].get("type") != "prop" or not any(
+                            tok in norm_text.split()
+                            for tok in normalize_tokens(tname)):
+                        err(f"{lwhere}: target_id {target} bukan tokoh "
+                            "dan tidak disebut di teks; sasaran dialog "
+                            "wajib tokoh hadir (atau benda yang disebut)")
+                speaker = line.get("speaker_id")
+                if speaker not in assets:
+                    err(f"{lwhere}: pembicara tak terdaftar: {speaker}")
+                elif assets[speaker].get("type") != "character":
+                    err(f"{lwhere}: pembicara bukan tokoh: {speaker}")
+                elif speaker not in refs:
+                    err(f"{lwhere}: pembicara absen dari asset_refs klip: {speaker}")
+                for non in line.get("non_speakers", []):
+                    if non == speaker:
+                        err(f"{lwhere}: pembicara juga tercatat non-speaker")
+                    elif non not in refs:
+                        err(f"{lwhere}: non-speaker absen dari asset_refs: {non}")
+                ls, le = line.get("start_sec"), line.get("end_sec")
+                if not isinstance(ls, (int, float)) or not isinstance(le, (int, float)):
+                    err(f"{lwhere}: jendela dialog wajib angka")
+                else:
+                    if ls < start or le > end or le <= ls:
+                        err(f"{lwhere}: jendela {ls:g}-{le:g}s di luar beat {start:g}-{end:g}s")
+                    est = estimate_speech(line.get("text", ""), line.get("delivery", "normal"))
+                    # Jendela episode baru = estimasi + 0,3 dtk reaksi.
+                    need = est["seconds"] + (REACTION_SEC if episode_baru else 0.0)
+                    if need > (le - ls):
+                        err(f"{lwhere}: estimasi tuturan {est['seconds']}s "
+                            f"({est['syllables']} suku kata)"
+                            + (f" + {REACTION_SEC:g}s reaksi" if episode_baru else "")
+                            + f" melebihi jendela {le - ls:g}s; "
+                            "pendekkan baris, jangan percepat delivery")
+                    if episode_baru:
+                        words = est["words"]
+                        if is_combat_label and words > 8:
+                            err(f"{lwhere}: baris tempur {words} kata "
+                                "melebihi maks 8 kata")
+                        if is_combat_label and est["seconds"] > 2.0:
+                            err(f"{lwhere}: baris tempur estimasi "
+                                f"{est['seconds']}s melebihi maks 2,0s")
+                        if not is_combat_label and words > 12:
+                            err(f"{lwhere}: baris {words} kata melebihi "
+                                "maks 12 kata (baris pendek)")
+                        if not is_combat_label and 9 <= words <= 12 \
+                                and (le - ls) < 2.4:
+                            err(f"{lwhere}: baris {words} kata wajib "
+                                f"jendela >=2,4s, dapat {le - ls:g}s")
+                        dialogue_windows.append((lwhere, ls, le))
+        if beats and abs(cursor - CLIP_DURATION) > 1e-9:
+            err(f"{where}: timeline berakhir {cursor:g}s, harus tepat {CLIP_DURATION:g}s")
+        if dialogue_turns > 2:
+            wajib(f"{where}: {dialogue_turns} turn dialog; maks 2 baris "
+                  "per klip (tempur maupun dialog biasa)")
+        # Dialog vs kontak nyata: jendela baris tidak boleh menimpa
+        # kontak +-0,2 dtk (episode baru; kontak dari contact_at_sec).
+        if episode_baru:
+            for lwhere, ls, le in dialogue_windows:
+                for ct in contact_times:
+                    if ls - CONTACT_GUARD_SEC <= ct <= le + CONTACT_GUARD_SEC:
+                        err(f"{lwhere}: dialog {ls:g}-{le:g}s menimpa "
+                            f"kontak {ct:g}s (+-{CONTACT_GUARD_SEC:g}s); "
+                            "dialog hanya di jeda napas antar-pertukaran")
+                        break
+            if is_combat_label and mode in MODE_EXCHANGES:
+                lo, hi = MODE_EXCHANGES[mode]
+                if not lo <= total_exchanges <= hi:
+                    err(f"{where}: mode {mode} wajib {lo}-{hi} pertukaran "
+                        f"tuntas (jumlah beats[].exchanges), dapat "
+                        f"{total_exchanges}")
+        # Ledger Hero Kilat vs Monster Kejam (opt-in hero_kilat_gate;
+        # Ep.7 membuktikan aturan prosa tanpa validasi = audit manual).
+        if hero_gate:
+            for field in LEDGER_FIELDS:
+                if field not in clip or _blank(clip.get(field)) \
+                        and clip.get(field) != 0:
+                    err(f"{where}: field ledger Hero Kilat wajib "
+                        f"kosong/hilang: {field}")
+            impacts = clip.get("hero_impacts")
+            if impacts is not None:
+                if not isinstance(impacts, int) \
+                        or isinstance(impacts, bool) or impacts < 0:
+                    err(f"{where}: hero_impacts wajib bilangan bulat "
+                        f">=0, dapat {impacts!r}")
+                elif impacts != len(contact_times):
+                    err(f"{where}: hero_impacts {impacts} != total "
+                        f"contact_at_sec {len(contact_times)}; ledger "
+                        "kontak wajib sama bukti timestamp kontak")
+            positions = clip.get("hero_positions")
+            if positions is not None and not (
+                    (isinstance(positions, list) and positions)
+                    or (isinstance(positions, int)
+                        and not isinstance(positions, bool)
+                        and positions > 0)
+                    or (isinstance(positions, str) and positions.strip())):
+                err(f"{where}: hero_positions wajib daftar posisi "
+                    f"non-kosong, dapat {positions!r}")
+            kills = clip.get("monster_kills")
+            if kills is not None and (not isinstance(kills, int)
+                                      or isinstance(kills, bool)
+                                      or kills < 0):
+                err(f"{where}: monster_kills wajib bilangan bulat "
+                    f">=0, dapat {kills!r}")
+            hero_flag = clip.get("hero_kilat")
+            if hero_flag is None:
+                ledger_flag_missing += 1
+            elif not isinstance(hero_flag, bool):
+                err(f"{where}: hero_kilat wajib true/false, "
+                    f"dapat {hero_flag!r}")
+            elif hero_flag and not 6 <= len(contact_times) <= 9:
+                err(f"{where}: klip hero_kilat wajib 6-9 kontak "
+                    f"terbaca, dapat {len(contact_times)} "
+                    "(contact_at_sec); tandai hero_kilat:false + "
+                    "ledger_exempt_reason bila klip napas/cliffhanger")
+            elif not hero_flag and len(
+                    str(clip.get("ledger_exempt_reason", "")).split()) < 3:
+                err(f"{where}: klip pengecualian hero_kilat:false wajib "
+                    "ledger_exempt_reason >=3 kata (alasan klip ini "
+                    "bukan klip Hero Kilat 6-9 kontak)")
+            is_horde = bool(clip.get("horde")) or hero_flag is True \
+                or (hero_flag is None and is_combat_label)
+            if is_horde and not (isinstance(kills, int) and kills > 0) \
+                    and _blank(clip.get("destruction")):
+                err(f"{where}: klip horde/hero_kilat tanpa "
+                    "monster_kills>0 dan tanpa destruction; monster "
+                    "wajib membunuh/merusak terbaca per klip horde")
+            cumulative = clip.get("ledger_cumulative")
+            if cumulative is None:
+                ledger_cumulative_missing += 1
+            elif not isinstance(cumulative, dict):
+                err(f"{where}: ledger_cumulative wajib objek "
+                    "{bitten, transformed, killed}")
+            else:
+                for key in ("bitten", "transformed", "killed"):
+                    value = cumulative.get(key)
+                    if not isinstance(value, int) \
+                            or isinstance(value, bool) or value < 0:
+                        err(f"{where}: ledger_cumulative.{key} wajib "
+                            f"bilangan bulat >=0, dapat {value!r}")
+                        continue
+                    if value < prev_cumulative[key]:
+                        err(f"{where}: ledger_cumulative.{key} mundur "
+                            f"{prev_cumulative[key]} -> {value}; ledger "
+                            "korban kumulatif wajib monoton naik")
+                for key, field in (("bitten", "neck_bites"),
+                                   ("transformed",
+                                    "zombie_transformations")):
+                    value, delta = cumulative.get(key), clip.get(field)
+                    if isinstance(value, int) \
+                            and not isinstance(value, bool) \
+                            and isinstance(delta, int) \
+                            and not isinstance(delta, bool) \
+                            and value - prev_cumulative[key] != delta:
+                        err(f"{where}: selisih ledger_cumulative.{key} "
+                            f"{value - prev_cumulative[key]} != {field} "
+                            f"klip ini {delta}; ledger kumulatif tidak "
+                            "konsisten dengan gigitan/transformasi klip")
+                for key in prev_cumulative:
+                    if isinstance(cumulative.get(key), int) \
+                            and not isinstance(cumulative[key], bool):
+                        prev_cumulative[key] = cumulative[key]
+        # Klip kontak dihitung dari bukti, bukan label saja: episode
+        # baru wajib combat_evidence menunjuk beat+detik kontak nyata.
+        is_combat = is_combat_label
+        if episode_baru and is_combat_label:
+            ev = clip.get("combat_evidence") or {}
+            ev_beat = ev.get("beat_id") if isinstance(ev, dict) else None
+            ev_at = ev.get("at_sec") if isinstance(ev, dict) else None
+            beat_ids = {b.get("id") for b in beats if isinstance(b, dict)}
+            if ev_beat not in beat_ids or not isinstance(ev_at, (int, float)) \
+                    or isinstance(ev_at, bool):
+                err(f"{where}: combat_evidence wajib "
+                    "{beat_id, at_sec} menunjuk beat kontak pertama; "
+                    "label combat/mode saja tidak dihitung klip kontak")
+                is_combat = False
+            elif not any(abs(ct - ev_at) <= CONTACT_GUARD_SEC
+                         for ct in contact_times):
+                err(f"{where}: combat_evidence.at_sec {ev_at:g} tidak "
+                    "cocok contact_at_sec mana pun (+-0,2s)")
+                is_combat = False
+        if is_combat:
+            combat_clips += 1
+        if dialogue_turns:
+            dialogue_clips += 1
+        story = clip.get("story") or {}
+        missing_story = [f for f in ("new_info", "carrier", "consequence")
+                         if _blank(story.get(f))]
+        if missing_story:
+            wajib(f"{where}: story.{'/'.join(missing_story)} kosong "
+                  "(tempur bercerita: info baru, pembawa dialog/visual, "
+                  "akibat wajib tertulis)")
+        if episode_baru and not _blank(story.get("carrier")):
+            carrier = str(story["carrier"]).strip()
+            visual = re.match(r"^(visual|overlay|subtitle):\s*(.+)$",
+                              carrier, re.IGNORECASE)
+            if carrier in clip_line_ids:
+                pass  # pembawa = baris dialog nyata di klip ini
+            elif visual and len(visual.group(2).split()) >= 3:
+                pass  # pembawa visual/overlay/subtitle + deskripsi
+            elif carrier.lower() in ("visual", "overlay", "subtitle") \
+                    and len(str(story.get("carrier_desc", "")).split()) >= 3:
+                pass
+            else:
+                err(f"{where}: story.carrier {carrier!r} tidak sah; wajib "
+                    "line_id dialog di klip ini, atau "
+                    "'visual:/overlay:/subtitle: <deskripsi >=3 kata>'")
+        # Filler = info kosong ATAU sama persis klip sebelumnya.
+        new_info_norm = " ".join(normalize_tokens(
+            str(story.get("new_info", ""))))
+        is_filler = is_combat and (not new_info_norm
+                                   or new_info_norm == prev_new_info)
+        if is_filler:
+            filler_streak += 1
+            max_filler_streak = max(max_filler_streak, filler_streak)
+        else:
+            filler_streak = 0
+        prev_new_info = new_info_norm
+
+        # Prop teleport: rantai state_in -> prop_states tiap beat -> state_out;
+        # tiap perubahan wajib prop_transitions pada beat penyebabnya.
+        props_in = (clip.get("state_in") or {}).get("props", {})
+        props_out = (clip.get("state_out") or {}).get("props", {})
+        if isinstance(props_in, dict) and isinstance(props_out, dict):
+            current = dict(props_in)
+            for beat in beats:
+                declared = beat.get("prop_states") or {}
+                beat_trans = {t.get("prop_id")
+                              for t in beat.get("prop_transitions", [])}
+                for prop_id, new_state in declared.items():
+                    if current.get(prop_id) != new_state \
+                            and prop_id not in beat_trans:
+                        err(f"{where} beat {beat.get('id', '?')}: prop {prop_id} "
+                            "berubah state tanpa prop_transitions (teleport)")
+                    current[prop_id] = new_state
+            for prop_id in set(current) | set(props_out):
+                if current.get(prop_id) != props_out.get(prop_id):
+                    err(f"{where}: prop {prop_id} di state_out berbeda dari "
+                        "rantai beat tanpa transisi tercatat (teleport)")
+
+        # Konflik negative sederhana.
+        neg_text = " ".join(negatives).lower()
+        act_text = " ".join(action_text).lower()
+        if any(p in neg_text for p in ("no dialogue", "tanpa dialog")) and dialogue_turns:
+            err(f"{where}: negative melarang dialog tetapi klip punya dialog")
+        for neg_phrases, triggers in NEGATIVE_CONFLICTS:
+            if any(p in neg_text for p in neg_phrases) \
+                    and any(t in act_text for t in triggers):
+                err(f"{where}: negative {neg_phrases[0]!r} bertentangan "
+                    "dengan aksi/suara klip")
+
+        # Rantai state mengikuti depends_on (induk state = depends_on
+        # terakhir), bukan urutan daftar; branch paralel sah.
+        break_reason = clip.get("state_break_reason")
+        if episode_baru and break_reason:
+            br = break_reason if isinstance(break_reason, dict) else {}
+            br_type = br.get("type") or str(break_reason).split(":")[0].strip()
+            br_note = br.get("note") or (str(break_reason).split(":", 1)[1]
+                                         if ":" in str(break_reason) else "")
+            if br_type not in STATE_BREAK_TYPES \
+                    or len(str(br_note).split()) < 3:
+                err(f"{where}: state_break_reason wajib "
+                    f"'<{'|'.join(sorted(STATE_BREAK_TYPES))}>: "
+                    "<kalimat >=3 kata>' (atau objek {type, note})")
+        deps = [d for d in clip.get("depends_on", []) if d in clips_by_id]
+        if episode_baru and prev_clip is not None and not deps \
+                and not break_reason:
+            err(f"{where}: klip bukan pertama tanpa depends_on dan tanpa "
+                "state_break_reason; akar rantai baru wajib dinyatakan")
+        parent = clips_by_id.get(deps[-1]) if deps else (
+            None if episode_baru else prev_clip)
+        if parent is not None and parent is not clip \
+                and not break_reason:
+            prev_out = parent.get("state_out") or {}
+            cur_in = clip.get("state_in") or {}
+            if prev_out != cur_in:
+                changed = sorted(k for k in set(prev_out) | set(cur_in)
+                                 if prev_out.get(k) != cur_in.get(k))
+                err(f"{where}: state_in != state_out induk "
+                    f"({parent.get('clip_id')}); kunci berubah: {changed}. "
+                    "Samakan, atau isi state_break_reason bila lompatan disengaja")
+        prev_clip = clip
+
+        # Panjang prompt hasil render.
+        try:
+            prompt = render_clip(manifest, clip)
+            if len(prompt) > max_chars:
+                err(f"{where}: prompt hasil render {len(prompt)} karakter "
+                    f"melebihi batas capability {max_chars}")
+            else:
+                margin = max_chars - len(prompt)
+                if margin < PROMPT_MARGIN_WARN \
+                        or margin < max_chars * PROMPT_MARGIN_WARN_PCT:
+                    warnings.append(
+                        f"{where}: margin prompt hanya {margin} karakter "
+                        f"({len(prompt)}/{max_chars}); revisi kecil "
+                        "menjebol budget, padatkan sebelum approval")
+        except Exception as exc:  # render gagal = manifest rusak
+            err(f"{where}: render prompt gagal: {exc}")
+
+    if hero_gate and ledger_flag_missing:
+        warnings.append(
+            f"episode: {ledger_flag_missing} klip belum menyatakan "
+            "hero_kilat true/false eksplisit; aturan 6-9 kontak dan "
+            "ledger_exempt_reason belum ditegakkan per klip itu "
+            "(migrasi manifest lama)")
+    if hero_gate and ledger_cumulative_missing:
+        warnings.append(
+            f"episode: {ledger_cumulative_missing} klip belum punya "
+            "ledger_cumulative {{bitten, transformed, killed}}; "
+            "monoton/selisih ledger belum terverifikasi (migrasi "
+            "manifest lama)")
+    if not episode_baru and total_dialogue_turns > max_turns:
+        err(f"episode: total {total_dialogue_turns} turn dialog melebihi "
+            f"batas {max_turns} (project.max_dialogue_turns; manifest "
+            "lama tanpa gate)")
+
+    # Rasio tempur bercerita, skala proporsional dari baku 12 klip:
+    # kontak >=8, klip dialog >=10, tanpa dialog <=2, baris 12-16.
+    n = len(clips)
+    if n:
+        def ratio_err(msg):
+            if episode_baru:
+                err(msg)
+            else:
+                warnings.append(msg + " (gate episode baru belum menyala)")
+        min_combat = math.ceil(n * 2 / 3)
+        min_dialogue_clips = math.ceil(n * 5 / 6)
+        max_silent = n - min_dialogue_clips
+        min_lines = n
+        # Drama dialog-led: maks 1,5 baris/klip rata-rata (18/12);
+        # tempur: maks 4/3 agar ceramah tidak mengalahkan kontak.
+        max_lines = math.ceil(n * 4 / 3) if combat_ratio \
+            else math.ceil(n * 3 / 2)
+        if combat_ratio and combat_clips < min_combat:
+            ratio_err(f"episode: klip tempur/kontak {combat_clips}/{n} "
+                      f"di bawah rasio tempur bercerita >={min_combat}")
+        if dialogue_clips < min_dialogue_clips:
+            ratio_err(f"episode: klip berdialog {dialogue_clips}/{n} "
+                      f"di bawah rasio >={min_dialogue_clips}; penonton "
+                      "kehilangan narasi di tengah pertempuran")
+        if n - dialogue_clips > max_silent:
+            ratio_err(f"episode: klip tanpa dialog {n-dialogue_clips} "
+                      f"melebihi maks {max_silent}")
+        if total_dialogue_turns < min_lines:
+            ratio_err(f"episode: total dialog {total_dialogue_turns} baris "
+                      f"di bawah {min_lines}; dialog pembawa alur kurang")
+        if total_dialogue_turns > max_lines:
+            ratio_err(f"episode: total dialog {total_dialogue_turns} baris "
+                      f"melebihi {max_lines}; "
+                      + ("ceramah mengalahkan tempur" if combat_ratio
+                         else "dialog drama melebihi 1,5 baris/klip"))
+        if max_filler_streak > 1:
+            ratio_err(f"episode: {max_filler_streak} klip tempur filler "
+                      "berturut-turut tanpa info baru (maks 1)")
+
+    if project.get("cinema_director_gate"):
+        _SCREEN_DIRS = {
+            "left_to_right", "right_to_left", "toward_camera",
+            "away_from_camera", "locked_axis",
+        }
+        for idx, clip in enumerate(clips, 1):
+            cid = clip.get("clip_id") or f"clip_{idx}"
+            if len(str(clip.get("causal_link") or "").strip()) < 6:
+                errors.append(
+                    f"{cid}: wajib causal_link (>=6 karakter, pola Oleh karena itu/Tetapi) saat cinema_director_gate=true"
+                )
+            dl = clip.get("depth_layers")
+            if not isinstance(dl, dict) or not all(
+                str(dl.get(k) or "").strip()
+                for k in ("foreground", "midground", "background")
+            ):
+                errors.append(
+                    f"{cid}: wajib depth_layers {{foreground, midground, background}} non-kosong saat cinema_director_gate=true"
+                )
+            sd = str(
+                clip.get("screen_direction")
+                or (clip.get("continuity") or {}).get("screen_direction")
+                or ""
+            ).strip()
+            if sd not in _SCREEN_DIRS:
+                errors.append(
+                    f"{cid}: screen_direction '{sd}' tidak valid; pilih salah satu {sorted(_SCREEN_DIRS)}"
+                )
+            if not str(clip.get("color_mood") or "").strip():
+                errors.append(
+                    f"{cid}: wajib color_mood (resep Color Script 3 Babak) saat cinema_director_gate=true"
+                )
+
+    canon_lock = project.get("canon_state_lock")
+    if isinstance(canon_lock, dict) and canon_lock and clips:
+        first_clip = clips[0]
+        first_cid = first_clip.get("clip_id") or "C01"
+        state_in = first_clip.get("state_in") or {}
+        if not first_clip.get("state_break"):
+            for k, expected in canon_lock.items():
+                if state_in.get(k) != expected:
+                    errors.append(
+                        f"{first_cid}: canon_state_lock drift pada '{k}' "
+                        f"(terbaca {state_in.get(k)!r}, terkunci {expected!r}); "
+                        "perbaiki state_in atau catat state_break yang disetujui pemilik"
+                    )
+
+    if project.get("character_lock_gate"):
+        for aid, asset in assets.items():
+            if not isinstance(asset, dict) or asset.get("type") != "character":
+                continue
+            role = str(asset.get("reference_role") or "").lower()
+            if "crowd" in role or "silhouette" in role:
+                continue
+            if not str(asset.get("reference_file") or "").strip():
+                errors.append(
+                    f"assets.{aid}: wajib reference_file (sheet tokoh) saat character_lock_gate=true"
+                )
+            if not str(asset.get("sha256") or "").strip():
+                errors.append(
+                    f"assets.{aid}: wajib sha256 sheet tokoh saat character_lock_gate=true"
+                )
+            passport_words = len(str(asset.get("passport") or "").split())
+            if passport_words < 6:
+                errors.append(
+                    f"assets.{aid}: passport terlalu pendek ({passport_words} kata, min 6 kata jangkar wajah/kostum/properti) saat character_lock_gate=true"
+                )
+
+    # Gerbang ensemble hidup (P0 2026-12-19, arahan pemilik: peran
+    # pembantu/pendukung wajib, episode 3 orang terasa hambar):
+    # matriks elemen per klip, cast registry ber-ID REF-*, first-frame
+    # storyboard per klip, pilot ensemble beban tertinggi. Opt-in
+    # project.ensemble_gate=true; manifest lama tanpa gate hanya
+    # peringatan agar tidak rusak retroaktif.
+    if project.get("ensemble_gate"):
+        _TIERS = {"A", "B", "C"}
+        _B_FUNCTIONS = {"saksi", "penolong", "penghalang",
+                        "pembawa_info", "cermin_moral"}
+        ref_ids = {}
+        tier_counts = {"A": 0, "B": 0, "C": 0}
+        c_headcount = 0
+        asset_clip_count = {}
+        for clip in clips:
+            if isinstance(clip, dict):
+                for ref in clip.get("asset_refs", []) or []:
+                    asset_clip_count[ref] = asset_clip_count.get(ref, 0) + 1
+        for aid, asset in assets.items():
+            if not isinstance(asset, dict):
+                continue
+            where = f"assets.{aid}"
+            ref_id = str(asset.get("ref_id") or "")
+            if not re.fullmatch(r"REF-[A-Z0-9]+(?:-[A-Z0-9]+)*", ref_id):
+                err(f"{where}: ref_id {ref_id!r} tidak sah; cast "
+                    "registry wajib ID pola REF-NAMA saat "
+                    "ensemble_gate=true")
+            elif ref_id in ref_ids:
+                err(f"{where}: ref_id {ref_id} duplikat dengan "
+                    f"assets.{ref_ids[ref_id]}")
+            else:
+                ref_ids[ref_id] = aid
+            if asset_clip_count.get(aid, 0) >= 2:
+                if _blank(asset.get("reference_file")):
+                    err(f"{where}: tampil di "
+                        f"{asset_clip_count[aid]} klip tanpa "
+                        "reference_file; entitas berulang wajib "
+                        "sheet/referensi saat ensemble_gate=true")
+                if _blank(asset.get("sha256")):
+                    err(f"{where}: tampil berulang tanpa sha256 "
+                        "referensi saat ensemble_gate=true")
+            if asset.get("type") != "character":
+                continue
+            tier = str(asset.get("ensemble_tier") or "").strip().upper()
+            if tier not in _TIERS:
+                err(f"{where}: ensemble_tier {tier!r} tidak sah; "
+                    "tokoh wajib lapis A/B/C saat ensemble_gate=true")
+                continue
+            tier_counts[tier] += 1
+            if tier in ("A", "B"):
+                if _blank(asset.get("reference_file")):
+                    err(f"{where}: tokoh lapis {tier} wajib "
+                        "reference_file (character sheet) saat "
+                        "ensemble_gate=true")
+                if _blank(asset.get("sha256")):
+                    err(f"{where}: tokoh lapis {tier} wajib sha256 "
+                        "sheet saat ensemble_gate=true")
+            if tier == "B":
+                fn = str(asset.get("story_function") or "").strip()
+                if fn not in _B_FUNCTIONS:
+                    err(f"{where}: story_function {fn!r} tidak sah; "
+                        f"pendukung wajib fungsi {sorted(_B_FUNCTIONS)}")
+                if len(str(asset.get("removal_test") or "").split()) < 5:
+                    err(f"{where}: removal_test wajib >=5 kata; tulis "
+                        "apa yang hilang dari adegan bila pendukung "
+                        "ini dihapus (uji hapus)")
+            if tier == "C":
+                head = asset.get("headcount", 1)
+                if not isinstance(head, int) or isinstance(head, bool) \
+                        or head < 1:
+                    err(f"{where}: headcount figuran wajib bilangan "
+                        f"bulat >=1, dapat {head!r}")
+                    head = 1
+                c_headcount += head
+                if len(str(asset.get("group_lock") or "").split()) < 4:
+                    err(f"{where}: group_lock figuran wajib >=4 kata "
+                        "(seragam/warna/aktivitas kelompok terkunci)")
+        if not 1 <= tier_counts["A"] <= 3:
+            err(f"episode: tokoh lapis A {tier_counts['A']} di luar "
+                "1-3 saat ensemble_gate=true")
+        if not 2 <= tier_counts["B"] <= 4:
+            err(f"episode: pendukung lapis B {tier_counts['B']} di "
+                "luar 2-4; peran pendukung wajib ada dan berfungsi "
+                "saat ensemble_gate=true")
+        if not 3 <= c_headcount <= 8:
+            err(f"episode: figuran lapis C total {c_headcount} orang "
+                "di luar 3-8 saat ensemble_gate=true")
+
+        def _tier_of(aid):
+            return str((assets.get(aid) or {}).get("ensemble_tier")
+                       or "").strip().upper()
+
+        b_dialogue = {}
+        reaction_total = 0
+        witness_clips = 0
+        zone_blocking = {}
+        clip_load = {}
+        pilot_flags = []
+        for idx, clip in enumerate(clips, 1):
+            if not isinstance(clip, dict):
+                continue
+            cid = clip.get("clip_id") or f"clip_{idx}"
+            ens = clip.get("ensemble")
+            if not isinstance(ens, dict) or not ens:
+                err(f"{cid}: ensemble (matriks elemen) kosong; wajib "
+                    "{zone, tier_a[], tier_b[], tier_c_headcount, "
+                    "readable_faces, visible_people, blocking_lock} "
+                    "saat ensemble_gate=true")
+                continue
+            zone = str(ens.get("zone") or "").strip()
+            if not zone:
+                err(f"{cid}: ensemble.zone kosong")
+            blocking = str(ens.get("blocking_lock") or "").strip()
+            if len(blocking.split()) < 6:
+                err(f"{cid}: ensemble.blocking_lock wajib >=6 kata "
+                    "(posisi kiri/tengah/kanan + arah hadap per lapis)")
+            elif zone:
+                if zone in zone_blocking and \
+                        zone_blocking[zone] != blocking:
+                    err(f"{cid}: blocking_lock zona {zone!r} berbeda "
+                        "dari klip lain zona sama; wajib verbatim "
+                        "identik per zona")
+                zone_blocking.setdefault(zone, blocking)
+            refs = clip.get("asset_refs", []) or []
+            listed = {}
+            for tier in ("A", "B"):
+                ids = ens.get(f"tier_{tier.lower()}")
+                if not isinstance(ids, list):
+                    err(f"{cid}: ensemble.tier_{tier.lower()} wajib "
+                        "daftar ID tokoh")
+                    ids = []
+                listed[tier] = ids
+                for aid in ids:
+                    if aid not in refs:
+                        err(f"{cid}: ensemble tier_{tier.lower()} "
+                            f"{aid} absen dari asset_refs klip")
+                    elif _tier_of(aid) != tier:
+                        err(f"{cid}: ensemble tier_{tier.lower()} "
+                            f"{aid} lapisnya {_tier_of(aid)!r}, "
+                            "bukan " + tier)
+            for ref in refs:
+                if _tier_of(ref) in ("A", "B") and \
+                        ref not in listed["A"] + listed["B"]:
+                    err(f"{cid}: tokoh {ref} lapis {_tier_of(ref)} di "
+                        "asset_refs tetapi absen dari matriks ensemble")
+            c_head = ens.get("tier_c_headcount")
+            if not isinstance(c_head, int) or isinstance(c_head, bool) \
+                    or c_head < 0:
+                err(f"{cid}: ensemble.tier_c_headcount wajib bilangan "
+                    f"bulat >=0, dapat {c_head!r}")
+                c_head = 0
+            visible = ens.get("visible_people")
+            readable = ens.get("readable_faces")
+            for field, value in (("visible_people", visible),
+                                 ("readable_faces", readable)):
+                if not isinstance(value, int) \
+                        or isinstance(value, bool) or value < 0:
+                    err(f"{cid}: ensemble.{field} wajib bilangan "
+                        f"bulat >=0, dapat {value!r}")
+            if isinstance(visible, int) and not isinstance(visible, bool):
+                expect = len(listed["A"]) + len(listed["B"]) + c_head
+                if visible != expect:
+                    err(f"{cid}: ensemble.visible_people {visible} != "
+                        f"lapis A+B+figuran {expect}; matriks harus "
+                        "jujur agar QC hitung orang bisa memeriksa")
+                if visible > 6:
+                    err(f"{cid}: ensemble.visible_people {visible} >6; "
+                        "beban frame ensemble maksimum 6 orang")
+            if isinstance(readable, int) \
+                    and not isinstance(readable, bool):
+                if readable > 4:
+                    err(f"{cid}: ensemble.readable_faces {readable} "
+                        ">4; wajah terbaca maksimum 4 per frame")
+                if isinstance(visible, int) and readable > visible:
+                    err(f"{cid}: ensemble.readable_faces {readable} "
+                        f"> visible_people {visible}")
+            speakers = []
+            for beat in clip.get("beats", []) or []:
+                if isinstance(beat, dict):
+                    for line in beat.get("dialogue", []) or []:
+                        if isinstance(line, dict):
+                            speakers.append(line.get("speaker_id"))
+            uniq_speakers = sorted({s for s in speakers if s})
+            if len(uniq_speakers) > 2:
+                err(f"{cid}: {len(uniq_speakers)} pembicara berbeda "
+                    f"{uniq_speakers}; maks 2 wajah aktif berbicara "
+                    "per klip ensemble")
+            for spk in uniq_speakers:
+                if spk not in listed["A"] + listed["B"]:
+                    err(f"{cid}: pembicara {spk} absen dari matriks "
+                        "ensemble lapis A/B")
+                if _tier_of(spk) == "B":
+                    b_dialogue[spk] = b_dialogue.get(spk, 0) + \
+                        speakers.count(spk)
+                if _tier_of(spk) == "C":
+                    err(f"{cid}: figuran lapis C {spk} berbicara; "
+                        "dialog kunci hanya lapis A/B")
+            reactions = ens.get("reaction_beats") or []
+            if not isinstance(reactions, list):
+                err(f"{cid}: ensemble.reaction_beats wajib daftar")
+                reactions = []
+            for rb in reactions:
+                if not isinstance(rb, dict):
+                    err(f"{cid}: reaction_beats entri bukan objek")
+                    continue
+                reaction_total += 1
+                if rb.get("asset_id") not in listed["B"]:
+                    err(f"{cid}: reaction_beats asset_id "
+                        f"{rb.get('asset_id')!r} wajib pendukung "
+                        "lapis B yang tampil di klip ini")
+                if len(str(rb.get("reaction") or "").split()) < 3:
+                    err(f"{cid}: reaction_beats reaction wajib >=3 "
+                        "kata terbaca tanpa dialog")
+            if ens.get("witness_required"):
+                witness_clips += 1
+                if ens.get("witness_id") not in listed["B"]:
+                    err(f"{cid}: witness_required=true tetapi "
+                        f"witness_id {ens.get('witness_id')!r} bukan "
+                        "pendukung lapis B yang tampil; penghinaan/"
+                        "taruhan/payoff wajib disaksikan pendukung")
+            ff = clip.get("first_frame")
+            if not isinstance(ff, dict) or not ff:
+                err(f"{cid}: first_frame kosong; wajib {{prompt, "
+                    "status planned|approved, asset_refs}} "
+                    "storyboard frame awal saat ensemble_gate=true")
+            else:
+                if len(str(ff.get("prompt") or "").split()) < 8:
+                    err(f"{cid}: first_frame.prompt wajib >=8 kata "
+                        "komposisi frame awal yang bisa digenerate "
+                        "sebagai still")
+                if ff.get("status") not in ("planned", "approved"):
+                    err(f"{cid}: first_frame.status "
+                        f"{ff.get('status')!r} tidak sah; pilih "
+                        "planned|approved")
+                ff_refs = ff.get("asset_refs")
+                if not isinstance(ff_refs, list) or \
+                        sorted(ff_refs) != sorted(listed["A"] +
+                                                   listed["B"]):
+                    err(f"{cid}: first_frame.asset_refs wajib sama "
+                        "persis tokoh lapis A/B matriks ensemble")
+                if ff.get("status") == "approved":
+                    if _blank(ff.get("reference_file")):
+                        err(f"{cid}: first_frame approved wajib "
+                            "reference_file still yang disetujui")
+                    elif manifest_path is not None:
+                        ff_path = Path(manifest_path).resolve().parent \
+                            / str(ff["reference_file"])
+                        if not ff_path.is_file():
+                            err(f"{cid}: first_frame.reference_file "
+                                f"tidak ditemukan: "
+                                f"{ff['reference_file']}")
+            load = (visible if isinstance(visible, int) else 0) + \
+                (readable if isinstance(readable, int) else 0) + \
+                2 * len(uniq_speakers)
+            clip_load[cid] = load
+            if clip.get("is_pilot"):
+                pilot_flags.append(cid)
+        for aid, count in sorted(b_dialogue.items()):
+            if count > 2:
+                err(f"episode: pendukung {aid} {count} baris dialog "
+                    ">2; pendukung maks 2 baris per episode")
+        if reaction_total < 2:
+            err(f"episode: beat reaksi pendukung {reaction_total} "
+                "<2; wajib minimal 2 reaksi pendukung terbaca "
+                "saat ensemble_gate=true")
+        if witness_clips < 1:
+            err("episode: belum ada klip witness_required=true; "
+                "penghinaan/taruhan/payoff wajib disaksikan "
+                "pendukung lapis B saat ensemble_gate=true")
+        pilot_id = project.get("pilot_clip_id")
+        if _blank(pilot_id):
+            err("project.pilot_clip_id kosong; pilot ensemble wajib "
+                "dinyatakan saat ensemble_gate=true")
+        elif pilot_id not in clip_load:
+            err(f"project.pilot_clip_id {pilot_id!r} bukan klip "
+                "dengan matriks ensemble")
+        else:
+            top = max(clip_load.values()) if clip_load else 0
+            if clip_load[pilot_id] < top:
+                err(f"project.pilot_clip_id {pilot_id} beban "
+                    f"ensemble {clip_load[pilot_id]} bukan tertinggi "
+                    f"({top}); pilot wajib klip ensemble beban "
+                    "tertinggi (orang+wajah terbaca+2xpembicara)")
+            if pilot_flags != [pilot_id]:
+                err(f"episode: is_pilot wajib tepat satu klip "
+                    f"{pilot_id}, dapat {pilot_flags}")
+            pilot_clip = clips_by_id.get(pilot_id) or {}
+            if (pilot_clip.get("first_frame") or {}).get("status") \
+                    != "approved":
+                err(f"{pilot_id}: first_frame pilot ensemble wajib "
+                    "status approved sebelum generate batch")
+    elif clips:
+        warnings.append(
+            "project.ensemble_gate belum menyala; matriks elemen, "
+            "cast registry REF-*, first-frame per klip, dan pilot "
+            "ensemble tidak ditegakkan checker. Episode micro-drama "
+            "baru wajib ensemble_gate=true (P0 2026-12-19)")
+
+    # P1 ensemble (2026-12-19): sheet multi-angle lapis A/B, plate
+    # lokasi multi-view + denah zona, continuity ledger per klip,
+    # rencana QC hitung orang/drift wajah, acting+voice lock
+    # pendukung. Menempel pada ensemble_gate yang sama agar satu
+    # flag menyalakan seluruh arsitektur ensemble.
+    if project.get("ensemble_gate"):
+        def _tier1(aid):
+            return str((assets.get(aid) or {}).get("ensemble_tier")
+                       or "").strip().upper()
+
+        def _check_ref_file(where, label, ref_file, sha):
+            if _blank(ref_file):
+                err(f"{where}: {label} wajib reference_file saat "
+                    "ensemble_gate P1")
+                return
+            if _blank(sha):
+                err(f"{where}: {label} wajib sha256 saat "
+                    "ensemble_gate P1")
+            if manifest_path is not None:
+                path = Path(manifest_path).resolve().parent / \
+                    str(ref_file)
+                if not path.is_file():
+                    err(f"{where}: {label} reference_file tidak "
+                        f"ditemukan: {ref_file}")
+                elif sha and hashlib.sha256(
+                        path.read_bytes()).hexdigest() != \
+                        str(sha).lower():
+                    err(f"{where}: {label} sha256 tidak cocok")
+
+        voice_seen = {}
+        for aid, asset in assets.items():
+            if not isinstance(asset, dict) or \
+                    asset.get("type") != "character":
+                continue
+            where = f"assets.{aid}"
+            voice = " ".join(str(asset.get("voice_passport") or "")
+                             .lower().split())
+            if voice:
+                if voice in voice_seen:
+                    err(f"{where}: voice_passport identik dengan "
+                        f"assets.{voice_seen[voice]}; voice lock "
+                        "tiap tokoh wajib berbeda")
+                voice_seen.setdefault(voice, aid)
+            if _tier1(aid) in ("A", "B"):
+                angles = asset.get("reference_angles")
+                if not isinstance(angles, dict):
+                    err(f"{where}: reference_angles kosong; tokoh "
+                        "lapis A/B wajib sheet multi-angle "
+                        "{front, three_quarter, profile} saat "
+                        "ensemble_gate P1")
+                    angles = {}
+                for angle in ("front", "three_quarter", "profile"):
+                    entry = angles.get(angle)
+                    if not isinstance(entry, dict):
+                        err(f"{where}: reference_angles.{angle} "
+                            "wajib objek {reference_file, sha256}")
+                        continue
+                    _check_ref_file(
+                        where, f"reference_angles.{angle}",
+                        entry.get("reference_file"),
+                        entry.get("sha256"))
+            if _tier1(aid) == "B":
+                if len(str(asset.get("acting_lock") or "")
+                       .split()) < 6:
+                    err(f"{where}: acting_lock pendukung wajib >=6 "
+                        "kata (perilaku khas, bukan label emosi) "
+                        "saat ensemble_gate P1")
+                if len(str(asset.get("reaction_signature") or "")
+                       .split()) < 4:
+                    err(f"{where}: reaction_signature pendukung "
+                        "wajib >=4 kata reaksi khas yang kontras "
+                        "dengan pendukung lain")
+
+        zone_plans = {}
+        for aid, asset in assets.items():
+            if not isinstance(asset, dict) or \
+                    asset.get("type") != "location":
+                continue
+            plan = asset.get("zone_plan")
+            if not isinstance(plan, dict) or not plan:
+                err(f"assets.{aid}: zone_plan kosong; lokasi wajib "
+                    "denah zona {zona: {plate_file, sha256, "
+                    "camera_side, blocking_lock}} saat "
+                    "ensemble_gate P1")
+                continue
+            for zone, entry in plan.items():
+                where = f"assets.{aid}.zone_plan.{zone}"
+                if not isinstance(entry, dict):
+                    err(f"{where}: wajib objek denah zona")
+                    continue
+                _check_ref_file(where, "plate zona",
+                                entry.get("plate_file"),
+                                entry.get("sha256"))
+                if _blank(entry.get("camera_side")):
+                    err(f"{where}: camera_side kosong; sisi kamera "
+                        "sumbu 180 derajat wajib terkunci")
+                if len(str(entry.get("blocking_lock") or "")
+                       .split()) < 6:
+                    err(f"{where}: blocking_lock denah wajib >=6 kata")
+                if zone in zone_plans:
+                    err(f"{where}: zona {zone!r} dideklarasikan dua "
+                        "lokasi; satu zona satu denah")
+                zone_plans[zone] = entry
+
+        prev_ledger = {}
+        for idx, clip in enumerate(clips, 1):
+            if not isinstance(clip, dict):
+                continue
+            cid = clip.get("clip_id") or f"clip_{idx}"
+            ens = clip.get("ensemble") or {}
+            zone = str(ens.get("zone") or "").strip()
+            if zone and zone not in zone_plans:
+                err(f"{cid}: ensemble.zone {zone!r} tidak ada di "
+                    "zone_plan lokasi mana pun; denah zona wajib "
+                    "mendahului klip")
+            elif zone and ens.get("blocking_lock") and \
+                    zone_plans[zone].get("blocking_lock") != \
+                    ens.get("blocking_lock"):
+                err(f"{cid}: ensemble.blocking_lock != "
+                    f"zone_plan[{zone!r}].blocking_lock; denah "
+                    "adalah sumber verbatim tunggal")
+            listed_ab = (ens.get("tier_a") or []) + \
+                (ens.get("tier_b") or [])
+            ledger = clip.get("continuity_ledger")
+            if not isinstance(ledger, dict) or not ledger:
+                err(f"{cid}: continuity_ledger kosong; wajib "
+                    "{characters: {ID: {position, costume_state, "
+                    "emotion_physical}}, props: {}, "
+                    "movement_events[]} saat ensemble_gate P1")
+                ledger = {}
+            chars = ledger.get("characters")
+            if not isinstance(chars, dict):
+                err(f"{cid}: continuity_ledger.characters wajib objek")
+                chars = {}
+            for aid in listed_ab:
+                entry = chars.get(aid)
+                if not isinstance(entry, dict):
+                    err(f"{cid}: continuity_ledger.characters.{aid} "
+                        "hilang; tokoh tampil wajib tercatat state-nya")
+                    continue
+                for field in ("position", "costume_state",
+                              "emotion_physical"):
+                    if _blank(entry.get(field)):
+                        err(f"{cid}: continuity_ledger.{aid}.{field} "
+                            "kosong")
+                prev = prev_ledger.get(aid)
+                if prev:
+                    changed = [f for f in ("position",
+                                           "costume_state")
+                               if prev.get(f) != entry.get(f)]
+                    events = ledger.get("movement_events") or []
+                    if changed and not any(
+                            isinstance(e, dict) and
+                            e.get("asset_id") == aid and
+                            len(str(e.get("event") or "").split()) >= 3
+                            for e in events):
+                        err(f"{cid}: continuity_ledger {aid} berubah "
+                            f"{changed} dari klip tampil sebelumnya "
+                            "tanpa movement_events tercatat; "
+                            "perpindahan/kostum tidak boleh teleport")
+                prev_ledger[aid] = entry
+            props = ledger.get("props") or {}
+            if not isinstance(props, dict):
+                err(f"{cid}: continuity_ledger.props wajib objek")
+            else:
+                for prop_id in props:
+                    if prop_id not in (clip.get("asset_refs") or []):
+                        err(f"{cid}: continuity_ledger.props.{prop_id} "
+                            "absen dari asset_refs klip")
+            qc = clip.get("qc_plan")
+            if not isinstance(qc, dict) or not qc:
+                err(f"{cid}: qc_plan kosong; wajib "
+                    "{person_count_expected, "
+                    "face_drift_checkpoints_sec, identity_assets} "
+                    "saat ensemble_gate P1")
+            else:
+                if qc.get("person_count_expected") != \
+                        ens.get("visible_people"):
+                    err(f"{cid}: qc_plan.person_count_expected "
+                        f"{qc.get('person_count_expected')!r} != "
+                        f"ensemble.visible_people "
+                        f"{ens.get('visible_people')!r}; QC hitung "
+                        "orang memeriksa angka matriks")
+                points = qc.get("face_drift_checkpoints_sec")
+                if not isinstance(points, list) or \
+                        sorted(points) != [0, 5, 10]:
+                    err(f"{cid}: qc_plan.face_drift_checkpoints_sec "
+                        "wajib [0, 5, 10] (QC identitas 3 titik)")
+                if sorted(qc.get("identity_assets") or []) != \
+                        sorted(listed_ab):
+                    err(f"{cid}: qc_plan.identity_assets wajib sama "
+                        "persis tokoh lapis A/B matriks ensemble")
+                # Pelajaran drift K05 (2026-12-19): meja jangkar hilang
+                # saat tokoh duduk karena generator me-reframe. Prop
+                # jangkar zona wajib dideklarasikan dan diperiksa QC.
+                anchors = qc.get("prop_anchors")
+                if not isinstance(anchors, list) or not anchors:
+                    err(f"{cid}: qc_plan.prop_anchors wajib daftar "
+                        "prop jangkar zona yang harus tetap terlihat "
+                        "sepanjang klip (pelajaran drift meja K05)")
+                else:
+                    for a in anchors:
+                        if not isinstance(a, dict) or \
+                                len(str(a.get("name") or "").split()) < 2 or \
+                                len(str(a.get("frame_position") or "").split()) < 3:
+                            err(f"{cid}: qc_plan.prop_anchors tiap item "
+                                "wajib {{name >=2 kata, frame_position "
+                                ">=3 kata}}")
+                if qc.get("contact_sheet_sec") != [0, 3, 6, 9]:
+                    err(f"{cid}: qc_plan.contact_sheet_sec wajib "
+                        "[0, 3, 6, 9] untuk QC persistensi prop")
+
+
+    # Kematangan produksi (2026-12-19, riset 49 repo GitHub):
+    # shot coverage/difficulty, binding slot referensi ber-peran,
+    # anti-amalgamation, sumbu kamera, profil generator, metrik
+    # retensi terukur, ledger take berkode kegagalan.
+    if project.get("ensemble_gate"):
+        profile = str(project.get("generator_profile")
+                      or "").strip().lower()
+        if profile and profile not in GENERATOR_PROFILES:
+            err(f"project.generator_profile {profile!r} di luar "
+                f"enum {sorted(GENERATOR_PROFILES)}")
+        native_max = {"veo": 8, "hailuo": 10, "kling": 15,
+                      "seedance": 15, "runway": 16, "wan": 10}
+        if profile in native_max and \
+                CLIP_DURATION > native_max[profile]:
+            err(f"klip {CLIP_DURATION:g} detik melebihi durasi "
+                f"native {profile} maks {native_max[profile]} "
+                "detik; rencanakan chain/extend atau ganti profil")
+        flags = project.get("generator_flags") or {}
+        for flag in ("prompt_optimizer", "prompt_extend",
+                     "prompt_enhancement"):
+            if flags.get(flag):
+                warnings.append(
+                    f"project.generator_flags.{flag}=true menulis "
+                    "ulang prompt compiler; matikan kecuali "
+                    "keputusan tercatat")
+        animatic = project.get("animatic") or {}
+        if animatic.get("status") != "approved":
+            warnings.append(
+                "project.animatic belum approved; buat animatic "
+                "murah (tools/animatic.py) dan setujui pacing/hook "
+                "sebelum pilot video")
+        retention = project.get("retention_ledger") or {}
+        hook_sec = retention.get("hook_sec")
+        if hook_sec is not None and not (
+                isinstance(hook_sec, (int, float))
+                and not isinstance(hook_sec, bool)
+                and 0 < hook_sec <= 2):
+            err("project.retention_ledger.hook_sec wajib 0-2 detik")
+        twist = retention.get("twist_position_pct")
+        if twist is not None and not (
+                isinstance(twist, (int, float))
+                and not isinstance(twist, bool)
+                and 50 <= twist <= 90):
+            err("project.retention_ledger.twist_position_pct "
+                "wajib 50-90 persen durasi episode")
+        failure_counts = {}
+        for entry in project.get("take_ledger") or []:
+            if not isinstance(entry, dict):
+                err("project.take_ledger entri bukan objek")
+                continue
+            fclass = entry.get("failure_class")
+            if fclass and fclass not in FAILURE_CLASSES:
+                err(f"project.take_ledger failure_class {fclass!r} "
+                    f"di luar enum {sorted(FAILURE_CLASSES)}")
+            if entry.get("verdict") == "fail" and not fclass:
+                err("project.take_ledger take gagal wajib "
+                    "failure_class berkode")
+            if fclass:
+                key = (entry.get("clip_id"), fclass)
+                failure_counts[key] = failure_counts.get(key, 0) + 1
+        for (cid, fclass), count in failure_counts.items():
+            if count >= 3:
+                err(f"{cid}: {count}x gagal kelas {fclass}; "
+                    "rencanakan ulang staging, jangan retry prompt "
+                    "yang sama")
+        for idx, clip in enumerate(clips, 1):
+            cid = clip.get("clip_id") or f"clip_{idx}"
+            ens = clip.get("ensemble") or {}
+            shot = clip.get("shot")
+            if not isinstance(shot, dict) or not shot:
+                err(f"{cid}: shot kosong; wajib {{story_information, "
+                    "coverage_role, difficulty_score, retry_budget, "
+                    "axis_side} (coverage sebagai keputusan)")
+                shot = {}
+            if len(str(shot.get("story_information") or "")
+                   .split()) < 4:
+                err(f"{cid}: shot.story_information wajib >=4 kata "
+                    "info baru penonton")
+            if shot.get("coverage_role") not in COVERAGE_ROLES:
+                err(f"{cid}: shot.coverage_role "
+                    f"{shot.get('coverage_role')!r} di luar enum "
+                    f"{sorted(COVERAGE_ROLES)}")
+            diff = shot.get("difficulty_score")
+            if not isinstance(diff, int) or isinstance(diff, bool) \
+                    or not 1 <= diff <= 5:
+                err(f"{cid}: shot.difficulty_score wajib 1-5")
+            budget = shot.get("retry_budget")
+            if not isinstance(budget, int) \
+                    or isinstance(budget, bool) \
+                    or not 0 <= budget <= 2:
+                err(f"{cid}: shot.retry_budget wajib 0-2 "
+                    "(retake maks 2 sebelum eskalasi)")
+            if shot.get("axis_side") not in (
+                    "left", "right", "locked"):
+                err(f"{cid}: shot.axis_side wajib left|right|locked "
+                    "(sisi sumbu 180 derajat tercatat)")
+            slots = clip.get("reference_slots")
+            if not isinstance(slots, list) or not slots:
+                err(f"{cid}: reference_slots kosong; wajib daftar "
+                    "terurut {slot, role, asset_id} agar referensi "
+                    "tidak dirata-rata model")
+                slots = []
+            if len(slots) > 5:
+                err(f"{cid}: reference_slots {len(slots)} melebihi "
+                    "plafon 5 referensi terpilih per klip")
+            seen_slots = set()
+            identity_assets = set()
+            for entry in slots:
+                if not isinstance(entry, dict):
+                    err(f"{cid}: reference_slots entri bukan objek")
+                    continue
+                slot = entry.get("slot")
+                if slot in seen_slots:
+                    err(f"{cid}: reference_slots slot {slot!r} ganda")
+                seen_slots.add(slot)
+                if entry.get("role") not in REF_ROLES:
+                    err(f"{cid}: reference_slots role "
+                        f"{entry.get('role')!r} di luar enum "
+                        f"{sorted(REF_ROLES)}")
+                if entry.get("role") == "identity":
+                    identity_assets.add(entry.get("asset_id"))
+                if entry.get("asset_id") not in assets:
+                    err(f"{cid}: reference_slots asset "
+                        f"{entry.get('asset_id')!r} tidak terdaftar")
+            matrix_ab = set(ens.get("tier_a") or []) | \
+                set(ens.get("tier_b") or [])
+            if slots and identity_assets != matrix_ab:
+                err(f"{cid}: slot identity {sorted(identity_assets)} "
+                    f"!= tokoh A/B matriks {sorted(matrix_ab)}; "
+                    "tepat satu aset wajah kanonik per tokoh tampil")
+            if (ens.get("readable_faces") or 0) >= 2 and len(
+                    str(clip.get("spatial_separation") or "")
+                    .split()) < 5:
+                err(f"{cid}: spatial_separation wajib >=5 kata "
+                    "bila >=2 wajah terbaca (anti-amalgamation: "
+                    "pisah spasial, tanpa kontak wajah-ke-wajah)")
+
+    # P2 ensemble (2026-12-19): arc pendukung antar-episode dan
+    # ledger retensi sebagai field manifest yang dicek, bukan
+    # catatan bebas yang hilang antar-sesi.
+    if project.get("ensemble_gate"):
+        arc = project.get("supporting_arc_ledger")
+        if not isinstance(arc, list) or not arc:
+            err("project.supporting_arc_ledger kosong; wajib daftar "
+                "{asset_id, debt_or_change, payoff_episode} agar "
+                "pendukung kembali dengan utang budi/perubahan "
+                "sikap antar-episode")
+            arc = []
+        arc_assets = set()
+        for entry in arc:
+            if not isinstance(entry, dict):
+                err("project.supporting_arc_ledger entri bukan objek")
+                continue
+            aid = entry.get("asset_id")
+            arc_assets.add(aid)
+            if str((assets.get(aid) or {}).get("ensemble_tier")
+                   or "").strip().upper() != "B":
+                err(f"project.supporting_arc_ledger {aid!r} bukan "
+                    "pendukung lapis B terdaftar")
+            if len(str(entry.get("debt_or_change") or "")
+                   .split()) < 5:
+                err(f"project.supporting_arc_ledger {aid}: "
+                    "debt_or_change wajib >=5 kata")
+            if _blank(entry.get("payoff_episode")):
+                err(f"project.supporting_arc_ledger {aid}: "
+                    "payoff_episode kosong; utang pendukung wajib "
+                    "punya episode pembayaran")
+        b_assets = {aid for aid, a in assets.items()
+                    if isinstance(a, dict) and
+                    str(a.get("ensemble_tier") or "").strip().upper()
+                    == "B"}
+        for aid in sorted(b_assets - arc_assets):
+            err(f"project.supporting_arc_ledger: pendukung {aid} "
+                "belum punya arc antar-episode")
+        retention = project.get("retention_ledger")
+        if not isinstance(retention, dict) or not retention:
+            err("project.retention_ledger kosong; wajib {hook, "
+                "reaction_beats_planned, cliffhanger} agar pola "
+                "penahan penonton tercatat")
+        else:
+            for field in ("hook", "cliffhanger"):
+                if len(str(retention.get(field) or "").split()) < 4:
+                    err(f"project.retention_ledger.{field} wajib "
+                        ">=4 kata spesifik episode ini")
+            planned = retention.get("reaction_beats_planned")
+            if not isinstance(planned, int) or \
+                    isinstance(planned, bool) or planned < 2:
+                err("project.retention_ledger."
+                    "reaction_beats_planned wajib bilangan >=2")
+
+    # Gerbang kontinuitas antar klip (riset repo 2026-12-19, keluhan
+    # transisi Episode 10): Join Contract per sambungan, mode
+    # chain/storyboard, continuity lock ber-ID, start/end state,
+    # safety insert. Episode baru menyalakan continuity_gate=true;
+    # manifest lama tanpa gate hanya peringatan.
+    if project.get("continuity_gate"):
+        locks = project.get("continuity_locks")
+        if not isinstance(locks, dict) or not locks:
+            err("project.continuity_locks: wajib objek non-kosong "
+                "{LOCK-ID: frasa terkunci verbatim} saat "
+                "continuity_gate=true")
+            locks = {}
+        for lock_id, phrase in locks.items():
+            if not str(lock_id).startswith("LOCK-"):
+                err(f"project.continuity_locks.{lock_id}: ID wajib "
+                    "berawalan LOCK-")
+            if len(str(phrase or "").split()) < 4:
+                err(f"project.continuity_locks.{lock_id}: frasa "
+                    "terkunci terlalu pendek (min 4 kata verbatim)")
+        inserts = project.get("safety_inserts")
+        if not isinstance(inserts, list) or not inserts:
+            err("project.safety_inserts: wajib daftar insert "
+                "pengaman terencana saat continuity_gate=true")
+        for idx, clip in enumerate(clips, 1):
+            cid = clip.get("clip_id") or f"clip_{idx}"
+            mode = clip.get("continuity_mode")
+            if mode not in ("chain", "storyboard"):
+                err(f"{cid}: continuity_mode {mode!r} tidak valid; "
+                    "pilih chain (satu lokasi, frame akhir klip "
+                    "sebelumnya jadi jangkar) atau storyboard "
+                    "(ganti zona)")
+            for field in ("start_state", "end_state"):
+                if len(str(clip.get(field) or "").split()) < 4:
+                    err(f"{cid}: wajib {field} deklaratif >=4 kata "
+                        "saat continuity_gate=true")
+            for lock_id in clip.get("continuity_locks", []) or []:
+                if lock_id not in locks:
+                    err(f"{cid}: continuity_locks merujuk {lock_id!r} "
+                        "yang tidak ada di project.continuity_locks")
+        joins = manifest.get("joins")
+        expected_joins = max(len(clips) - 1, 0)
+        if not isinstance(joins, list) or len(joins) != expected_joins:
+            err(f"joins: wajib {expected_joins} Join Contract "
+                f"(satu per pasangan klip bersebelahan), dapat "
+                f"{len(joins) if isinstance(joins, list) else 'bukan daftar'}")
+            joins = joins if isinstance(joins, list) else []
+        _JOIN_FIELDS = ("from_clip", "to_clip", "end_state",
+                        "start_state", "delta", "risk", "hard_cut",
+                        "bridge", "sound_bridge", "fallback")
+        for j, join in enumerate(joins, 1):
+            where = f"joins[{j}]"
+            if not isinstance(join, dict):
+                err(f"{where}: wajib objek Join Contract")
+                continue
+            for field in _JOIN_FIELDS:
+                if _blank(join.get(field)):
+                    err(f"{where}: field Join Contract kosong: {field}")
+            if join.get("risk") not in ("low", "medium", "high",
+                                        "forbidden-hard-cut"):
+                err(f"{where}: risk {join.get('risk')!r} tidak valid; "
+                    "pilih low/medium/high/forbidden-hard-cut")
+            if j <= expected_joins:
+                want_from = clips[j - 1].get("clip_id")
+                want_to = clips[j].get("clip_id")
+                if join.get("from_clip") != want_from or \
+                        join.get("to_clip") != want_to:
+                    err(f"{where}: from/to harus {want_from}->{want_to}, "
+                        f"dapat {join.get('from_clip')}->"
+                        f"{join.get('to_clip')}")
+    elif clips:
+        warnings.append(
+            "project.continuity_gate belum menyala; Join Contract, "
+            "mode chain/storyboard, dan continuity lock tidak "
+            "ditegakkan checker. Episode baru wajib "
+            "continuity_gate=true (riset kontinuitas 2026-12-19)")
+
+    return errors, warnings
+
+
+def normalize_tokens(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def manifest_dialogue(manifest, clip_id=None):
+    """Daftar baris dialog terkunci urut klip/beat: (clip, line dict)."""
+    out = []
+    for clip in manifest.get("clips", []):
+        if clip_id and clip.get("clip_id") != clip_id:
+            continue
+        for beat in clip.get("beats", []):
+            for line in beat.get("dialogue", []):
+                out.append((clip.get("clip_id"), line))
+    return out
+
+
+if __name__ == "__main__":
+    raise SystemExit("manifest_lib adalah pustaka; pakai check_prompts.py / "
+                     "compile_prompts.py")

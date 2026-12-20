@@ -1,0 +1,146 @@
+{
+  "project": {
+    "title": "Onboarding Smoke Test — Layar Lebar 16:9",
+    "cinema_director_gate": true,
+    "dialogue_gate_5pintu": true,
+    "tempur_dialog_gate": true,
+    "format": {
+      "aspect_ratio": "16:9",
+      "clip_duration_sec": 10,
+      "language": "id"
+    },
+    "capability": {
+      "max_prompt_chars": 3800
+    },
+    "style_lock": "Anamorphic 35mm cinema film, natural skin tone, fine film grain, motivated practical lighting",
+    "negative_lock": ["cartoon", "flat lighting", "text overlay", "watermark"]
+  },
+  "assets": {
+    "C01": {
+      "type": "character",
+      "name": "Sang Pahlawan",
+      "reference_role": "hero",
+      "do_not_inherit": [],
+      "passport": "Pria Indonesia sederhana memakai kemeja lurik pudar, sarung terikat di pinggang, dan jam tangan kulit cokelat di tangan kiri",
+      "voice_passport": "Tenang, datar terkendali, tidak pernah berteriak",
+      "action_signature": "Langkah silat diagonal rendah, tangan kiri melindungi jam, tangan kanan menangkis"
+    },
+    "S01": {
+      "type": "location",
+      "name": "Gudang Kayu Berkabut",
+      "reference_role": "zone1",
+      "do_not_inherit": [],
+      "passport": "Gudang kayu tua dengan pintu tinggi di kiri dan lampu gantung minyak hangat di tengah",
+      "geography_lock": "Pintu besar di sisi kiri frame, tiang kayu di tengah, jendela tinggi di belakang"
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "C01",
+      "duration_sec": 10,
+      "function": "hook",
+      "mode": "duel",
+      "asset_refs": ["C01", "S01"],
+      "depends_on": [],
+      "status": "planned",
+      "attempts": [],
+      "cut_policy": "cut_on_impact",
+      "transition": "match_impact",
+      "causal_link": "Pintu gudang didobrak bayangan, oleh karena itu Sang Pahlawan menangkis sergapan pertama tetapi pintu belakang terkunci.",
+      "depth_layers": {
+        "foreground": "Siluet tiang kayu basah buram di sisi kiri frame",
+        "midground": "Sang Pahlawan menangkis serangan pertama di bawah lampu minyak",
+        "background": "Kabut fajar biru dingin masuk dari pintu tinggi di belakang"
+      },
+      "screen_direction": "left_to_right",
+      "color_mood": "act1_cold_mist",
+      "continuity": {
+        "first_frame_ref": "establishing gudang berkabut",
+        "cause_effect": "Pintu didobrak -> Javas menangkis serangan pertama -> pintu belakang terkunci",
+        "screen_direction": "left_to_right"
+      },
+      "combat_evidence": {
+        "beat_id": "b2",
+        "at_sec": 5.5
+      },
+      "resistance": {
+        "type": "ambush",
+        "level": "medium",
+        "hero_counter": "Menangkis sergapan dan membanting penyerang ke tiang kayu",
+        "near_win": "Penyerang pertama terpelanting hampir tak berdaya sebelum bayangan kedua masuk",
+        "enemy_cost": "Bahu penyerang memar menghantam tiang dan lampion jatuh retak",
+        "hero_dignity": "Tetap berdiri tenang melindungi jam tangan kulitnya tanpa panik"
+      },
+      "story": {
+        "new_info": "Pintu belakang dikunci dari luar sehingga jalan keluar tertutup.",
+        "carrier": "d1",
+        "consequence": "Sang Pahlawan terpaksa menghadapi pengepung di gudang."
+      },
+      "state_in": {"zone": "gudang", "door": "open"},
+      "state_out": {"zone": "gudang", "door": "locked"},
+      "beats": [
+        {
+          "id": "b1",
+          "start_sec": 0.0,
+          "end_sec": 3.5,
+          "function": "setup",
+          "framing": "wide",
+          "camera": "slow dolly push-in on 35mm anamorphic lens",
+          "action": "Sang Pahlawan melangkah masuk saat pintu berderit di tengah kabut",
+          "scale_pct": 40,
+          "exchanges": 0,
+          "contact_at_sec": [],
+          "physical_facts": ["kabut menyapu lantai", "lampu minyak berayun", "debu jatuh dari balok"],
+          "sound": ["angin fajar dan derit pintu kayu"],
+          "dialogue": [
+            {
+              "line_id": "d1",
+              "speaker_id": "C01",
+              "text": "Pintu belakang dikunci.",
+              "language": "id",
+              "delivery": "normal",
+              "start_sec": 0.6,
+              "end_sec": 3.0,
+              "non_speakers": [],
+              "trigger": "pintu terkunci",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "ke pintu kiri",
+              "effect": "menegaskan jebakan sebelum benturan"
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "start_sec": 3.5,
+          "end_sec": 7.0,
+          "function": "clash",
+          "framing": "medium-wide",
+          "camera": "45-degree orbital arc preserving 180-degree axis",
+          "action": "Sang Pahlawan menangkis sergapan pertama dan memutar lawan ke tiang kayu",
+          "scale_pct": 42,
+          "exchanges": 1,
+          "contact_at_sec": [5.5],
+          "physical_facts": ["percikan debu kayu", "lampu gantung miring", "papan lantai berderit"],
+          "sound": ["benturan tangan dan kayu tiang"],
+          "dialogue": []
+        },
+        {
+          "id": "b3",
+          "start_sec": 7.0,
+          "end_sec": 10.0,
+          "function": "cliff",
+          "framing": "close-up",
+          "camera": "85mm push-in to wrist watch",
+          "action": "Jarum jam tangan Sang Pahlawan membeku tepat saat bayangan kedua muncul",
+          "scale_pct": 75,
+          "exchanges": 0,
+          "contact_at_sec": [],
+          "physical_facts": ["jarum detik berhenti", "keringat di pelipis", "bayangan memanjang di lantai"],
+          "sound": ["detak jam berhenti mendadak"],
+          "dialogue": []
+        }
+      ]
+    }
+  ]
+}

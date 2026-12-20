@@ -1,0 +1,53 @@
+{
+  "version": "1.0.0",
+  "skills": {
+    "gerbang-audio-narasi": {
+      "version": "1.0.0",
+      "sha256": "781a8892100e506ce455a2f77e6a833704fec53c6c60505a7cb31dcf0b7ac95d"
+    },
+    "gerbang-janji-produksi-video": {
+      "version": "1.0.0",
+      "sha256": "07cc8f387ec376c64a2a25659f37228c741087cfae2d9c21ff20c9a8d3c1f105"
+    },
+    "kompilator-narasi-prompt": {
+      "version": "1.0.0",
+      "sha256": "f6487ed96edd35c82ed4fd749c53bcf6f88ca95a80efe902f576946d5a463c69"
+    },
+    "micro-drama-sinematik": {
+      "version": "1.0.0",
+      "sha256": "15220c5d565b6b0b1b96d4c162b4a39eae1fab36d162e26d4d3e30d4b3e2a128"
+    },
+    "motion-control-referensi": {
+      "version": "1.0.0",
+      "sha256": "75d03b402973c7616568e9265745d4a3a961c693bdd4adf28c00d1c6c80a3247"
+    },
+    "narasi-micro-drama": {
+      "version": "1.0.0",
+      "sha256": "138a488875cce0c36e572078e9b59ede32882d66d1341704cfd07272f30ffa8a"
+    },
+    "orkestrasi-worker-paralel": {
+      "version": "1.0.0",
+      "sha256": "0bd594b8b049271e5aa3f8071fd7e3598adcee58dd1560aced3641eb440ecbab"
+    },
+    "reverse-engineering": {
+      "version": "1.0.0",
+      "sha256": "3ecafa1b09567fdf3f4c2316c3b5ab076f5f07f37db5e40a60efd4310a599126"
+    },
+    "serial-pahlawan": {
+      "version": "1.0.0",
+      "sha256": "dc86edb97643778da1bdded6cb5f4dd7606c96f9f93fa3e840689c910369bb80"
+    },
+    "standar-produksi-video": {
+      "version": "1.0.0",
+      "sha256": "7f1bb35420c08e07f69e8309d087dbcef4a13cb2afd8ad1ea10f960e3b054702"
+    },
+    "sutradara-film": {
+      "version": "1.0.0",
+      "sha256": "cafcba7fb272d0651ca50cf5034f583270c60656ff208fdb15e440946a4eb6a4"
+    },
+    "tempur-sinematik": {
+      "version": "1.0.0",
+      "sha256": "a1a4849ac653ac989973800f880cf64b226d57c806bf3a85321df28da38e6fd0"
+    }
+  }
+}

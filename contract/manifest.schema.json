@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gasmelon/contract/manifest.schema.json",
+  "title": "Manifest produksi gasmelon",
+  "type": "object",
+  "required": ["project", "assets", "clips"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["title", "format"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "format": {
+          "type": "object",
+          "required": ["aspect_ratio", "clip_duration_sec"],
+          "properties": {
+            "aspect_ratio": {"type": "string"},
+            "clip_duration_sec": {"type": "number", "exclusiveMinimum": 0},
+            "language": {"type": "string"}
+          }
+        },
+        "dialogue_gate_5pintu": {"type": "boolean"},
+        "tempur_dialog_gate": {"type": "boolean"},
+        "ensemble_gate": {"type": "boolean"},
+        "continuity_gate": {"type": "boolean"},
+        "character_lock_gate": {"type": "boolean"}
+      }
+    },
+    "assets": {"type": "object"},
+    "clips": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "#/$defs/clip"}
+    },
+    "joins": {"type": "array"}
+  },
+  "$defs": {
+    "distance": {"type": "string", "enum": ["J0", "J1", "J2", "J3", "J4"]},
+    "dialogueDistance": {"type": "string", "enum": ["J3", "J4"]},
+    "dialogueLine": {
+      "type": "object",
+      "required": ["line_id", "speaker_id", "text"],
+      "properties": {
+        "line_id": {"type": "string"},
+        "speaker_id": {"type": "string"},
+        "text": {"type": "string", "minLength": 1},
+        "distance": {"$ref": "#/$defs/dialogueDistance"},
+        "start_sec": {"type": "number", "minimum": 0},
+        "end_sec": {"type": "number", "minimum": 0}
+      }
+    },
+    "beat": {
+      "type": "object",
+      "properties": {
+        "beat_id": {"type": "string"},
+        "distance": {"$ref": "#/$defs/distance"},
+        "dialogue": {
+          "type": "array", "maxItems": 2,
+          "items": {"$ref": "#/$defs/dialogueLine"}
+        }
+      }
+    },
+    "clip": {
+      "type": "object",
+      "required": ["clip_id", "duration_sec"],
+      "properties": {
+        "clip_id": {"type": "string", "minLength": 1},
+        "duration_sec": {"type": "number", "exclusiveMinimum": 0},
+        "depends_on": {"type": "array", "items": {"type": "string"}},
+        "combat_distance": {
+          "type": "object",
+          "properties": {
+            "in": {"$ref": "#/$defs/distance"},
+            "out": {"$ref": "#/$defs/distance"},
+            "dialogue": {"$ref": "#/$defs/dialogueDistance"}
+          }
+        },
+        "beats": {"type": "array", "items": {"$ref": "#/$defs/beat"}}
+      }
+    }
+  }
+}
