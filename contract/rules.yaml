@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.15.0"
+version: "1.16.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -11,9 +11,15 @@ quota:
   still_counts: false
   max_retakes_per_scene: 2
 dialogue:
-  # Matriks per genre (sumber: narasi-micro-drama). Angka datar
-  # "maks 2 baris, <=8 kata" hanya berlaku serial/tempur.
-  max_lines_per_clip: 2
+  # Anggaran timing 10 dtk (kalibrasi pilot folklore Omni Flash
+  # 2026-12-20, 3 baris tersampaikan utuh): bukan angka kaku.
+  # 3 baris pendek <=8 kata sah bila estimator+reaksi muat jendela;
+  # serial/tempur tetap maks 2 baris.
+  max_lines_per_clip: 3
+  three_line_max_words_per_line: 8
+  inter_line_breath_sec: 0.2
+  face_to_face_required: true
+  delivery_rates_syllables_per_sec: {pelan: 4.2, berbisik: 4.4, deadpan: 5.2, emosional: 5.9, narasi: 5.6, tegas: 6.4, normal: 6.0, teriak: 6.2, cepat: 7.0}
   serial_max_words_per_line: 8
   combat_max_words_per_line: 8
   combat_max_estimate_sec: 2.0
@@ -240,7 +246,7 @@ realism:
      "negative_lock (daftar lama, non-kosong)"]
   camera_language_enum: ["hp_saksi", "dokumenter", "film"]
   dialogue_mode_enum: ["voiceover_finishing", "native"]
-  dialogue_native_photoreal: error  # dialog keluar klip
+  dialogue_native_photoreal: error_tanpa_pengecualian_owner  # native hanya dialogue_native_owner_exception=true + anggaran timing lolos
   model_tier_enum: ["lite", "omni"]
   credit_budget: "bilangan bulat >=0, batas kredit tertulis"
   scale_anchor: "angka >0 atau string; clips[].scale_anchor wajib sama persis antar-klip; subjek raksasa wajib perbandingan tubuh berbatas (mis. petani utuh <= lengan bawah raksasa) — frasa bebas tanpa batas tubuh = error (still-keyframe-storyboard Bagian 6)"

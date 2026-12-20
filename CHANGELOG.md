@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.16.0 — 2026-12-20
+
+- Anggaran timing dialog penuh 10 detik menggantikan batas kaku
+  2 baris: 3 baris pendek ≤8 kata sah bila estimator+0,3 dtk
+  reaksi muat jendela berurutan (kalibrasi pilot folklore Omni
+  Flash 10,03 dtk, 19 kata/40 suku kata tersampaikan utuh);
+  rate tegas 6,4 dan emosional 5,9 suku kata/detik, jeda elipsis
+  satu kesatuan 0,4 dtk; face-to-face wajib checker; dialog
+  menimpa kontak dan 3 baris kepanjangan ditolak (tes baru
+  `test_dialog_timing_gate.py`).
+- Pengecualian dialog native fotorealistik berkeputusan owner
+  (`dialogue_native_owner_exception`) + anggaran timing lolos.
+- Contoh folklore = adegan pilot Mbah Wiryo/Pak Karso/Bu Karso
+  3 baris terkalibrasi lolos checker.
+- Pelajaran agent tidak mengimplementasikan repo + gerbang
+  pra-generate diperkeras di README/AGENTS.
+
 ## 1.15.0 — 2026-12-20
 
 SKILL STILL/KEYFRAME/STORYBOARD (vonis pemilik atas keyframe

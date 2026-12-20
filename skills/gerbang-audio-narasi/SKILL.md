@@ -207,3 +207,14 @@ Dua mode ambang di bawah tidak boleh dicampur.
   antrean vonis telinga pemilik per batch (lihat
   `narasi-micro-drama`); ambiguitas tidak diselesaikan dengan
   menaikkan volume.
+
+## Dialog native 3 baris terkalibrasi (2026-12-20)
+
+Pilot folklore Omni Flash membuktikan 3 baris pendek Bahasa
+Indonesia (teriak/tegas/emosional) tersampaikan utuh dalam
+10,03 dtk bila jendelanya dialokasikan proporsional suku kata
+dan pembicara face-to-face menghadap lawan bicara. QC jalur
+native memeriksa: tiap baris utuh sesuai teks terkunci, urutan
+pembicara benar, pengucapan jelas, jeda napas antarbaris
+terdengar, ambience ter-duck di bawah dialog. Anggaran timing
+dan rate milik `kompilator-narasi-prompt` Bagian 4.

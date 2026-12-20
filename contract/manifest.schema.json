@@ -334,9 +334,13 @@
      },
      "description": "Imperfection terkendali 1-2 per frame, diulang antar-klip; wajib non-kosong pada mode fotorealistik."
     },
+    "dialogue_native_owner_exception": {
+     "type": "boolean",
+     "description": "Keputusan tertulis pemilik memakai dialog native fotorealistik; wajib true bila dialogue_mode=native pada realism_mode fotorealistik."
+    },
     "dialogue_mode": {
      "$ref": "#/$defs/dialogueMode",
-     "description": "Mode fotorealistik wajib voiceover_finishing; native ditolak checker."
+     "description": "Mode fotorealistik baku voiceover_finishing; native hanya dengan dialogue_native_owner_exception=true + anggaran timing dialog lolos checker (kalibrasi pilot 2026-12-20)."
     },
     "model_tier": {
      "$ref": "#/$defs/modelTier",
@@ -550,6 +554,20 @@
     "end_sec": {
      "type": "number",
      "minimum": 0
+    },
+    "face_to_face": {
+     "type": "boolean",
+     "description": "Wajib true episode baru: pembicara menghadap lawan bicara, eyeline ke target hadir, non-pembicara mulut tertutup bereaksi."
+    },
+    "eyeline": {
+     "type": "string",
+     "minLength": 1
+    },
+    "target_id": {
+     "type": "string"
+    },
+    "target_visible": {
+     "type": "boolean"
     }
    }
   },

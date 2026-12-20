@@ -43,8 +43,9 @@ description: "Standar umum produksi video AI (lapis 4 presedensi AGENTS.md Bagia
   dan variannya, one-liner generik dilarang, tempur bercerita
   diimbangi dialog agar alur dipahami). Dokumen ini hanya merujuk
   ringkas. Angka dialog per genre: matriks `AGENTS.md` Gerbang mutlak + `contract/rules.yaml`
-  (serial ≤8 kata/baris maks 2 baris/klip; micro-drama 6–9
-  kata/baris maks 2 baris/klip; tempur ≤8 kata/baris di jeda napas;
+  (serial ≤8 kata/baris maks 2 baris/klip; adegan dialog non-tempur
+  maks 3 baris pendek ≤8 kata dalam anggaran timing 10 dtk
+  kompilator; tempur ≤8 kata/baris di jeda napas;
   Jalur A narasi ≤5 kata/baris maks 1 baris/scene).
 - **Larangan mutlak:** substitusi slideshow untuk video generate;
   mengulang generate yang ditolak 403/kuota pada giliran yang sama

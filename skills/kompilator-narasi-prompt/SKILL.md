@@ -137,8 +137,8 @@ kewenangan ini sebelum menulis aksi.
 - Satu baris satu `speaker_id` tokoh terdaftar yang hadir di
   `asset_refs` klip; non-pembicara tercatat dan dirender
   "mouth closed and still" (aturan berlaku, lihat presedensi AGENTS).
-- Maks **2 baris per klip** (error episode baru); klip tempur
-  1–2 **baris pendek** = maks 8 kata dan estimasi maks 2,0 dtk.
+- Klip tempur 1–2 **baris pendek** = maks 8 kata dan estimasi
+  maks 2,0 dtk.
   Baris 9–12 kata hanya klip dialog non-kontak, jendela ≥2,4 dtk;
   >12 kata ditolak episode baru. Dialog hanya di jeda napas:
   jendela baris tidak boleh menimpa `contact_at_sec` ±0,2 dtk
@@ -146,18 +146,40 @@ kewenangan ini sebelum menulis aksi.
   `tempur-sinematik` Bagian 1).
 - `delivery` episode baru wajib **satu enum tertutup**: `pelan`
   4,2; `berbisik` 4,4; `deadpan` 5,2 (kualitas suara datar saja,
-  bukan template dialog); `emosional` 5,4; `narasi` 5,6; `tegas`
-  5,8; `normal` 6,0; `teriak` 6,2; `cepat` 7,0 suku kata/detik.
+  bukan template dialog); `emosional` 5,9; `narasi` 5,6; `tegas`
+  6,4; `normal` 6,0; `teriak` 6,2; `cepat` 7,0 suku kata/detik.
   Di luar enum = error (kata bebas seperti "tidak cepat" tidak
   sah). Estimasi `tools/estimate_speech.py`: suku kata Bahasa
   Indonesia (diftong ai/au/ei/oi menyatu) / rate + jeda tanda
   baca internal + napas. **Jendela dialog episode baru =
   estimasi + 0,3 dtk reaksi**; melebihi jendela = checker merah:
   **pendekkan baris, jangan percepat delivery**.
-- Rate itu hipotesis kerja. Kalibrasi wajib dari transkrip pilot
-  generator sendiri; perbarui `DELIVERY_RATES` di
-  `tools/manifest_lib.py` beserta tanggal buktinya, bukan menyalin
-  angka vendor lain.
+- **Anggaran timing dialog penuh 10 detik** (kalibrasi bukti pilot
+  folklore Omni Flash 2026-12-20: 3 baris, 19 kata, 40 suku kata,
+  tersampaikan utuh dalam 10,03 dtk): batas bukan angka kaku
+  2 baris. **3 baris pendek (≤8 kata/baris) sah** bila tiap baris
+  estimator + 0,3 dtk reaksi muat jendelanya dan totalnya muat
+  10 dtk sesudah hook aksi; >3 baris atau 3 baris kepanjangan
+  ditolak checker. Alokasi baku adegan dialog: hook aksi ±1 dtk,
+  lalu jendela baris berurutan proporsional suku kata (pilot:
+  1,0–3,5 teriak 10 suku kata; 3,5–6,7 tegas 16; 6,7–10,0
+  emosional 14), reaksi 0,3 dtk di dalam jendela adalah jeda
+  napas antarbaris, jendela tidak tumpang tindih dan tidak
+  menimpa kontak ±0,2 dtk. Tempur/serial tetap 1–2 baris pendek.
+- **Face-to-face wajib** (`face_to_face: true`, checker episode
+  baru): pembicara menghadap lawan bicara — wajah, badan, dan
+  eyeline ke target yang hadir terlihat; non-pembicara mulut
+  tertutup dan bereaksi; arah hadap/tatap konsisten antarbaris,
+  tidak bicara ke kamera kecuali beat memang memerintahkan.
+- Rate terkalibrasi bukti pilot 2026-12-20: `teriak` 6,2
+  terkonfirmasi, `tegas` 6,4, `emosional` 5,9 suku kata/detik;
+  jeda elipsis satu kesatuan 0,4 dtk (bukan per titik), jeda
+  kalimat internal 0,25 dtk. Pengucapan Bahasa Indonesia wajib
+  jelas per kata; tidak muat = pendekkan baris, jangan percepat
+  delivery melewati rate enum.
+- Rate selain tiga terkalibrasi di atas tetap hipotesis kerja;
+  kalibrasi berikutnya dari transkrip pilot generator sendiri,
+  perbarui `DELIVERY_RATES` beserta tanggal buktinya.
 
 ## 5. Shot grammar klip 10 detik
 
@@ -194,7 +216,7 @@ enum; field WAJIB-GATE kosong pada episode baru; satuan bukan
 10 detik; pembicara tak terdaftar/bukan tokoh/absen dari klip;
 dialog di level klip; frasa terlarang pemilik; estimasi + 0,3 dtk
 reaksi melebihi jendela (episode baru); baris tempur >8 kata/
->2,0 dtk; dialog menimpa kontak ±0,2 dtk; >2 baris per klip;
+>2,0 dtk; dialog menimpa kontak ±0,2 dtk; >3 baris per klip atau 3 baris >8 kata/baris; face_to_face bukan true;
 aset tak terdaftar; rantai state putus mengikuti `depends_on`;
 properti teleport; prompt render melebihi `max_prompt_chars`;
 rasio tempur bercerita jebol; carrier/combat_evidence tidak sah.

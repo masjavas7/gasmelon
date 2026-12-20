@@ -56,6 +56,19 @@ agent WAJIB:
    `generate_mode: image_to_video`, satu shot, satu gerakan
    utama, bahasa kamera nyata.
 
+Gerbang pra-generate (koreksi 2026-12-20, agent sempat melewati
+gerbang repo sendiri): sebelum bakar kredit apa pun agent WAJIB
+(a) membaca skill relevan tugasnya — narasi/dialog:
+`narasi-micro-drama` + `kompilator-narasi-prompt` +
+`gerbang-audio-narasi`; still: `still-keyframe-storyboard`;
+realisme: `realisme-sinematik` — (b) menyusun manifest dan
+menjalankan checker + estimator dialog sampai hijau, (c) prompt
+hanya dari compiler/manifest lolos, prosa bebas dilarang untuk
+klip berdialog/fotorealistik, (d) mencatat bukti preflight
+(perintah checker + hasil) sebelum generate. Checker merah =
+generate dilarang. Pelajaran:
+`docs/PELAJARAN-2026-12-20-AGENT-TIDAK-MENGIMPLEMENTASIKAN-REPO.md`.
+
 DILARANG KERAS: text-to-video murni klip tokoh fotorealistik;
 generate sebelum prompt+bahan siap; membakar kuota coba-coba
 tanpa gate; mengakali penolakan checker/compiler (termasuk

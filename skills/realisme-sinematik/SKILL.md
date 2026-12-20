@@ -318,7 +318,7 @@ mode fotorealistik:
 - Bila dialog manusia memang dibutuhkan cerita, pembicara di luar
   frame atau membelakangi kamera, dan suaranya tetap jalur voiceover
   finishing — bukan bibir generate yang mengejar kata.
-- Pengecualian dialog native hanya keputusan tertulis pemilik per
+- Pengecualian dialog native hanya keputusan tertulis pemilik per klip/proyek (`dialogue_native_owner_exception: true`) + anggaran timing dialog kompilator lolos checker + face-to-face; bukti pilot folklore 2026-12-20 3 baris utuh 10,03 dtk. Keputusan tertulis pemilik per
   proyek dengan risiko terlihat-AI dicatat; pengecualian itu tidak
   mengubah jalur baku skill ini.
 

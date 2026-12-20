@@ -178,6 +178,7 @@
               "target_id": "C01",
               "target_visible": true,
               "eyeline": "ke rival ungu",
+              "face_to_face": true,
               "effect": "menegaskan taruhan energi sebelum benturan"
             }
           ]

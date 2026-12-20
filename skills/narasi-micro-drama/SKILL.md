@@ -723,3 +723,17 @@ meledak; (3) baris kunci ber-subteks: yang dikatakan tidak
 sama persis dengan yang dimaksud. Delivery dibedakan per
 tokoh di voice bible; register deklarasi seragam untuk semua
 tokoh adalah cacat naskah. Ditegakkan `dialogue_alive_gate`.
+
+## Anggaran timing dialog 10 detik (2026-12-20)
+
+Bukti pilot folklore Omni Flash: 3 baris pendek (19 kata, 40 suku
+kata) tersampaikan utuh dalam 10,03 dtk. Aturan baris dialog
+bukan angka kaku: 3 baris ≤8 kata/baris sah bila estimator
+kompilator + 0,3 dtk reaksi muat jendela berurutan sesudah hook
+aksi, tidak menimpa kontak, face-to-face menghadap lawan bicara
+dengan eyeline ke target, non-pembicara mulut tertutup bereaksi.
+Detail angka dan rate terkalibrasi (teriak 6,2; tegas 6,4;
+emosional 5,9 suku kata/detik) milik `kompilator-narasi-prompt`
+Bagian 4 — skill ini tidak menyalin angka berbeda. Micro-drama
+tetap baku 2 baris/klip kecuali adegan dialog 3 baris pendek
+yang lolos anggaran timing checker.

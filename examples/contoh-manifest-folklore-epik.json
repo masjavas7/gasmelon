@@ -1,9 +1,9 @@
 {
   "project": {
-    "title": "Penjaga Pematang — Folklore Epik (contoh kepatuhan penuh)",
+    "title": "Mbah Wiryo Penjaga Sawah — Folklore Epik (contoh pilot dialog 10 detik terkalibrasi 2026-12-20)",
     "cinema_director_gate": true,
     "dialogue_gate_5pintu": true,
-    "tempur_dialog_gate": true,
+    "tempur_dialog_gate": false,
     "format": "vertikal_9_16",
     "capability": {
       "max_prompt_chars": 3800,
@@ -83,15 +83,16 @@
       "kemeja biru pudar bernoda keringat di punggung",
       "langit pagi sedikit overexposed, kabut tidak merata"
     ],
-    "dialogue_mode": "voiceover_finishing",
+    "dialogue_mode": "native",
     "model_tier": "lite",
     "credit_budget": 44,
-    "scale_anchor": "petani utuh <= lengan bawah raksasa, setinggi mata kaki raksasa; satu kaki raksasa melintasi beberapa petak, pematang lebih sempit dari telapak kaki raksasa; gubuk setinggi mata kaki raksasa, kepala setinggi pucuk kelapa"
+    "scale_anchor": "petani utuh <= lengan bawah raksasa, setinggi mata kaki raksasa; satu kaki raksasa melintasi beberapa petak, pematang lebih sempit dari telapak kaki raksasa; gubuk setinggi mata kaki raksasa, kepala setinggi pucuk kelapa",
+    "dialogue_native_owner_exception": true
   },
   "assets": {
     "C01": {
       "type": "character",
-      "name": "Penjaga Pematang",
+      "name": "Mbah Wiryo",
       "reference_role": "hero",
       "do_not_inherit": [],
       "passport": "Laki-laki Indonesia 45 tahun berskala raksasa, kemeja biru pudar, handuk kecil di bahu, uban pelipis kiri, kulit belang matahari",
@@ -123,11 +124,11 @@
     },
     "C02": {
       "type": "character",
-      "name": "Petani Pembanding",
+      "name": "Pak Karso",
       "reference_role": "support",
       "do_not_inherit": [],
       "passport": "Petani Indonesia biasa bertopi caping membawa keranjang bibit, manusia normal pembanding skala raksasa",
-      "voice_passport": "Suara petani biasa, jarang bicara",
+      "voice_passport": "Suara petani tua biasa berteriak ke atas, jelas, tanpa aksen karikatur",
       "action_signature": "Berdiri di pematang sempit menatap ke atas, keranjang bibit di tangan",
       "ip_status": "orisinal",
       "reference_file": "referensi/tokoh-pendamping.webp",
@@ -141,6 +142,27 @@
           "keranjang bibit di tangan"
         ]
       }
+    },
+    "C03": {
+      "type": "character",
+      "name": "Bu Karso",
+      "reference_role": "support",
+      "do_not_inherit": [],
+      "passport": "Istri petani Indonesia biasa berkebaya dan kerudung membawa tampah, manusia normal pembanding skala raksasa",
+      "voice_passport": "Suara perempuan tua biasa takjub pelan, jelas",
+      "action_signature": "Berdiri di samping suami menatap ke atas, tampah di tangan, memegang lengan suami",
+      "ip_status": "orisinal",
+      "reference_file": "referensi/tokoh-pendamping.webp",
+      "sha256": "444aed0551ce3072725e091a1dc8cc090e82af903eedeeb5712cd475774232ab",
+      "human_design": {
+        "umur": "48 tahun",
+        "wajah": "wajah perempuan Indonesia biasa, kulit belang matahari",
+        "pakaian_terkunci": "kebaya lusuh, kerudung, kain batik, kaki telanjang berlumpur",
+        "ciri_stabil": [
+          "kerudung",
+          "tampah di tangan"
+        ]
+      }
     }
   },
   "clips": [
@@ -148,146 +170,178 @@
       "clip_id": "C01",
       "duration_sec": 10,
       "function": "hook",
-      "mode": "duel",
+      "mode": "dialog",
       "asset_refs": [
         "C01",
         "S01",
-        "C02"
+        "C02",
+        "C03"
       ],
       "depends_on": [],
       "status": "planned",
       "attempts": [],
-      "cut_policy": "cut_on_impact",
+      "cut_policy": "continuous",
       "transition": "match_impact",
-      "causal_link": "Pintu sawah didobrak bayangan, oleh karena itu Penjaga Pematang menangkis sergapan pertama tetapi saluran air tertutup lumpur.",
+      "causal_link": "Langkah mantap Mbah Wiryo mengguncang pematang, oleh karena itu Pak Karso menegur dan Mbah Wiryo menegaskan dirinya penjaga sawah.",
       "depth_layers": {
-        "foreground": "Siluet daun pisang basah buram di sisi kiri frame",
-        "midground": "Penjaga Pematang menangkis serangan pertama di tengah sawah berkabut",
-        "background": "Kabut fajar biru dingin turun dari gunung di belakang"
+        "foreground": "Petak sawah kecil bersih tanpa daun raksasa dekat kamera",
+        "midground": "Mbah Wiryo tegak mantap, Pak dan Bu Karso sangat kecil di dekat kakinya mendongak",
+        "background": "Kampung berkabut dengan masjid bermenara, kelapa, gunung pagi"
       },
       "screen_direction": "left_to_right",
       "color_mood": "act1_cold_mist",
       "continuity": {
-        "first_frame_ref": "establishing sawah berkabut",
-        "cause_effect": "Pintu didobrak -> Penjaga Pematang menangkis serangan pertama -> saluran air tertutup lumpur",
+        "first_frame_ref": "keyframe pilot folklore mesin Muse",
+        "cause_effect": "Langkah mantap -> teguran petani -> jawaban penjaga -> istri mengenali Mbah Wiryo",
         "screen_direction": "left_to_right"
       },
-      "combat_evidence": {
-        "beat_id": "b2",
-        "at_sec": 5.5
-      },
-      "resistance": {
-        "type": "longsor",
-        "level": "medium",
-        "hero_counter": "Menahan longsor dan mengalihkan lumpur ke parit kosong",
-        "near_win": "Longsor pertama tertahan sebelum lumpur mencapai saluran utama",
-        "enemy_cost": "Telapak tangan lecet dan pematang terbelah sebagian",
-        "hero_dignity": "Tetap berdiri tenang melindungi pematang sawah desa tanpa panik"
-      },
       "story": {
-        "new_info": "Saluran air tertutup lumpur sehingga sawah terancam kering.",
-        "carrier": "d1",
-        "consequence": "Penjaga Pematang menahan longsor dengan tangannya sendiri."
+        "new_info": "Raksasa yang ditakuti adalah Mbah Wiryo penjaga sawah.",
+        "carrier": "d2",
+        "consequence": "Pak dan Bu Karso berhenti takut dan mengenali pelindung desa."
       },
       "state_in": {
         "zone": "sawah",
-        "saluran": "terbuka"
+        "kepercayaan": "takut"
       },
       "state_out": {
         "zone": "sawah",
-        "saluran": "tertutup"
+        "kepercayaan": "mengenali penjaga"
       },
       "beats": [
         {
           "id": "b1",
           "start_sec": 0.0,
           "end_sec": 3.5,
-          "function": "setup",
+          "function": "hook+teguran",
           "framing": "wide",
-          "camera": "slow dolly push-in on 35mm lens, scale reference farmers tiny below",
-          "action": "Penjaga Pematang melangkah perlahan di pematang saat kabut menyapu sawah",
-          "scale_pct": 40,
+          "camera": "handheld witness 35mm, getaran tanah kecil saat kaki mendarat",
+          "action": "Mbah Wiryo melangkah mantap berfigur raksasa melintasi petak kecil, lumpur dan air menyiprat, kabut terbelah, burung beterbangan; Pak Karso mendongak menghadap raksasa dan berteriak, Bu Karso memegang lengannya",
+          "scale_pct": 45,
           "exchanges": 0,
           "contact_at_sec": [],
           "physical_facts": [
-            "kabut tipis tidak merata di atas air sawah",
-            "riak kecil mulai di sekitar kaki raksasa",
-            "daun padi foreground buram bergoyang pelan"
+            "angin menggerakkan kemeja dan handuk raksasa",
+            "riak air menyebar dari injakan kaki",
+            "kelapa jauh di bawah bergoyang"
           ],
           "sound": [
-            "angin fajar dan desau angin sawah"
+            "angin pagi, burung beterbangan, langkah berat berlumpur"
           ],
           "dialogue": [
             {
               "line_id": "d1",
-              "speaker_id": "C01",
-              "text": "Sawah ini kujaga.",
+              "speaker_id": "C02",
+              "text": "Mbah! Sawah kami jangan diinjak!",
               "language": "id",
-              "delivery": "normal",
-              "start_sec": 0.6,
-              "end_sec": 3.0,
-              "non_speakers": [],
-              "trigger": "longsor turun",
+              "delivery": "teriak",
+              "start_sec": 1.0,
+              "end_sec": 3.5,
+              "non_speakers": [
+                "C01",
+                "C03"
+              ],
+              "trigger": "kaki raksasa mendarat dekat petak mereka",
               "target_id": "C01",
               "target_visible": true,
-              "eyeline": "ke lereng kiri",
-              "effect": "menegaskan janji perlindungan sebelum longsor"
+              "eyeline": "mendongak ke wajah Mbah Wiryo",
+              "face_to_face": true,
+              "effect": "menghentikan langkah raksasa dan membuka konflik"
             }
           ]
         },
         {
           "id": "b2",
           "start_sec": 3.5,
-          "end_sec": 7.0,
-          "function": "clash",
-          "framing": "medium-wide",
-          "camera": "45-degree orbital arc preserving 180-degree axis",
-          "action": "Penjaga Pematang menahan longsor dengan telapak tangan raksasanya, lumpur mengalir di sela jari",
-          "scale_pct": 42,
-          "exchanges": 1,
-          "contact_at_sec": [
-            5.5
-          ],
-          "physical_facts": [
-            "percikan lumpur sawah",
-            "gubuk bambu bergetar",
-            "pematang tanah bergetar"
-          ],
-          "sound": [
-            "gemuruh lumpur dan air sawah"
-          ],
-          "dialogue": []
-        },
-        {
-          "id": "b3",
-          "start_sec": 7.0,
-          "end_sec": 10.0,
-          "function": "cliff",
-          "framing": "close-up",
-          "camera": "locked tripod medium shot, wajah manusia raksasa terbaca tanpa close-up paksa",
-          "action": "Penjaga Pematang menunduk menatap petani kecil di pematang, napas pelan",
-          "scale_pct": 75,
+          "end_sec": 6.7,
+          "function": "jawaban penjaga",
+          "framing": "wide",
+          "camera": "handheld witness pelan, sumbu tatap raksasa-petani terjaga",
+          "action": "Mbah Wiryo berhenti, menunduk menghadap Pak dan Bu Karso face-to-face, menjawab tegas suara dalam bergema alami; kedua petani mulut tertutup mendengarkan",
+          "scale_pct": 45,
           "exchanges": 0,
           "contact_at_sec": [],
           "physical_facts": [
-            "lumpur berhenti mengalir",
-            "keringat di dahi dan leher",
-            "bayangan panjang di air sawah"
+            "kabut mengalir di sekitar mata kaki raksasa",
+            "air petak masih beriak",
+            "kampung dan masjid berkabut di latar"
           ],
           "sound": [
-            "gemuruh lumpur berhenti mendadak"
+            "suara dalam raksasa, angin sawah"
           ],
-          "dialogue": []
+          "dialogue": [
+            {
+              "line_id": "d2",
+              "speaker_id": "C01",
+              "text": "Aku tidak merusak. Aku menjaga sawah ini.",
+              "language": "id",
+              "delivery": "tegas",
+              "start_sec": 3.5,
+              "end_sec": 6.7,
+              "non_speakers": [
+                "C02",
+                "C03"
+              ],
+              "trigger": "teguran Pak Karso",
+              "target_id": "C02",
+              "target_visible": true,
+              "eyeline": "menunduk ke wajah Pak Karso",
+              "face_to_face": true,
+              "effect": "membalik takut menjadi janji perlindungan"
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "start_sec": 6.7,
+          "end_sec": 10.0,
+          "function": "pengenalan+penutup menggantung",
+          "framing": "wide",
+          "camera": "handheld witness pelan, raksasa menoleh ke kampung dan masjid di akhir",
+          "action": "Bu Karso mendongak takjub menghadap Mbah Wiryo dan bicara emosional; Pak Karso dan raksasa mulut tertutup bereaksi, raksasa tersenyum tipis menoleh ke kampung berkabut dan masjid",
+          "scale_pct": 45,
+          "exchanges": 0,
+          "contact_at_sec": [],
+          "physical_facts": [
+            "kabut pagi mengalir masuk",
+            "burung jauh melintas",
+            "cahaya pagi di menara masjid latar"
+          ],
+          "sound": [
+            "suara takjub Bu Karso, angin dan burung jauh"
+          ],
+          "dialogue": [
+            {
+              "line_id": "d3",
+              "speaker_id": "C03",
+              "text": "Kau... Mbah Wiryo yang diceritakan Bapak dulu?",
+              "language": "id",
+              "delivery": "emosional",
+              "start_sec": 6.7,
+              "end_sec": 10.0,
+              "non_speakers": [
+                "C01",
+                "C02"
+              ],
+              "trigger": "jawaban raksasa menjaga sawah",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "mendongak ke wajah Mbah Wiryo",
+              "face_to_face": true,
+              "effect": "pengenalan membuka pertanyaan episode berikut"
+            }
+          ]
         }
       ],
       "generate_mode": "image_to_video",
-      "motion_utama": "Satu langkah lambat bermassa, berat badan berpindah bertahap di pematang",
+      "motion_utama": "Satu langkah mantap berfigur raksasa lalu berhenti menghadap dua petani kecil, alam bereaksi angin kabut riak burung",
       "first_frame": {
-        "prompt": "Laki-laki Indonesia biasa berskala raksasa melintasi petak-petak sawah kecil pagi hari, satu kaki melintasi beberapa petak, pematang garis tipis; petani sangat kecil setinggi mata kaki raksasa menatap ke atas; gubuk setinggi mata kaki, kelapa pembanding skala; tanpa foreground daun besar dekat kamera",
+        "prompt": "Laki-laki Indonesia biasa berskala raksasa tegak mantap di sawah pagi, dua petani sangat kecil setinggi mata kaki mendongak face-to-face di dekat kakinya, gubuk setinggi mata kaki, kampung berkabut dengan masjid di latar, petak kecil papan catur, tanpa foreground daun besar dekat kamera",
         "status": "approved",
         "asset_refs": [
           "C01",
-          "C02"
+          "C02",
+          "C03"
         ],
         "keyframe_file": "referensi/tokoh-utama.webp",
         "approved_by": "contoh-placeholder (bukan owner; persetujuan mata owner asli wajib sebelum generate)",

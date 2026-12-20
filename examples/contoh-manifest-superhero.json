@@ -208,6 +208,7 @@
               "target_id": "C01",
               "target_visible": true,
               "eyeline": "ke supervillain",
+              "face_to_face": true,
               "effect": "menegaskan keberanian orang biasa sebelum benturan"
             }
           ]

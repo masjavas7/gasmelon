@@ -1,6 +1,6 @@
 # gasmelon
 
-Paket skill dan tools produksi film untuk agent (versi 1.15.0,
+Paket skill dan tools produksi film untuk agent (versi 1.16.0,
 22 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
 lebih dulu, lalu memasang skill dengan satu perintah.
 
@@ -53,6 +53,19 @@ sebelum generate pertama:
 4. Baru generate, dan hanya image-to-video
    (`generate_mode: image_to_video`) dengan gerakan kamera
    ringan untuk klip tokoh fotorealistik.
+
+Gerbang pra-generate (koreksi 2026-12-20, agent sempat melewati
+gerbang repo sendiri): sebelum bakar kredit apa pun agent WAJIB
+(a) membaca skill relevan tugasnya — narasi/dialog:
+`narasi-micro-drama` + `kompilator-narasi-prompt` +
+`gerbang-audio-narasi`; still: `still-keyframe-storyboard`;
+realisme: `realisme-sinematik` — (b) menyusun manifest dan
+menjalankan checker + estimator dialog sampai hijau, (c) prompt
+hanya dari compiler/manifest lolos, prosa bebas dilarang untuk
+klip berdialog/fotorealistik, (d) mencatat bukti preflight
+(perintah checker + hasil) sebelum generate. Checker merah =
+generate dilarang. Pelajaran:
+`docs/PELAJARAN-2026-12-20-AGENT-TIDAK-MENGIMPLEMENTASIKAN-REPO.md`.
 
 DILARANG: text-to-video murni untuk klip tokoh fotorealistik;
 generate sebelum prompt dan bahan siap; membakar kuota untuk

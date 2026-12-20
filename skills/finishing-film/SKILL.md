@@ -31,6 +31,14 @@ Sonilo video-to-music, MUSICAWORLD, chatmonteur).
 
 ## Voiceover mode realisme (jalur dialog baku fotorealistik)
 
+Pengecualian terkalibrasi 2026-12-20: dialog native fotorealistik
+sah hanya dengan keputusan tertulis pemilik
+(`dialogue_native_owner_exception: true`) DAN anggaran timing
+kompilator lolos checker (maks 3 baris pendek, face-to-face,
+estimator+reaksi muat 10 dtk) — bukti pilot folklore Omni Flash
+3 baris tersampaikan utuh. Tanpa keduanya, jalur baku tetap
+voiceover finishing di bawah.
+
 Untuk proyek `realism_mode: fotorealistik` (`realisme-sinematik`
 Bagian 7), jalur dialog bakunya **voiceover off-screen di finishing**,
 bukan dialog native di dalam klip: narasi/dialog direkam atau

@@ -228,13 +228,15 @@ STYLE_CUT = ("cut on impact", "rapid cuts", "cut every", "potong pada dampak",
 STYLE_CUT_QUALIFIER = ("cut_policy", "only where ordered",
                        "sesuai cut_policy")
 
-# Suku kata per detik per jenis delivery. Angka awal hipotesis kerja;
-# wajib dikalibrasi dari transkrip pilot generator sendiri.
+# Suku kata per detik per jenis delivery. Kalibrasi bukti pilot
+# folklore Omni Flash 2026-12-20 (owner: 3 baris tersampaikan utuh
+# dalam 10,03 dtk): teriak 6,2 terkonfirmasi, tegas 5,8->6,4,
+# emosional 5,4->5,9. Rate lain tetap hipotesis kerja.
 # Enum tertutup delivery dialog episode baru. "deadpan" di sini hanya
 # kualitas suara datar, BUKAN template dialog (dilarang pemilik).
 DELIVERY_RATES = {
-    "pelan": 4.2, "berbisik": 4.4, "deadpan": 5.2, "emosional": 5.4,
-    "narasi": 5.6, "tegas": 5.8, "normal": 6.0, "teriak": 6.2,
+    "pelan": 4.2, "berbisik": 4.4, "deadpan": 5.2, "emosional": 5.9,
+    "narasi": 5.6, "tegas": 6.4, "normal": 6.0, "teriak": 6.2,
     "cepat": 7.0,
 }
 # Alias lama hanya untuk estimator manifest lama, bukan enum sah.
@@ -242,7 +244,8 @@ DELIVERY_ALIASES = {"lambat": "pelan"}
 DEFAULT_RATE = 6.0
 BREATH_SEC = 0.1
 PAUSE_SEC = {",": 0.25, ";": 0.3, ":": 0.3, "—": 0.3, "-": 0.15,
-             ".": 0.4, "!": 0.4, "?": 0.4}
+             ".": 0.25, "!": 0.4, "?": 0.4}
+ELLIPSIS_PAUSE_SEC = 0.4  # satu elipsis = satu jeda, bukan per titik
 
 
 def load_manifest(path):
@@ -296,8 +299,9 @@ def estimate_speech(text, delivery="normal"):
     syllables = count_syllables_id(text)
     words = len(re.findall(r"\S+", text))
     # Tanda baca penutup kalimat tidak menambah durasi ucap baris ini.
-    pause = sum(PAUSE_SEC.get(ch, 0.0) for ch in text.rstrip(".!?"))
-    pause += 0.6 * text.count("...")
+    pause = ELLIPSIS_PAUSE_SEC * text.count("...")
+    pause += sum(PAUSE_SEC.get(ch, 0.0)
+                 for ch in text.replace("...", " ").rstrip(".!?"))
     seconds = syllables / rate + pause + BREATH_SEC if syllables else 0.0
     return {"text": text, "delivery": delivery, "words": words,
             "syllables": syllables, "rate_syllables_per_sec": rate,
@@ -970,7 +974,8 @@ def _realism_gate(manifest, manifest_path=None, clip_ids=None,
             errors.append(f"project.{field} wajib pada mode "
                           "fotorealistik (field realisme terkunci "
                           "sebelum generate)")
-    if dialogue_mode == "native":
+    if dialogue_mode == "native" and not project.get(
+            "dialogue_native_owner_exception"):
         errors.append("project.dialogue_mode=native dilarang pada "
                       "mode fotorealistik; dialog keluar klip "
                       "lewat voiceover_finishing agar bibir/suara "
@@ -1691,6 +1696,7 @@ def check_manifest(manifest, manifest_path=None):
         total_exchanges = 0      # pertukaran tuntas (beats[].exchanges)
         clip_line_ids = []
         dialogue_windows = []  # cek kontak pasca-loop semua beat
+        dialogue_line_words = []  # anggaran timing dialog 10 dtk
         for beat in beats:
             bwhere = f"{where} beat {beat.get('id', '?')}"
             for field in ("id", "function", "framing", "camera", "action"):
@@ -1835,6 +1841,11 @@ def check_manifest(manifest, manifest_path=None):
                     if _blank(line.get("eyeline")):
                         err(f"{lwhere}: eyeline kosong; arah tatap "
                             "pembicara ke sasaran wajib tertulis")
+                    if line.get("face_to_face") is not True:
+                        err(f"{lwhere}: face_to_face wajib true; "
+                            "pembicara menghadap lawan bicara "
+                            "(wajah+badan+eyeline ke target), "
+                            "non-pembicara mulut tertutup bereaksi")
                     delivery = str(line.get("delivery", "")).strip().lower()
                     if delivery not in DELIVERY_RATES:
                         err(f"{lwhere}: delivery {line.get('delivery')!r} "
@@ -1901,6 +1912,7 @@ def check_manifest(manifest, manifest_path=None):
                                 "melebihi maks 3 kata (dialog bergerak)")
                         if line_kind != "bark":
                             dialogue_windows.append((lwhere, ls, le))
+                            dialogue_line_words.append(words)
                 if project.get("tempo_gate"):
                     _motions = {"mengitari", "menyerang", "menghindar",
                                 "grapple", "kejar_sejajar", "terlempar",
@@ -1942,9 +1954,26 @@ def check_manifest(manifest, manifest_path=None):
                             "kata (dialog bergerak)")
         if beats and abs(cursor - CLIP_DURATION) > 1e-9:
             err(f"{where}: timeline berakhir {cursor:g}s, harus tepat {CLIP_DURATION:g}s")
-        if dialogue_turns > 2:
-            wajib(f"{where}: {dialogue_turns} turn dialog; maks 2 baris "
-                  "per klip (tempur maupun dialog biasa)")
+        # Anggaran timing dialog 10 dtk (kalibrasi pilot folklore
+        # 2026-12-20): bukan angka kaku 2 baris. 3 baris pendek
+        # (<=8 kata/baris) sah bila estimator+reaksi muat jendelanya;
+        # >3 baris atau 3 baris kepanjangan ditolak. Tempur tetap
+        # 1-2 baris pendek (aturan baris tempur di atas).
+        if dialogue_turns > 3:
+            wajib(f"{where}: {dialogue_turns} turn dialog; maks 3 "
+                  "baris pendek per klip 10 dtk dalam anggaran "
+                  "timing terukur")
+        if dialogue_turns == 3 and dialogue_line_words and \
+                max(dialogue_line_words) > 8:
+            wajib(f"{where}: 3 baris dialog wajib pendek <=8 "
+                  f"kata/baris, dapat {dialogue_line_words}; "
+                  "pendekkan baris, jangan percepat delivery")
+        _wins = sorted(dialogue_windows, key=lambda w: w[1])
+        for (pw, ps, pe), (nw, ns, ne) in zip(_wins, _wins[1:]):
+            if ns < pe:  # reaksi 0,3s di dalam jendela = jeda napas
+                err(f"{nw}: jendela dialog {ns:g}-{ne:g}s menimpa/"
+                    f"terlalu rapat dengan {pw} {ps:g}-{pe:g}s; "
+                    "jendela wajib berurutan, reaksi 0,3s di dalamnya adalah jeda napas antarbaris")
         # Dialog vs kontak nyata: jendela baris tidak boleh menimpa
         # kontak +-0,2 dtk (episode baru; kontak dari contact_at_sec).
         if episode_baru:
@@ -2225,7 +2254,11 @@ def check_manifest(manifest, manifest_path=None):
         # Micro-drama non-tempur adalah pengecualian genre yang
         # lebih spesifik: tepat 2 baris/klip (narasi-micro-drama),
         # jadi plafonnya 2n, bukan 1,5n.
-        if combat_ratio:
+        if n < 4:
+            # Pilot/klip pendek: anggaran timing per klip yang
+            # berlaku (maks 3 baris pendek), bukan rasio episode.
+            max_lines = 3 * n
+        elif combat_ratio:
             max_lines = math.ceil(n * 4 / 3)
         elif genre == "micro_drama":
             max_lines = 2 * n
