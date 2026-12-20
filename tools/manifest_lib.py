@@ -6,7 +6,12 @@ Manifest JSON adalah sumber kebenaran; prompt final adalah hasil render,
 bukan dokumen yang diedit bebas. Hanya pustaka standar Python.
 
 Skema ringkas:
-  project: title, format{aspect_ratio, clip_duration_sec, language},
+  project: title, format (enum vertikal_9_16|horizontal_16_9|
+           persegi_1_1|bioskop_2_39_1; objek lama
+           {aspect_ratio, clip_duration_sec, language} tetap sah),
+           genre_primary/genre_secondary[] lintas genre (genre lama
+           dipetakan jadi primer), ip_status, publish_intent,
+           generate_budget, not_applicable{gate: alasan},
            capability{max_prompt_chars,...}, style_lock, negative_lock[]
   assets:  {C01|S01|P01: type, name, reference_role, do_not_inherit[],
            passport, voice_passport/action_signature (tokoh),
@@ -72,8 +77,41 @@ ASSET_TYPES = {"C": "character", "S": "location", "P": "prop"}
 CUT_POLICIES = {"continuous", "cut_on_impact"}
 TRANSITIONS = {"match_action", "match_impact", "match_object"}
 GANG_MODES = {"gang", "tempur", "keroyokan", "fight"}
+# Genre lintas genre (Fase 1 P0, 2026-12-20): 8 lama + 18 baru.
+# Paritas persis dijaga manual dengan contract/manifest.schema.json
+# ($defs/genre) dan contract/rules.yaml (genre.enum); checker belum
+# membaca kedua file itu. Tes paritas:
+# tools/tests/test_gate_p0_lintas_genre.py.
 GENRES = {"tempur", "horor_aksi", "drama", "micro_drama",
-          "edukasi", "iklan", "horor", "umum"}
+          "edukasi", "iklan", "horor", "umum",
+          "folklore_epik", "komedi_laga", "anime", "superhero",
+          "romansa", "komedi", "thriller", "kriminal", "sci_fi",
+          "fantasi", "sejarah", "perang", "musikal", "keluarga",
+          "olahraga", "dokumenter", "religi", "bela_diri"}
+# Format proyek baru (string enum) -> aspect_ratio internal.
+# Objek format lama tetap diterima apa adanya (kompatibel mundur).
+PROJECT_FORMATS = {"vertikal_9_16": "9:16",
+                   "horizontal_16_9": "16:9",
+                   "persegi_1_1": "1:1",
+                   "bioskop_2_39_1": "2.39:1"}
+# Gate IP P0: status hak + niat publikasi.
+IP_STATUSES = {"orisinal", "lisensi_dimiliki",
+               "berlisensi_tanpa_hak", "tidak_diketahui"}
+PUBLISH_INTENTS = {"monetisasi", "publikasi_nonkomersial", "internal"}
+# Gate yang boleh dinyatakan tidak berlaku secara eksplisit lewat
+# project.not_applicable{gate: alasan}. Hanya menekan PERINGATAN
+# gate-mati, tidak pernah menekan error.
+NOT_APPLICABLE_GATES = {"hero_kilat_gate", "ensemble_gate",
+                        "continuity_gate", "animatic_gate",
+                        "story_gate", "cut_gate", "transition_gate",
+                        "scale_gate", "crop_plan", "tempo_gate"}
+# Field Attention War baru saat attention_gate menyala: empat
+# pertama wajib (error), dua terakhir peringatan bila hilang.
+ATTENTION_REQUIRED_NEW = ("curiosity_gap", "reward_payoff",
+                          "comment_trigger", "distribution_pack")
+ATTENTION_WARN_NEW = ("multiplication_plan", "measurement_plan")
+# Kuota generate per instruksi pemilik (rules.yaml quota).
+DEFAULT_GENERATE_BUDGET = 6
 GENERATOR_PROFILES = {"seedance", "kling", "veo", "runway",
                       "hailuo", "wan"}
 COVERAGE_ROLES = {"master", "insert", "reaksi", "cutaway",
@@ -106,8 +144,8 @@ DEFAULT_MAX_DIALOGUE_TURNS = 12
 MAX_PROMPT_CHARS_NEW = 3800  # terukur Ep.3; episode baru wajib <= ini
 REACTION_SEC = 0.3  # jeda reaksi pendengar sesudah baris (jendela dialog)
 CONTACT_GUARD_SEC = 0.2  # dialog tidak boleh dalam +-0,2 dtk dari kontak
-ASPECT_RATIOS = {"21:9", "16:9", "4:3", "3:2", "1:1", "4:5", "3:4",
-                 "2:3", "9:16"}
+ASPECT_RATIOS = {"2.39:1", "21:9", "16:9", "4:3", "3:2", "1:1",
+                 "4:5", "3:4", "2:3", "9:16"}
 CROP_METHODS = {"center_crop", "crop", "pad", "letterbox", "none"}
 # 7 field ledger Hero Kilat per klip (skill tempur-sinematik /
 # kompilator-narasi-prompt); ditegakkan checker bila
@@ -232,7 +270,10 @@ def _render_clip_base(manifest, clip, facts_per_beat=None, ledger_line=None,
     STATE OUT bila diberikan."""
     project = manifest.get("project", {})
     fmt = project.get("format", {})
-    if not isinstance(fmt, dict):
+    if isinstance(fmt, str):
+        fmt = {"aspect_ratio": PROJECT_FORMATS.get(
+            fmt.strip().lower(), "9:16")}
+    elif not isinstance(fmt, dict):
         fmt = {}
     assets = manifest.get("assets", {})
     refs = [assets[r] for r in clip.get("asset_refs", []) if r in assets]
@@ -551,17 +592,36 @@ def check_manifest(manifest, manifest_path=None):
 
     require(project, "title", "project")
     require(project, "style_lock", "project")
-    fmt = project.get("format", {})
-    if not isinstance(fmt, dict):
-        err("project.format: bukan objek"); fmt = {}
-    require(fmt, "aspect_ratio", "project.format")
-    if fmt.get("aspect_ratio") is not None \
-            and fmt.get("aspect_ratio") not in ASPECT_RATIOS:
-        err(f"project.format.aspect_ratio {fmt.get('aspect_ratio')!r} "
-            f"di luar enum {sorted(ASPECT_RATIOS)}")
-    if fmt.get("clip_duration_sec") != CLIP_DURATION:
-        err(f"project.format.clip_duration_sec harus {CLIP_DURATION:g} "
-            f"(satuan baku pemilik), dapat {fmt.get('clip_duration_sec')!r}")
+    # Format: string enum baru ATAU objek lama (kompatibel mundur;
+    # contoh lama memakai objek dan tidak boleh jadi error baru).
+    fmt_raw = project.get("format", {})
+    if isinstance(fmt_raw, str):
+        fmt_name = fmt_raw.strip().lower()
+        if fmt_name not in PROJECT_FORMATS:
+            err(f"project.format {fmt_raw!r} di luar enum "
+                f"{sorted(PROJECT_FORMATS)} (atau objek lama "
+                "{aspect_ratio, clip_duration_sec, language})")
+            fmt = {}
+        else:
+            fmt = {"aspect_ratio": PROJECT_FORMATS[fmt_name],
+                   "clip_duration_sec": CLIP_DURATION}
+    elif isinstance(fmt_raw, dict):
+        fmt = fmt_raw
+        require(fmt, "aspect_ratio", "project.format")
+        if fmt.get("aspect_ratio") is not None \
+                and fmt.get("aspect_ratio") not in ASPECT_RATIOS:
+            err(f"project.format.aspect_ratio "
+                f"{fmt.get('aspect_ratio')!r} di luar enum "
+                f"{sorted(ASPECT_RATIOS)}")
+        if fmt.get("clip_duration_sec") != CLIP_DURATION:
+            err(f"project.format.clip_duration_sec harus "
+                f"{CLIP_DURATION:g} (satuan baku pemilik), dapat "
+                f"{fmt.get('clip_duration_sec')!r}")
+    else:
+        err("project.format: wajib string enum "
+            f"{sorted(PROJECT_FORMATS)} atau objek lama "
+            "{aspect_ratio, clip_duration_sec, language}")
+        fmt = {}
     tempur_gate = bool(project.get("tempur_dialog_gate"))
     # [DIGANTI 2026-12-19: gerbang dialog dipisah dari rasio
     # tempur] dialogue_gate_5pintu menegakkan kualitas dialog saja;
@@ -569,19 +629,186 @@ def check_manifest(manifest, manifest_path=None):
     # atau genre tempur/horor_aksi. Drama tanpa perkelahian tidak
     # lagi dipaksa rasio kontak. Field wajib kosong = error;
     # manifest lama tanpa gate = peringatan.
-    genre = str(project.get("genre") or "").strip().lower()
-    if genre and genre not in GENRES:
-        err(f"project.genre {genre!r} di luar enum {sorted(GENRES)}")
-    combat_ratio = tempur_gate or genre in ("tempur", "horor_aksi")
+    # Genre lintas genre: genre_primary + genre_secondary[].
+    # Legacy project.genre tetap diterima dan dipetakan jadi
+    # primer bila genre_primary kosong. Keduanya terisi tetapi
+    # berbeda = error (sumber kebenaran bertabrakan).
+    def _enum_norm(value, field, allowed):
+        if value is None or (isinstance(value, str)
+                              and not value.strip()):
+            return ""
+        if not isinstance(value, str):
+            err(f"{field} wajib string enum {sorted(allowed)}, "
+                f"dapat {value!r}")
+            return ""
+        norm = value.strip().lower()
+        if norm not in allowed:
+            err(f"{field} {norm!r} di luar enum {sorted(allowed)}")
+            return ""
+        return norm
+
+    legacy_genre = _enum_norm(project.get("genre"),
+                              "project.genre", GENRES)
+    genre_primary = _enum_norm(project.get("genre_primary"),
+                               "project.genre_primary", GENRES)
+    if legacy_genre and genre_primary \
+            and legacy_genre != genre_primary:
+        err(f"project.genre {legacy_genre!r} bertabrakan dengan "
+            f"project.genre_primary {genre_primary!r}; pakai satu "
+            "sumber (genre_primary) dan hapus genre lama")
+    genre = genre_primary or legacy_genre
+    genre_secondary = []
+    secondary_raw = project.get("genre_secondary")
+    if secondary_raw is not None:
+        if not isinstance(secondary_raw, list):
+            err("project.genre_secondary wajib daftar enum genre "
+                "(boleh kosong)")
+        else:
+            for item in secondary_raw:
+                norm = _enum_norm(item, "project.genre_secondary",
+                                  GENRES)
+                if norm:
+                    genre_secondary.append(norm)
+            if len(genre_secondary) != len(set(genre_secondary)):
+                err("project.genre_secondary mengandung duplikat: "
+                    f"{genre_secondary}")
+            if genre and genre in genre_secondary:
+                err(f"project.genre_secondary mengandung genre "
+                    f"primer {genre!r}; sekunder wajib genre lain")
+    genre_all = ({genre} if genre else set()) | set(genre_secondary)
+    combat_ratio = tempur_gate or bool(
+        genre_all & {"tempur", "horor_aksi"})
     gate5 = bool(project.get("dialogue_gate_5pintu")) or tempur_gate
     episode_baru = gate5
 
-    def wajib(msg):
-        """Wajib episode baru: error bila gate, peringatan bila lama."""
+    # not_applicable eksplisit: {nama_gate: alasan non-kosong}.
+    # Nama tak dikenal / alasan kosong = error. Hanya menekan
+    # peringatan gate-mati; error tidak pernah ditekan.
+    na_suppressed = set()
+    na_raw = project.get("not_applicable")
+    if na_raw is not None:
+        if not isinstance(na_raw, dict):
+            err("project.not_applicable wajib objek "
+                "{nama_gate: alasan}")
+        else:
+            for gate_name, reason in na_raw.items():
+                if gate_name not in NOT_APPLICABLE_GATES:
+                    err(f"project.not_applicable.{gate_name}: gate "
+                        f"tidak dikenal; pilih dari "
+                        f"{sorted(NOT_APPLICABLE_GATES)}")
+                elif _blank(reason) or not isinstance(reason, str):
+                    err(f"project.not_applicable.{gate_name}: alasan "
+                        "wajib string non-kosong")
+                else:
+                    na_suppressed.add(gate_name)
+
+    def warn_gate(gate_name, msg):
+        """Peringatan gate-mati; ditekan hanya oleh not_applicable."""
+        if gate_name not in na_suppressed:
+            warnings.append(msg)
+
+    def wajib(msg, gate=None):
+        """Wajib episode baru: error bila gate, peringatan bila lama.
+
+        Error tidak pernah ditekan not_applicable; peringatan
+        ditekan bila gate-nya dinyatakan tidak berlaku."""
         if episode_baru:
             err(msg)
+        elif gate:
+            warn_gate(gate, msg)
         else:
             warnings.append(msg)
+
+    # --- Gate IP P0: hak atas tokoh/IP vs niat publikasi ---
+    ip_status = _enum_norm(project.get("ip_status"),
+                           "project.ip_status", IP_STATUSES)
+    publish_intent = _enum_norm(project.get("publish_intent"),
+                                "project.publish_intent",
+                                PUBLISH_INTENTS)
+    if not ip_status and genre_primary:
+        warnings.append(
+            "project.ip_status kosong pada manifest baru "
+            "(genre_primary terisi); nyatakan orisinal / "
+            "lisensi_dimiliki / berlisensi_tanpa_hak / "
+            "tidak_diketahui sebelum generate")
+
+    def _ip_rule(status, where):
+        if not status or status in ("orisinal", "lisensi_dimiliki"):
+            return
+        if publish_intent == "monetisasi":
+            err(f"{where}: ip_status={status} + "
+                "publish_intent=monetisasi dilarang (gate IP P0); "
+                "monetisasi hanya untuk orisinal/lisensi_dimiliki")
+        elif publish_intent == "publikasi_nonkomersial":
+            warnings.append(
+                f"PERINGATAN KERAS gate IP: {where} "
+                f"ip_status={status} diterbitkan nonkomersial; "
+                "risiko hak tetap ada, jangan monetisasi dan "
+                "siapkan takedown")
+        elif not publish_intent:
+            warnings.append(
+                f"{where}: ip_status={status} tanpa "
+                "project.publish_intent; nyatakan monetisasi / "
+                "publikasi_nonkomersial / internal agar gate IP "
+                "bisa menilai")
+        # publish_intent=internal: riset internal, tanpa peringatan.
+
+    _ip_rule(ip_status, "project")
+    characters = manifest.get("characters")
+    if characters is not None:
+        if isinstance(characters, dict):
+            char_items = [(str(k), v) for k, v in characters.items()]
+        elif isinstance(characters, list):
+            char_items = [(str(c.get("id") or c.get("name")
+                                or f"characters[{i}]"), c)
+                          if isinstance(c, dict)
+                          else (f"characters[{i}]", c)
+                          for i, c in enumerate(characters)]
+        else:
+            err("characters wajib daftar tokoh (boleh kosong)")
+            char_items = []
+        for label, char in char_items:
+            if not isinstance(char, dict):
+                err(f"characters.{label}: bukan objek tokoh")
+                continue
+            char_ip = _enum_norm(
+                char.get("ip_status"),
+                f"characters.{label}.ip_status", IP_STATUSES)
+            _ip_rule(char_ip, f"characters.{label}")
+
+    # --- Kuota generate dikunci mesin (generate_budget) ---
+    # Hitungan proksi yang jujur: 1 per klip yang direncanakan
+    # digenerate (clips[].generate != false dan mode bukan
+    # still/statis). Status tidak mengurangi hitungan: klip yang
+    # sudah approved tetap menghabiskan 1 generate sukses dalam
+    # instruksi ini. attempts tidak ditambah karena tidak ada
+    # field sukses per attempt (kuota hanya menghitung sukses);
+    # retake sukses di luar hitungan, jadi budget wajib menyisakan
+    # ruang retake. Default 6 hanya berlaku bila pemicu manifest
+    # baru ada (genre_primary terisi) atau budget diisi eksplisit;
+    # manifest/contoh lama tanpa keduanya tidak ditegakkan agar
+    # tidak rusak retroaktif.
+    budget_raw = project.get("generate_budget")
+    budget = None
+    if budget_raw is not None:
+        if not isinstance(budget_raw, int) \
+                or isinstance(budget_raw, bool) or budget_raw <= 0:
+            err("project.generate_budget wajib bilangan bulat >0, "
+                f"dapat {budget_raw!r}")
+        else:
+            budget = budget_raw
+    elif genre_primary:
+        budget = DEFAULT_GENERATE_BUDGET
+    if budget is not None:
+        need = sum(1 for c in clips
+                   if c.get("generate") is not False
+                   and str(c.get("mode") or "").strip().lower()
+                   not in STATIC_MODES)
+        if need > budget:
+            err(f"project.generate_budget terlampaui: {need} klip "
+                f"butuh generate > budget {budget} per instruksi "
+                "pemilik (still tidak terhitung; pecah instruksi "
+                "atau naikkan budget secara eksplisit)")
 
     capability = project.get("capability", {})
     if not isinstance(capability, dict):
@@ -636,7 +863,7 @@ def check_manifest(manifest, manifest_path=None):
                     f"angka 50-100, dapat {safe_zone!r}")
     hero_gate = bool(project.get("hero_kilat_gate"))
     if not hero_gate and (combat_ratio or genre in ("horor", "")):
-        warnings.append(
+        warn_gate("hero_kilat_gate",
             "project.hero_kilat_gate belum menyala; ledger Hero Kilat "
             "(hero_impacts/monster_kills/casualty_ledger/dll) tidak "
             "ditegakkan checker. Episode horor-aksi baru wajib "
@@ -767,7 +994,7 @@ def check_manifest(manifest, manifest_path=None):
         if cut_policy is None:
             wajib(f"{where}: cut_policy belum diisi "
                   "(continuous|cut_on_impact); renderer "
-                  "menganggap continuous")
+                  "menganggap continuous", gate="cut_gate")
             cut_policy = "continuous"
         elif cut_policy not in CUT_POLICIES:
             err(f"{where}: cut_policy {cut_policy!r} di luar enum "
@@ -775,7 +1002,8 @@ def check_manifest(manifest, manifest_path=None):
         transition = clip.get("transition")
         if transition is None:
             wajib(f"{where}: transition belum diisi "
-                  "(match_action|match_impact|match_object)")
+                  "(match_action|match_impact|match_object)",
+                  gate="transition_gate")
         elif transition not in TRANSITIONS:
             err(f"{where}: transition {transition!r} di luar enum "
                 f"{sorted(TRANSITIONS)}")
@@ -904,7 +1132,8 @@ def check_manifest(manifest, manifest_path=None):
             scale = beat.get("scale_pct")
             if scale is None:
                 wajib(f"{bwhere}: tanpa scale_pct (tinggi tokoh % frame); "
-                      "wajib <=30 extreme-wide, <=45 wide/medium")
+                      "wajib <=30 extreme-wide, <=45 wide/medium",
+                      gate="scale_gate")
             elif not isinstance(scale, (int, float)) \
                     or isinstance(scale, bool):
                 err(f"{bwhere}: scale_pct wajib angka 5-100, "
@@ -913,14 +1142,17 @@ def check_manifest(manifest, manifest_path=None):
                 err(f"{bwhere}: scale_pct {scale:g} di luar 5-100")
             elif framing_norm == "extreme-wide" and scale > 30:
                 wajib(f"{bwhere}: scale_pct {scale:g} >30 pada "
-                      "extreme-wide; tokoh menelan geografi")
+                      "extreme-wide; tokoh menelan geografi",
+                      gate="scale_gate")
             elif not is_insert and scale > 55:
                 wajib(f"{bwhere}: scale_pct {scale:g} >55 di luar "
-                      "insert/close-up; cacat skala, retake")
+                      "insert/close-up; cacat skala, retake",
+                      gate="scale_gate")
             elif not is_insert and scale > 45:
-                warnings.append(
-                    f"{bwhere}: scale_pct {scale:g} >45 di luar insert/close-up; "
-                    "tokoh terlalu besar, medan terpotong")
+                warn_gate("scale_gate",
+                          f"{bwhere}: scale_pct {scale:g} >45 di luar "
+                          "insert/close-up; tokoh terlalu besar, medan "
+                          "terpotong")
             # Pertukaran & kontak nyata per beat.
             exchanges = beat.get("exchanges")
             if episode_baru and is_combat_label and exchanges is None:
@@ -1256,7 +1488,7 @@ def check_manifest(manifest, manifest_path=None):
         if missing_story:
             wajib(f"{where}: story.{'/'.join(missing_story)} kosong "
                   "(tempur bercerita: info baru, pembawa dialog/visual, "
-                  "akibat wajib tertulis)")
+                  "akibat wajib tertulis)", gate="story_gate")
         if episode_baru and not _blank(story.get("carrier")):
             carrier = str(story["carrier"]).strip()
             visual = re.match(r"^(visual|overlay|subtitle):\s*(.+)$",
@@ -1790,7 +2022,7 @@ def check_manifest(manifest, manifest_path=None):
                 err(f"{pilot_id}: first_frame pilot ensemble wajib "
                     "status approved sebelum generate batch")
     elif clips:
-        warnings.append(
+        warn_gate("ensemble_gate",
             "project.ensemble_gate belum menyala; matriks elemen, "
             "cast registry REF-*, first-frame per klip, dan pilot "
             "ensemble tidak ditegakkan checker. Episode micro-drama "
@@ -2036,7 +2268,7 @@ def check_manifest(manifest, manifest_path=None):
                     "keputusan tercatat")
         animatic = project.get("animatic") or {}
         if animatic.get("status") != "approved":
-            warnings.append(
+            warn_gate("animatic_gate",
                 "project.animatic belum approved; buat animatic "
                 "murah (tools/animatic.py) dan setujui pacing/hook "
                 "sebelum pilot video")
@@ -2269,7 +2501,7 @@ def check_manifest(manifest, manifest_path=None):
                         f"dapat {join.get('from_clip')}->"
                         f"{join.get('to_clip')}")
     elif clips:
-        warnings.append(
+        warn_gate("continuity_gate",
             "project.continuity_gate belum menyala; Join Contract, "
             "mode chain/storyboard, dan continuity lock tidak "
             "ditegakkan checker. Episode baru wajib "
@@ -2324,6 +2556,9 @@ def check_manifest(manifest, manifest_path=None):
     # --- Gerbang Attention War L0 (otak strategi pemilik) ---
     if project.get("attention_gate"):
         att = project.get("attention") or {}
+        if not isinstance(att, dict):
+            err("attention_gate: project.attention wajib objek brief")
+            att = {}
         for key in ("audience", "promise", "hook_type", "friction",
                     "discussion_question", "metric"):
             if not att.get(key):
@@ -2345,6 +2580,32 @@ def check_manifest(manifest, manifest_path=None):
                 "trade_off", "experience_gap", "resource_gap",
                 "interpretation_gap", "expectation_gap"):
             errors.append("attention_gate: friction di luar lima sumber gesekan")
+        # Field Attention War baru (Fase 1 P0): celah rasa ingin
+        # tahu, payoff yang membayar janji, pemicu komentar,
+        # paket distribusi wajib; rencana multiplication dan
+        # pengukuran diperingatkan bila hilang. Tipe longgar:
+        # string/daftar/objek non-kosong diterima (distribution_
+        # pack boleh objek/array/string), kosong = hilang.
+        def _att_filled(value):
+            if isinstance(value, str):
+                return bool(value.strip())
+            if isinstance(value, (list, dict)):
+                return bool(value)
+            return False
+
+        for key in ATTENTION_REQUIRED_NEW:
+            if not _att_filled(att.get(key)):
+                errors.append(
+                    f"attention_gate: attention.{key} wajib "
+                    "non-kosong (Attention War: curiosity_gap, "
+                    "reward_payoff, comment_trigger, "
+                    "distribution_pack)")
+        for key in ATTENTION_WARN_NEW:
+            if not _att_filled(att.get(key)):
+                warnings.append(
+                    f"attention_gate: attention.{key} kosong; "
+                    "rencanakan turunan konten dan pengukuran "
+                    "sebelum rilis")
 
     # --- Gerbang bible + kejelasan cerita (evaluasi episode blockbuster,
     # 2026-12-20): master bible & character sheet sebelum naskah,
@@ -2439,8 +2700,9 @@ def check_manifest(manifest, manifest_path=None):
                     "atau sound_bridge; lompatan zona tanpa jembatan "
                     "membingungkan orientasi")
     if episode_baru and fmt.get("aspect_ratio") == "16:9" and not capability.get("crop_plan"):
-        warnings.append("format 16:9 tanpa capability.crop_plan; safe-zone "
-                        "vertikal 9:16 belum direncanakan/diuji")
+        warn_gate("crop_plan",
+                  "format 16:9 tanpa capability.crop_plan; safe-zone "
+                  "vertikal 9:16 belum direncanakan/diuji")
 
     # Tempo gerak aksi (skill tempo-gerak-aksi, v1.9.0; DIALOG
     # KILAT v1.11.0; TEMPUR UDARA v1.12.0 dari vonis klip 1
@@ -2452,8 +2714,8 @@ def check_manifest(manifest, manifest_path=None):
     # segmen, hold maks 1,5 dtk; manifest lama tanpa gate hanya
     # peringatan migrasi.
     tempo_gate = bool(project.get("tempo_gate"))
-    if not tempo_gate and genre in ("tempur", "horor_aksi"):
-        warnings.append(
+    if not tempo_gate and genre_all & {"tempur", "horor_aksi"}:
+        warn_gate("tempo_gate",
             "project.tempo_gate belum menyala; tempo gerak aksi "
             "(dialog kilat: min 4 dampak/klip, segmen dialog "
             "sangat_cepat ber-impact, hold maks 1,5 dtk) tidak "

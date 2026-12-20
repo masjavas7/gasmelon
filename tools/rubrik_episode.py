@@ -35,9 +35,12 @@ def score(manifest):
     dims["dialog_pembawa_plot"] = 10 if lines and p.get("world_rule") else 7
     dims["akhir"] = 10 if clips and (clips[-1].get("story") or {}).get(
         "consequence") else 7
+    fmt = p.get("format")
+    aspect = fmt.get("aspect_ratio") if isinstance(fmt, dict) else {
+        "vertikal_9_16": "9:16", "horizontal_16_9": "16:9",
+        "persegi_1_1": "1:1", "bioskop_2_39_1": "2.39:1"}.get(fmt)
     dims["distribusi"] = 10 if (p.get("capability") or {}).get(
-        "crop_plan") or (p.get("format") or {}).get(
-        "aspect_ratio") == "9:16" else 6
+        "crop_plan") or aspect == "9:16" else 6
     att = p.get("attention") or {}
     dims["attention"] = (4 if att.get("hook_type") else 0) + \
         (3 if att.get("friction") else 0) + \

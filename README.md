@@ -1,8 +1,28 @@
 # gasmelon
 
-Paket skill dan tools produksi untuk agent. Agent yang diberi URL
-repo ini membaca `AGENTS.md` lebih dulu, lalu memasang skill
-dengan satu perintah.
+Paket skill dan tools produksi film untuk agent (versi 1.13.0,
+20 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
+lebih dulu, lalu memasang skill dengan satu perintah.
+
+## Visi & Misi
+
+**Visi:** gasmelon adalah rumah produksi film AI yang sangat
+profesional — melahirkan film pendek orisinal lintas genre
+(folklore epik, komedi laga, anime, superhero, dan genre lain)
+dengan standar sinematografi, penyutradaraan, karakter,
+koreografi, VFX, audio, dan finishing setara produksi film
+profesional, yang setiap janjinya kepada penonton dirancang,
+diperiksa mesin, dan dibayar tuntas.
+
+**Misi:** (1) memproduksi film yang menarik perhatian publik
+dan memicu viralitas sangat tinggi lewat Attention War yang
+etis — hook, friction, dan distribusi dirancang sejak brief,
+tanpa konflik/komentar/janji viral palsu; (2) setiap fase
+0–10 dirancang step by step, sistematik, berurutan, dan
+ber-gate, tidak ada fase yang dilompati; (3) tokoh selalu
+orisinal atau berlisensi sah (`ip_status` ditegakkan checker);
+(4) manifest diperiksa mesin sebelum kuota generate terbakar.
+
 
 ## Install (3 langkah)
 
@@ -39,6 +59,11 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 | L3 sutradara · fase 3 | `tempur-sinematik` | Koreografi duel dan jarak tempur J0–J4 |
 | L3 sutradara · fase 3 | `motion-control-referensi` | Gerak mengikuti driving video |
 | L3 sutradara · fase 3 | `tempo-gerak-aksi` | Tempo kecepatan gerakan/aksi terukur dari referensi, peta gerak per klip |
+| L3 router · fase 0,3 | `sutradara-lintas-genre` | Router genre: memilih genre pack + skill inti per fase, bukan skill raksasa |
+| L3 genre · fase 3 | `folklore-epik` | Folklore skala raksasa: makhluk, lanskap, emosi perlindungan |
+| L3 genre · fase 3 | `komedi-laga` | Komedi laga insert lokal, fisika kartun sebab-akibat, punchline |
+| L3 genre · fase 3 | `anime-sinematik` | Anime murni & anime-ke-live-action: style bible, cadence, energi |
+| L3 genre · fase 3 | `superhero-sinematik` | Orang biasa vs supervillain, power system, destruction ledger |
 | L4 kompilasi · fase 4 | `kompilator-narasi-prompt` | Manifest sumber kebenaran, checker, renderer |
 | L5 gerbang · fase 5–6 | `gerbang-janji-produksi-video` | Pilot, kuota, janji, penolakan generator |
 | L5 gerbang · fase 8 | `gerbang-audio-narasi` | Audio dialog/narasi, ducking, loudness |
@@ -57,11 +82,13 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
   hash tidak cocok.
 - Prompt hanya hasil render manifest lolos
   `tools/check_prompts.py`; checker merah = jangan generate.
-- Contoh di `examples/` wajib lolos checker (peringatan checker
-  pada contoh ilustratif = gate modern belum menyala di contoh
-  itu, bukan contoh kepatuhan penuh; jangan salin mentah sebagai
-  manifest episode baru); CI menjalankan
-  validator + smoke test + tes gerbang.
+- Contoh kepatuhan penuh 4 mode goal di `examples/`
+  (`contoh-manifest-folklore-epik.json`, `-komedi-laga`,
+  `-anime-laga`, `-superhero`) lolos checker nol peringatan;
+  contoh ilustratif lama boleh berperingatan (gate belum
+  menyala di contoh itu; jangan salin mentah sebagai manifest
+  episode baru). CI menjalankan validator + smoke test +
+  tes gerbang.
 - Laporan agent wajib menyebut versi skill yang dipakai.
 
 ## Tools

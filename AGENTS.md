@@ -6,6 +6,25 @@ tunggal di `contract/rules.yaml`, skema di
 `contract/manifest.schema.json`, versi terkunci di
 `skills.lock.json`. Prosa berbeda dengan kontrak = kontrak menang.
 
+## Visi & Misi (jiwa repo)
+
+**Visi:** gasmelon adalah rumah produksi film AI yang sangat
+profesional — melahirkan film pendek orisinal lintas genre
+(folklore epik, komedi laga, anime, superhero, dan genre lain)
+dengan standar sinematografi, penyutradaraan, karakter,
+koreografi, VFX, audio, dan finishing setara produksi film
+profesional, yang setiap janjinya kepada penonton dirancang,
+diperiksa mesin, dan dibayar tuntas.
+
+**Misi:** (1) memproduksi film yang menarik perhatian publik
+dan memicu viralitas sangat tinggi lewat Attention War yang
+etis — hook, friction, dan distribusi dirancang sejak brief,
+tanpa konflik/komentar/janji viral palsu; (2) setiap fase
+0–10 dirancang step by step, sistematik, berurutan, dan
+ber-gate, tidak ada fase yang dilompati; (3) tokoh selalu
+orisinal atau berlisensi sah (`ip_status` ditegakkan checker);
+(4) manifest diperiksa mesin sebelum kuota generate terbakar.
+
 ## Presedensi
 
 1. Keselamatan dan izin pemilik pada tugas ini.
@@ -61,6 +80,11 @@ validator DAG: `contract/skills.registry.yaml`,
 | episode berikutnya/tokoh serial sama | `serial-pahlawan` | `sutradara-film`, `tempur-sinematik`, `kompilator-narasi-prompt` |
 | master bible/character sheet tokoh baru | `bible-master` | `sutradara-film`, `serial-pahlawan` |
 | finishing/subtitle berjalan/watermark/kredit/skor/paket posting | `finishing-film` | `gerbang-audio-narasi`, `kompilator-narasi-prompt` |
+| film lintas genre/genre apa/pilih pack | `sutradara-lintas-genre` | pack terpilih + skill inti per fase |
+| folklore/raksasa/makhluk pelindung desa | `folklore-epik` | `bible-master`, `sutradara-film`, `kompilator-narasi-prompt` |
+| komedi laga/insert lokal/fisika kartun | `komedi-laga` | `tempur-sinematik`, `tempo-gerak-aksi`, `kompilator-narasi-prompt` |
+| anime/anime live-action/energi aura | `anime-sinematik` | `tempur-sinematik`, `sutradara-film`, `kompilator-narasi-prompt` |
+| superhero/supervillain/orang biasa melawan | `superhero-sinematik` | `tempur-sinematik`, `kompilator-narasi-prompt`, kedua gerbang |
 | perbaiki/tambah aturan skill | skill pemilik aturan | perbarui routing + CHANGELOG bersamaan |
 
 Tie-break: `serial-pahlawan` > `motion-control-referensi` >
@@ -69,14 +93,16 @@ Tie-break: `serial-pahlawan` > `motion-control-referensi` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
-Daftar skill lengkap (15): `bible-master`, `finishing-film`,
-`gerbang-audio-narasi`, `gerbang-janji-produksi-video`,
-`kompilator-narasi-prompt`,
-`micro-drama-sinematik`, `motion-control-referensi`,
-`narasi-micro-drama`, `orkestrasi-worker-paralel`,
-`reverse-engineering`, `serial-pahlawan`,
-`standar-produksi-video`, `sutradara-film`, `tempur-sinematik`,
-`tempo-gerak-aksi`.
+Daftar skill lengkap (20): `anime-sinematik`, `bible-master`,
+`finishing-film`, `folklore-epik`, `gerbang-audio-narasi`,
+`gerbang-janji-produksi-video`, `komedi-laga`,
+`kompilator-narasi-prompt`, `micro-drama-sinematik`,
+`motion-control-referensi`, `narasi-micro-drama`,
+`orkestrasi-worker-paralel`, `reverse-engineering`,
+`serial-pahlawan`, `standar-produksi-video`,
+`superhero-sinematik`, `sutradara-film`,
+`sutradara-lintas-genre`, `tempo-gerak-aksi`,
+`tempur-sinematik`.
 
 ## Fase 0–10 (tidak dilompati)
 

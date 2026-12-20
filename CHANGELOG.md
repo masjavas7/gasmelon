@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.13.0 — 2026-12-20
+
+LINTAS GENRE (mandat pemilik: rumah produksi film AI sangat
+profesional + Attention War viralitas tinggi; fase step by
+step sistematik). Visi-misi resmi masuk README + AGENTS.
+Model genre primer + sekunder + format (enum 26 genre;
+`project.genre` lama tetap diterima sebagai primer, format
+objek lama tetap diterima). Lima skill baru (20 total):
+`sutradara-lintas-genre` (router), `folklore-epik`,
+`komedi-laga`, `anime-sinematik`, `superhero-sinematik`.
+Gate P0: `ip_status` + `publish_intent` (tokoh berlisensi
+tanpa hak/tidak diketahui + monetisasi = GAGAL),
+`not_applicable` beralasan menekan peringatan gate tak
+relevan, field Attention War baru (`curiosity_gap`,
+`reward_payoff`, `comment_trigger`, `distribution_pack`
+wajib saat attention_gate; `multiplication_plan` +
+`measurement_plan` peringatan), `generate_budget` dikunci
+checker. `contract/attention-war.md` diperluas sinkron
+dokumen master (distribusi, multiplication, analytics,
+etika). Empat contoh manifest kepatuhan penuh tokoh
+orisinal lolos checker nol peringatan. Dokumen saran:
+`docs/SARAN-DAN-IDE-PERBAIKAN-2026-12-20.md`. Tidak breaking
+untuk contoh lama (peringatan lama identik baseline).
+
 ## 1.12.0 — 2026-12-20
 
 TEMPUR UDARA MANUSIA SUPER (vonis klip 1 pemilik: pertarungan

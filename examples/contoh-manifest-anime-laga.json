@@ -1,0 +1,231 @@
+{
+  "project": {
+    "title": "Dua Warna Langit — Anime Laga Live-Action (contoh kepatuhan penuh)",
+    "cinema_director_gate": true,
+    "dialogue_gate_5pintu": true,
+    "tempur_dialog_gate": true,
+    "format": "vertikal_9_16",
+    "capability": {
+      "max_prompt_chars": 3800,
+      "crop_plan": {
+        "native_aspect": "9:16",
+        "target_aspect": "9:16",
+        "method": "none",
+        "safe_zone_pct": 80
+      }
+    },
+    "style_lock": "Anime-inspired live action cinema, rocky desert, orange versus violet energy, dynamic speed lines in dust and debris",
+    "negative_lock": [
+      "cartoon",
+      "flat lighting",
+      "text overlay",
+      "watermark"
+    ],
+    "genre_primary": "anime",
+    "genre_secondary": [
+      "superhero",
+      "fantasi"
+    ],
+    "ip_status": "orisinal",
+    "publish_intent": "monetisasi",
+    "generate_budget": 6,
+    "attention_gate": true,
+    "not_applicable": {
+      "hero_kilat_gate": "contoh kepatuhan genre ini bukan episode horor-aksi; ledger dampak dicatat di story klip",
+      "ensemble_gate": "contoh satu klip dua aset; matriks ensemble untuk episode micro-drama multi-tokoh",
+      "continuity_gate": "contoh satu klip tanpa sambungan antar-klip; Join Contract berlaku mulai dua klip"
+    },
+    "attention": {
+      "audience": "penonton film pendek vertikal Indonesia penyuka laga dan folklore",
+      "promise": "Dua petarung energi orisinal adu warna di gurun",
+      "hook_type": "specificity",
+      "friction": "resource_gap",
+      "discussion_question": "Energi oranye-putih atau ungu yang lebih kuat?",
+      "metric": "stop rate 3 detik, retensi, komentar bermutu, share",
+      "anchor_line": "#DuaWarnaLangit",
+      "next_episode_title": "Kawah Kedua di Gurun",
+      "binary_choice": {
+        "a": "Raka bangkit dengan aura",
+        "b": "Rival ungu menguasai langit",
+        "payoff": "dijawab episode berikut dengan akibat terlihat"
+      },
+      "curiosity_gap": "Aura putih Raka menyala atau justru menghabisinya?",
+      "reward_payoff": "Aura putih menahan ledakan ungu dan membuka celah serangan",
+      "comment_trigger": "Energi oranye-putih atau ungu yang lebih kuat?",
+      "distribution_pack": {
+        "platforms": [
+          "facebook_reels",
+          "youtube_shorts",
+          "tiktok"
+        ],
+        "caption": "hook visual + pertanyaan pilihan biner",
+        "thumbnail": "kontras dua kutub konflik, teks tiga kata"
+      },
+      "multiplication_plan": [
+        "teaser hook 3 detik",
+        "cuplikan klimaks",
+        "pertanyaan teori part 2",
+        "poster tokoh orisinal"
+      ],
+      "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
+    }
+  },
+  "assets": {
+    "C01": {
+      "type": "character",
+      "name": "Raka Langit",
+      "reference_role": "hero",
+      "do_not_inherit": [],
+      "passport": "Petarung muda Indonesia berbaju oranye terbakar ujungnya, rambut hitam berdiri, aura putih tipis",
+      "voice_passport": "Suara tegas muda, napas berat saat aura menyala",
+      "action_signature": "Meluncur udara, tendangan berputar, aura putih menyala di klimaks",
+      "ip_status": "orisinal"
+    },
+    "S01": {
+      "type": "location",
+      "name": "Gurun Berbatu",
+      "reference_role": "zone1",
+      "do_not_inherit": [],
+      "passport": "Gurun berbatu luas dengan kawah baru, debu beterbangan, langit sore pucat",
+      "geography_lock": "Kawah di tengah bawah frame, tebing rendah di latar, ruang udara luas di atas"
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "C01",
+      "duration_sec": 10,
+      "function": "hook",
+      "mode": "duel",
+      "asset_refs": [
+        "C01",
+        "S01"
+      ],
+      "depends_on": [],
+      "status": "planned",
+      "attempts": [],
+      "cut_policy": "cut_on_impact",
+      "transition": "match_impact",
+      "causal_link": "Pintu gurun didobrak bayangan, oleh karena itu Raka Langit menangkis sergapan pertama tetapi celah tebing tertutup runtuhan.",
+      "depth_layers": {
+        "foreground": "Siluet batu gurun buram di sisi kiri frame",
+        "midground": "Raka Langit menangkis serangan pertama di atas kawah gurun",
+        "background": "Langit sore pucat dan debu energi di belakang"
+      },
+      "screen_direction": "left_to_right",
+      "color_mood": "act1_cold_mist",
+      "continuity": {
+        "first_frame_ref": "establishing gurun berkawah",
+        "cause_effect": "Pintu didobrak -> Javas menangkis serangan pertama -> celah tebing tertutup runtuhan",
+        "screen_direction": "left_to_right"
+      },
+      "combat_evidence": {
+        "beat_id": "b2",
+        "at_sec": 5.5
+      },
+      "resistance": {
+        "type": "ledakan energi",
+        "level": "medium",
+        "hero_counter": "Menahan ledakan ungu dan membalas tendangan berputar",
+        "near_win": "Rival terpelanting hampir tak berdaya sebelum bangkit berenergi ungu",
+        "enemy_cost": "Kawah melebar dan tebing rendah runtuh sebagian",
+        "hero_dignity": "Tetap berdiri tenang melindungi aura putihnya tanpa panik"
+      },
+      "story": {
+        "new_info": "Celah tebing tertutup runtuhan sehingga duel udara tidak terhindarkan.",
+        "carrier": "d1",
+        "consequence": "Raka Langit menghadapi rival ungu di udara gurun."
+      },
+      "state_in": {
+        "zone": "gurun",
+        "celah": "terbuka"
+      },
+      "state_out": {
+        "zone": "gurun",
+        "celah": "tertutup"
+      },
+      "beats": [
+        {
+          "id": "b1",
+          "start_sec": 0.0,
+          "end_sec": 3.5,
+          "function": "setup",
+          "framing": "wide",
+          "camera": "slow dolly push-in on 35mm anamorphic lens",
+          "action": "Raka Langit meluncur masuk arena gurun dengan aura putih tipis",
+          "scale_pct": 40,
+          "exchanges": 0,
+          "contact_at_sec": [],
+          "physical_facts": [
+            "debu menyapu kawah",
+            "aura putih berdenyut",
+            "batu beterbangan dari kawah"
+          ],
+          "sound": [
+            "angin gurun dan dengung energi"
+          ],
+          "dialogue": [
+            {
+              "line_id": "d1",
+              "speaker_id": "C01",
+              "text": "Warnaku belum padam.",
+              "language": "id",
+              "delivery": "normal",
+              "start_sec": 0.6,
+              "end_sec": 3.0,
+              "non_speakers": [],
+              "trigger": "ledakan ungu",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "ke rival ungu",
+              "effect": "menegaskan taruhan energi sebelum benturan"
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "start_sec": 3.5,
+          "end_sec": 7.0,
+          "function": "clash",
+          "framing": "medium-wide",
+          "camera": "45-degree orbital arc preserving 180-degree axis",
+          "action": "Raka Langit menangkis ledakan ungu dan berputar di udara",
+          "scale_pct": 42,
+          "exchanges": 1,
+          "contact_at_sec": [
+            5.5
+          ],
+          "physical_facts": [
+            "percikan energi ungu",
+            "tebing rendah runtuh",
+            "tanah kawah bergetar"
+          ],
+          "sound": [
+            "benturan energi oranye dan ungu"
+          ],
+          "dialogue": []
+        },
+        {
+          "id": "b3",
+          "start_sec": 7.0,
+          "end_sec": 10.0,
+          "function": "cliff",
+          "framing": "close-up",
+          "camera": "85mm push-in to glowing aura",
+          "action": "Aura putih Raka Langit menyala penuh saat rival ungu turun",
+          "scale_pct": 75,
+          "exchanges": 0,
+          "contact_at_sec": [],
+          "physical_facts": [
+            "debu berhenti sesaat di udara",
+            "percikan energi di pelipis",
+            "bayangan memanjang di lantai"
+          ],
+          "sound": [
+            "hening sebelum aura meledak"
+          ],
+          "dialogue": []
+        }
+      ]
+    }
+  ]
+}

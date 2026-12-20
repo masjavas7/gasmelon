@@ -21,36 +21,87 @@
      "minLength": 1
     },
     "format": {
-     "type": "object",
-     "required": [
-      "aspect_ratio",
-      "clip_duration_sec"
-     ],
-     "properties": {
-      "aspect_ratio": {
-       "type": "string"
+     "description": "Format proyek: string enum baru (vertikal_9_16=9:16, horizontal_16_9=16:9, persegi_1_1=1:1, bioskop_2_39_1=2.39:1) ATAU objek lama {aspect_ratio, clip_duration_sec, language} yang tetap sah demi kompatibilitas mundur. Checker menegakkan keduanya.",
+     "oneOf": [
+      {
+       "type": "string",
+       "enum": [
+        "vertikal_9_16",
+        "horizontal_16_9",
+        "persegi_1_1",
+        "bioskop_2_39_1"
+       ]
       },
-      "clip_duration_sec": {
-       "type": "number",
-       "exclusiveMinimum": 0
-      },
-      "language": {
-       "type": "string"
+      {
+       "type": "object",
+       "required": [
+        "aspect_ratio",
+        "clip_duration_sec"
+       ],
+       "properties": {
+        "aspect_ratio": {
+         "type": "string"
+        },
+        "clip_duration_sec": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "language": {
+         "type": "string"
+        }
+       }
       }
-     }
+     ]
     },
     "genre": {
-     "type": "string",
-     "enum": [
-      "tempur",
-      "horor_aksi",
-      "drama",
-      "micro_drama",
-      "edukasi",
-      "iklan",
-      "horor",
-      "umum"
-     ]
+     "$ref": "#/$defs/genre",
+     "description": "Legacy: tetap diterima checker dan dipetakan jadi genre_primary bila genre_primary kosong. Keduanya terisi berbeda = error checker."
+    },
+    "genre_primary": {
+     "$ref": "#/$defs/genre",
+     "description": "Genre utama lintas genre (Fase 1 P0). Terisi = penanda manifest baru: ip_status kosong diperingatkan dan generate_budget default 6 berlaku."
+    },
+    "genre_secondary": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/$defs/genre"
+     },
+     "description": "Genre pendamping hibrida, boleh kosong. Mengandung genre primer = error checker."
+    },
+    "ip_status": {
+     "$ref": "#/$defs/ipStatus",
+     "description": "Gate IP P0: berlisensi_tanpa_hak atau tidak_diketahui + publish_intent monetisasi = error; berlisensi_tanpa_hak + publikasi_nonkomersial = peringatan keras."
+    },
+    "publish_intent": {
+     "$ref": "#/$defs/publishIntent"
+    },
+    "generate_budget": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Maks klip butuh generate per instruksi pemilik. Default checker 6 hanya bila genre_primary terisi; eksplisit selalu ditegakkan. Still tidak terhitung; attempts tidak ditambah (tidak ada field sukses per attempt)."
+    },
+    "not_applicable": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "hero_kilat_gate",
+       "ensemble_gate",
+       "continuity_gate",
+       "animatic_gate",
+       "story_gate",
+       "cut_gate",
+       "transition_gate",
+       "scale_gate",
+       "crop_plan",
+       "tempo_gate"
+      ]
+     },
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1
+     },
+     "description": "Gate yang dinyatakan tidak berlaku: {nama_gate: alasan non-kosong}. Hanya menekan peringatan gate-mati, tidak pernah error. Nama tak dikenal atau alasan kosong = error checker."
     },
     "capability": {
      "type": "object",
@@ -149,7 +200,116 @@
      "description": "Skill tempo-gerak-aksi: klip aksi wajib clip.tempo.segments bertimestamp; checker menegakkan DIALOG KILAT v1.11.0 + TEMPUR UDARA v1.12.0: min 4 dampak/klip aksi 10 dtk, 6-9 kontak, segmen dialog sangat_cepat ber-impact dan ber-udara, min 2 segmen udara/klip tempur, mengitari tanah maks 1 segmen, hold maks 1,5 dtk (keheningan cerita maks 3), kamera bergerak cepat."
     },
     "attention": {
-     "type": "object"
+     "type": "object",
+     "description": "Brief Attention War. Saat attention_gate=true checker mewajibkan field lama + curiosity_gap, reward_payoff, comment_trigger, distribution_pack (error bila hilang); multiplication_plan dan measurement_plan diperingatkan bila hilang.",
+     "properties": {
+      "audience": {
+       "type": "string",
+       "minLength": 1
+      },
+      "promise": {
+       "type": "string",
+       "minLength": 1
+      },
+      "hook_type": {
+       "type": "string",
+       "enum": [
+        "curiosity",
+        "contradiction",
+        "benefit",
+        "warning",
+        "story",
+        "mystery",
+        "specificity",
+        "question"
+       ]
+      },
+      "friction": {
+       "type": "string",
+       "enum": [
+        "trade_off",
+        "experience_gap",
+        "resource_gap",
+        "interpretation_gap",
+        "expectation_gap"
+       ]
+      },
+      "discussion_question": {
+       "type": "string",
+       "minLength": 1
+      },
+      "metric": {
+       "type": "string",
+       "minLength": 1
+      },
+      "anchor_line": {
+       "type": "string",
+       "minLength": 1
+      },
+      "next_episode_title": {
+       "type": "string",
+       "minLength": 1
+      },
+      "curiosity_gap": {
+       "type": "string",
+       "minLength": 1
+      },
+      "reward_payoff": {
+       "type": "string",
+       "minLength": 1
+      },
+      "comment_trigger": {
+       "type": "string",
+       "minLength": 1
+      },
+      "multiplication_plan": {
+       "type": "string",
+       "minLength": 1
+      },
+      "measurement_plan": {
+       "type": "string",
+       "minLength": 1
+      },
+      "binary_choice": {
+       "type": "object",
+       "required": [
+        "a",
+        "b",
+        "payoff"
+       ],
+       "properties": {
+        "a": {
+         "type": "string",
+         "minLength": 1
+        },
+        "b": {
+         "type": "string",
+         "minLength": 1
+        },
+        "payoff": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "distribution_pack": {
+       "description": "Paket distribusi multi-platform; boleh string, daftar, atau objek non-kosong.",
+       "oneOf": [
+        {
+         "type": "string",
+         "minLength": 1
+        },
+        {
+         "type": "array",
+         "minItems": 1
+        },
+        {
+         "type": "object",
+         "minProperties": 1
+        }
+       ]
+      }
+     }
     }
    }
   },
@@ -163,6 +323,24 @@
     "$ref": "#/$defs/clip"
    }
   },
+  "characters": {
+   "type": "array",
+   "description": "Tokoh dengan status hak per tokoh; ip_status berlisensi_tanpa_hak/tidak_diketahui memicu aturan gate IP yang sama dengan project.ip_status.",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "ip_status": {
+      "$ref": "#/$defs/ipStatus"
+     }
+    }
+   }
+  },
   "joins": {
    "type": "array",
    "items": {
@@ -171,6 +349,55 @@
   }
  },
  "$defs": {
+  "genre": {
+   "type": "string",
+   "enum": [
+    "tempur",
+    "horor_aksi",
+    "drama",
+    "micro_drama",
+    "edukasi",
+    "iklan",
+    "horor",
+    "umum",
+    "folklore_epik",
+    "komedi_laga",
+    "anime",
+    "superhero",
+    "romansa",
+    "komedi",
+    "thriller",
+    "kriminal",
+    "sci_fi",
+    "fantasi",
+    "sejarah",
+    "perang",
+    "musikal",
+    "keluarga",
+    "olahraga",
+    "dokumenter",
+    "religi",
+    "bela_diri"
+   ],
+   "description": "Enum genre lintas genre; paritas persis dengan GENRES di tools/manifest_lib.py dan genre.enum di contract/rules.yaml."
+  },
+  "ipStatus": {
+   "type": "string",
+   "enum": [
+    "orisinal",
+    "lisensi_dimiliki",
+    "berlisensi_tanpa_hak",
+    "tidak_diketahui"
+   ]
+  },
+  "publishIntent": {
+   "type": "string",
+   "enum": [
+    "monetisasi",
+    "publikasi_nonkomersial",
+    "internal"
+   ]
+  },
   "distance": {
    "type": "string",
    "enum": [
@@ -432,6 +659,10 @@
        }
       }
      }
+    },
+    "generate": {
+     "type": "boolean",
+     "description": "false = klip tidak butuh generate video (mis. still/edit saja) dan tidak dihitung generate_budget."
     }
    }
   }

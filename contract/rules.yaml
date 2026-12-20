@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.12.0"
+version: "1.13.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -121,3 +121,77 @@ tempo_gerak:
   aerial_segments_min: 2
   circling_ground_max_segments: 1
   dialogue_segment_requires_air: true
+
+# --- Fase 1 P0 lintas genre (2026-12-20) ---
+# CATATAN JUJUR: checker (tools/manifest_lib.py) BELUM membaca
+# file ini; semua nilai di bawah terduplikasi hardcode di checker.
+# Paritas dijaga manual dan diuji tes paritas
+# tools/tests/test_gate_p0_lintas_genre.py. Versi sengaja tidak
+# dinaikkan di fase ini (validator membandingkan versi file ini
+# dengan skills.lock.json; bump versi = fase rilis berikutnya).
+genre:
+  # Enum persis GENRES di checker dan $defs/genre di schema.
+  enum: ["tempur", "horor_aksi", "drama", "micro_drama", "edukasi",
+         "iklan", "horor", "umum", "folklore_epik", "komedi_laga",
+         "anime", "superhero", "romansa", "komedi", "thriller",
+         "kriminal", "sci_fi", "fantasi", "sejarah", "perang",
+         "musikal", "keluarga", "olahraga", "dokumenter", "religi",
+         "bela_diri"]
+  legacy_field: genre  # dipetakan jadi primer bila primary kosong
+  primary_field: genre_primary
+  secondary_field: genre_secondary  # array enum sama, boleh kosong
+  secondary_contains_primary: error
+  legacy_and_primary_differ: error
+  outside_enum: error
+format_proyek:
+  # project.format string enum baru; objek lama
+  # {aspect_ratio, clip_duration_sec, language} tetap sah.
+  enum: ["vertikal_9_16", "horizontal_16_9", "persegi_1_1",
+         "bioskop_2_39_1"]
+  aspect_ratio: {vertikal_9_16: "9:16", horizontal_16_9: "16:9",
+                 persegi_1_1: "1:1", bioskop_2_39_1: "2.39:1"}
+ip_gate:
+  ip_status_enum: ["orisinal", "lisensi_dimiliki",
+                   "berlisensi_tanpa_hak", "tidak_diketahui"]
+  publish_intent_enum: ["monetisasi", "publikasi_nonkomersial",
+                        "internal"]
+  # Aturan yang sama berlaku untuk characters[].ip_status.
+  berlisensi_tanpa_hak_plus_monetisasi: error
+  tidak_diketahui_plus_monetisasi: error
+  berlisensi_tanpa_hak_plus_nonkomersial: peringatan_keras
+  tidak_diketahui_plus_nonkomersial: peringatan_keras
+  status_berisiko_tanpa_publish_intent: peringatan
+  internal: diam  # riset internal tidak diperingatkan
+  ip_status_kosong_manifest_baru: peringatan  # genre_primary terisi
+  ip_status_kosong_manifest_lama: diam  # tanpa genre_primary
+not_applicable:
+  # project.not_applicable {nama_gate: alasan non-kosong}; hanya
+  # menekan peringatan gate-mati, tidak pernah error.
+  gates: ["hero_kilat_gate", "ensemble_gate", "continuity_gate",
+          "animatic_gate", "story_gate", "cut_gate",
+          "transition_gate", "scale_gate", "crop_plan", "tempo_gate"]
+  unknown_gate: error
+  empty_reason: error
+attention_war_baru:
+  # Berlaku saat attention_gate menyala, di project.attention.
+  required: ["curiosity_gap", "reward_payoff", "comment_trigger",
+             "distribution_pack"]  # hilang/kosong = error
+  warn_if_missing: ["multiplication_plan", "measurement_plan"]
+  distribution_pack_types: ["string", "array", "object"]  # non-kosong
+generate_budget:
+  field: project.generate_budget  # bilangan bulat >0
+  default: 6  # sama dengan quota di atas
+  # Default hanya berlaku bila genre_primary terisi (penanda
+  # manifest baru); budget eksplisit selalu ditegakkan. Manifest
+  # lama tanpa keduanya tidak ditegakkan agar contoh lama (1-2
+  # klip, tanpa genre_primary) tidak rusak retroaktif.
+  default_trigger: genre_primary_terisi
+  # Hitungan proksi checker: 1 per klip dengan generate != false
+  # dan mode bukan still/statis. Status tidak mengurangi; attempts
+  # tidak ditambah karena tidak ada field sukses per attempt
+  # (kuota hanya menghitung generate sukses), jadi budget wajib
+  # menyisakan ruang retake.
+  counting: klip_non_still_yang_butuh_generate
+  still_counts: false
+  attempts_counted: false
+  exceeded: error  # pesan menyebut kebutuhan vs budget

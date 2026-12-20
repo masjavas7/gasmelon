@@ -2,7 +2,7 @@
 # navigasi. Lapis: skill hanya bergantung ke lapis <= dirinya;
 # komunikasi antar-lapis lewat manifest (L4). Fase 0-10 wajib
 # punya pemilik. Divalidasi tools/cek_orkestrasi.py.
-version: "1.12.0"
+version: "1.13.0"
 layers:
   L0: attention-war + tata-kelola
   L8: distribusi-paket-posting
@@ -29,6 +29,11 @@ skills:
   orkestrasi-worker-paralel: {layer: L6, phases: [6], depends_on: [gerbang-janji-produksi-video], input: batch, output: hasil-paralel}
   finishing-film: {layer: L6, phases: [8, 9, 10], depends_on: [kompilator-narasi-prompt, gerbang-audio-narasi], input: film+manifest, output: deliverable-rilis}
   reverse-engineering: {layer: L7, phases: [], depends_on: [], input: referensi, output: skill-baru}
+  sutradara-lintas-genre: {layer: L3, phases: [0, 3], depends_on: [narasi-micro-drama], input: brief+goal, output: keputusan-routing-genre}
+  folklore-epik: {layer: L3, phases: [3], depends_on: [bible-master, narasi-micro-drama], input: naskah, output: shot-list-skala-raksasa}
+  komedi-laga: {layer: L3, phases: [3], depends_on: [narasi-micro-drama, tempur-sinematik], input: naskah, output: koreografi-komedi}
+  anime-sinematik: {layer: L3, phases: [3], depends_on: [sutradara-film, tempur-sinematik], input: naskah, output: shot-list-anime}
+  superhero-sinematik: {layer: L3, phases: [3], depends_on: [narasi-micro-drama, tempur-sinematik], input: naskah, output: koreografi-superhero}
 phases:
   0: standar-produksi-video
   1: bible-master

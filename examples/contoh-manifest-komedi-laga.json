@@ -1,0 +1,231 @@
+{
+  "project": {
+    "title": "Sarung Melawan Karet — Komedi Laga (contoh kepatuhan penuh)",
+    "cinema_director_gate": true,
+    "dialogue_gate_5pintu": true,
+    "tempur_dialog_gate": true,
+    "format": "vertikal_9_16",
+    "capability": {
+      "max_prompt_chars": 3800,
+      "crop_plan": {
+        "native_aspect": "9:16",
+        "target_aspect": "9:16",
+        "method": "none",
+        "safe_zone_pct": 80
+      }
+    },
+    "style_lock": "Photorealistic Indonesian comedy action, dry rocky cliff midday, cartoon physics in live action, bright natural light",
+    "negative_lock": [
+      "cartoon",
+      "flat lighting",
+      "text overlay",
+      "watermark"
+    ],
+    "genre_primary": "komedi_laga",
+    "genre_secondary": [
+      "anime",
+      "komedi"
+    ],
+    "ip_status": "orisinal",
+    "publish_intent": "monetisasi",
+    "generate_budget": 6,
+    "attention_gate": true,
+    "not_applicable": {
+      "hero_kilat_gate": "contoh kepatuhan genre ini bukan episode horor-aksi; ledger dampak dicatat di story klip",
+      "ensemble_gate": "contoh satu klip dua aset; matriks ensemble untuk episode micro-drama multi-tokoh",
+      "continuity_gate": "contoh satu klip tanpa sambungan antar-klip; Join Contract berlaku mulai dua klip"
+    },
+    "attention": {
+      "audience": "penonton film pendek vertikal Indonesia penyuka laga dan folklore",
+      "promise": "Pria bersarung melawan rival berlengan elastis",
+      "hook_type": "contradiction",
+      "friction": "expectation_gap",
+      "discussion_question": "Siapa menang ronde berikutnya, sarung atau karet?",
+      "metric": "stop rate 3 detik, retensi, komentar bermutu, share",
+      "anchor_line": "#SarungMelawanKaret",
+      "next_episode_title": "Peci Terbang di Tebing",
+      "binary_choice": {
+        "a": "Bang Sarung menang akal",
+        "b": "Rival elastis menang tenaga",
+        "payoff": "dijawab episode berikut dengan akibat terlihat"
+      },
+      "curiosity_gap": "Lengan elastis sepanjang apa sebelum putus kendali?",
+      "reward_payoff": "Tinju raksasa rival berbalik menghantam dinding batu sendiri",
+      "comment_trigger": "Siapa menang ronde berikutnya, sarung atau karet?",
+      "distribution_pack": {
+        "platforms": [
+          "facebook_reels",
+          "youtube_shorts",
+          "tiktok"
+        ],
+        "caption": "hook visual + pertanyaan pilihan biner",
+        "thumbnail": "kontras dua kutub konflik, teks tiga kata"
+      },
+      "multiplication_plan": [
+        "teaser hook 3 detik",
+        "cuplikan klimaks",
+        "pertanyaan teori part 2",
+        "poster tokoh orisinal"
+      ],
+      "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
+    }
+  },
+  "assets": {
+    "C01": {
+      "type": "character",
+      "name": "Bang Sarung",
+      "reference_role": "hero",
+      "do_not_inherit": [],
+      "passport": "Pria Indonesia berpeci hitam, kaus putih, sarung kotak cokelat, ekspresi komedi lebar",
+      "voice_passport": "Suara lantang jenaka dengan jeda sebelum punchline",
+      "action_signature": "Kuda-kuda silat rendah, sarung berkibar, reaksi wajah berlebihan",
+      "ip_status": "orisinal"
+    },
+    "S01": {
+      "type": "location",
+      "name": "Tebing Batu Kering",
+      "reference_role": "zone1",
+      "do_not_inherit": [],
+      "passport": "Tebing batu retak kering di bawah langit biru dengan jurang di belakang",
+      "geography_lock": "Dinding batu retak di kanan frame, tanah datar retak di tengah, jurang jauh di latar"
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "C01",
+      "duration_sec": 10,
+      "function": "hook",
+      "mode": "duel",
+      "asset_refs": [
+        "C01",
+        "S01"
+      ],
+      "depends_on": [],
+      "status": "planned",
+      "attempts": [],
+      "cut_policy": "cut_on_impact",
+      "transition": "match_impact",
+      "causal_link": "Pintu tebing didobrak bayangan, oleh karena itu Bang Sarung menangkis sergapan pertama tetapi jalan turun tertutup batu retak.",
+      "depth_layers": {
+        "foreground": "Siluet batu retak buram di sisi kiri frame",
+        "midground": "Bang Sarung menangkis serangan pertama di tengah tebing kering",
+        "background": "Langit biru terang dan jurang jauh di belakang"
+      },
+      "screen_direction": "left_to_right",
+      "color_mood": "act1_cold_mist",
+      "continuity": {
+        "first_frame_ref": "establishing tebing batu kering",
+        "cause_effect": "Pintu didobrak -> Javas menangkis serangan pertama -> jalan turun tertutup batu retak",
+        "screen_direction": "left_to_right"
+      },
+      "combat_evidence": {
+        "beat_id": "b2",
+        "at_sec": 5.5
+      },
+      "resistance": {
+        "type": "sergapan elastis",
+        "level": "medium",
+        "hero_counter": "Menarik lengan elastis sampai rival menghantam dinding sendiri",
+        "near_win": "Rival terpelanting hampir tak berdaya sebelum tinju raksasa muncul",
+        "enemy_cost": "Dinding batu retak dan rival pusing berputar",
+        "hero_dignity": "Tetap berdiri tenang melindungi sarung kotaknya tanpa panik"
+      },
+      "story": {
+        "new_info": "Jalan turun tertutup batu retak sehingga duel tidak bisa dihindari.",
+        "carrier": "d1",
+        "consequence": "Bang Sarung menghadapi rival elastis di tebing."
+      },
+      "state_in": {
+        "zone": "tebing",
+        "jalan": "terbuka"
+      },
+      "state_out": {
+        "zone": "tebing",
+        "jalan": "tertutup"
+      },
+      "beats": [
+        {
+          "id": "b1",
+          "start_sec": 0.0,
+          "end_sec": 3.5,
+          "function": "setup",
+          "framing": "wide",
+          "camera": "slow dolly push-in on 35mm anamorphic lens",
+          "action": "Bang Sarung melangkah masuk arena tebing sambil membetulkan peci",
+          "scale_pct": 40,
+          "exchanges": 0,
+          "contact_at_sec": [],
+          "physical_facts": [
+            "debu menyapu tanah retak",
+            "peci miring tertiup angin",
+            "kerikil jatuh dari tebing"
+          ],
+          "sound": [
+            "angin tebing dan bunyi karet meregang"
+          ],
+          "dialogue": [
+            {
+              "line_id": "d1",
+              "speaker_id": "C01",
+              "text": "Sarungku bukan mainan.",
+              "language": "id",
+              "delivery": "normal",
+              "start_sec": 0.6,
+              "end_sec": 3.0,
+              "non_speakers": [],
+              "trigger": "lengan meluncur",
+              "target_id": "C01",
+              "target_visible": true,
+              "eyeline": "ke lengan rival",
+              "effect": "menegaskan taruhan komedi sebelum benturan"
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "start_sec": 3.5,
+          "end_sec": 7.0,
+          "function": "clash",
+          "framing": "medium-wide",
+          "camera": "45-degree orbital arc preserving 180-degree axis",
+          "action": "Bang Sarung menghindar dari lengan elastis dan menariknya ke dinding batu",
+          "scale_pct": 42,
+          "exchanges": 1,
+          "contact_at_sec": [
+            5.5
+          ],
+          "physical_facts": [
+            "percikan debu batu",
+            "dinding batu retak",
+            "tanah retak berderit"
+          ],
+          "sound": [
+            "benturan tinju dan dinding batu"
+          ],
+          "dialogue": []
+        },
+        {
+          "id": "b3",
+          "start_sec": 7.0,
+          "end_sec": 10.0,
+          "function": "cliff",
+          "framing": "close-up",
+          "camera": "85mm push-in to comic face",
+          "action": "Wajah Bang Sarung membeku komedi saat tinju raksasa muncul dari langit",
+          "scale_pct": 75,
+          "exchanges": 0,
+          "contact_at_sec": [],
+          "physical_facts": [
+            "tinju raksasa berhenti sesaat",
+            "keringat komedi di pelipis",
+            "bayangan memanjang di lantai"
+          ],
+          "sound": [
+            "hening komedi sebelum tinju jatuh"
+          ],
+          "dialogue": []
+        }
+      ]
+    }
+  ]
+}
