@@ -35,7 +35,19 @@ margin di atas UI platform, burn filter ass=, soft-mux SRT
 untuk arsip. Alat: `tools/subtitle_berjalan.py` dari manifest.
 
 ## Watermark dan kredit
-Watermark sudut safe-zone opacity rendah dari style lock;
+Watermark dan kredit WAJIB dua baris pemilik: baris utama
+`https://www.facebook.com/masjavas`, baris kredit
+`https://lajutube.my.id/` — di watermark sudut dan kartu
+kredit akhir, tanpa diganti teks lain. Watermark sudut
+safe-zone opacity rendah; desain wajib PNG alpha Pillow
+(`tools/brand_overlay.py`): pill kaca gelap translusen,
+ikon emblem matahari-gunung emas, tipografi dua bobot
+ber-letter-spacing, satu warna aksen emas, fade in/out
+0,5 dtk — drawtext mentah dilarang untuk watermark/kredit.
+Ukuran watermark maks ~20% lebar frame (248px pada 1280),
+opacity pill rendah, tidak mengganggu estetika film.
+Kartu kredit: gradien gelap, emblem, judul serif
+ber-letter-spacing, garis emas, URL dua baris;
 cek tabrakan wajah/subtitle. Kredit berjalan (credit roll)
 dari manifest sesudah klip terakhir; format <=60 detik cukup
 kartu kredit akhir.
@@ -57,3 +69,14 @@ EQ pocket 1-2 kHz (-3..-5 dB) + de-mud 350 Hz + sidechain
 duck lembut 2-6 dB (attack 20 ms, release 600-1000 ms);
 amix normalize=0; loudnorm dua tahap -14 LUFS; limiter
 -2,5 dBTP. Satu pass render untuk semua overlay+audio.
+
+## Paket posting Attention War (fase 10)
+Caption mengikuti struktur terbukti pemilik: hook emoji +
+kejadian mustahil + janji tonton sampai akhir; judul episode;
+sinopsis bertangga dengan dialog jangkar kapital; klimaks
+tiga baris emoji; cliffhanger "TAPI ADA YANG SALAH" + bisikan
+musuh; pilihan biner A/B di komentar (friction trade-off);
+peringatan episode berikut; tautan promosi pemilik; ajakan
+ikuti; hashtag tokoh/episode/genre/pertanyaan. Varian pendek
+vertikal, komentar pin banter, thumbnail teks 3 kata.
+Metrik keberhasilan = komentar pilihan + share, bukan views.

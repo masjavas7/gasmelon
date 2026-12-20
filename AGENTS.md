@@ -31,7 +31,7 @@ Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
 
 ## Arsitektur 7 lapis
 
-L0 tata kelola (file ini) → L1 canon `bible-master` → L2
+L0 otak strategi Attention War (`contract/attention-war.md`: hook, friction, A-F-S-D, distribusi, analytics) + tata kelola (file ini) → L1 canon `bible-master` → L2
 cerita → L3 penyutradaraan/genre → L4 kompilasi (manifest =
 bus data antar-lapis) → L5 gerbang → L6 operasi → L7 meta.
 Skill hanya bergantung ke lapis di bawahnya; registry +

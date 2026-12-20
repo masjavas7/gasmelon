@@ -27,8 +27,8 @@ import tempfile
 from pathlib import Path
 
 BASE_WIDTH = 720
-MAIN_TEXT = "gasmelon"
-CREDIT_TEXT = "https://situs-pemilik.example/"
+MAIN_TEXT = "facebook.com/masjavas"
+CREDIT_TEXT = "https://lajutube.my.id/"
 MAIN_SIZE, CREDIT_SIZE = 30, 19
 MAIN_ALPHA, CREDIT_ALPHA = 0.75, 0.58
 MARGIN_X, MARGIN_BOTTOM, LINE_GAP = 24, 20, 8

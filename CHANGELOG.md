@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.7.0 — 2026-12-20
+
+Dari studi Daniskills (MIT), visual-skills (CC-BY-4.0),
+beat-synced-edit (MIT) — teknik dipelajari, kode sendiri:
+`tools/beat_map.py` onset energi skor untuk titik potong;
+rhythm ladder + style/action block di tempur-sinematik;
+peringatan anti-slop kata sifat kosong di checker.
+
+## 1.6.0 — 2026-12-20
+
+P0+P1 Attention War: attention_gate mewajibkan anchor_line,
+binary_choice a/b/payoff, next_episode_title;
+`tools/paket_posting.py` membangkitkan caption/varian/
+komentar pin/thumbnail dari manifest; rubrik dimensi
+attention; studi kasus reel referensi (potongan 1-3 detik,
+cut-on-action, jembatan debu, ramah loop).
+
+## 1.5.0 — 2026-12-20
+
+THE ATTENTION WAR sebagai otak strategi L0
+(`contract/attention-war.md`): empat tahap perhatian,
+perpustakaan hook, friction sehat, A-F-S-D Loop, content
+multiplication, analytics loop; `attention_gate` mewajibkan
+attention brief fase 0 sebelum bible.
+
+## 1.4.2 — 2026-12-20
+
+Desain watermark/kredit kelas editor: `tools/brand_overlay.py`
+PNG alpha pill kaca + ikon emblem emas + tipografi
+ber-letter-spacing; drawtext mentah dilarang.
+
+## 1.4.1 — 2026-12-20
+
+Watermark dan kredit wajib pemilik dua baris:
+`https://www.facebook.com/masjavas` dan
+`https://lajutube.my.id/` (default watermark.py, skill
+finishing-film, rules.yaml).
+
 ## 1.4.0 — 2026-12-20
 
 Finishing + skor film (riset ReelCue, Sonilo video-to-music,

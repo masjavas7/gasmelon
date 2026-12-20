@@ -38,6 +38,10 @@ def score(manifest):
     dims["distribusi"] = 10 if (p.get("capability") or {}).get(
         "crop_plan") or (p.get("format") or {}).get(
         "aspect_ratio") == "9:16" else 6
+    att = p.get("attention") or {}
+    dims["attention"] = (4 if att.get("hook_type") else 0) + \
+        (3 if att.get("friction") else 0) + \
+        (3 if (att.get("binary_choice") or {}).get("a") else 0)
     dims["bible_sheet"] = 10 if p.get("bible_gate") else 5
     return dims
 

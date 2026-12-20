@@ -37,9 +37,8 @@ SECRET = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
                     r"sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
 # String canon series tertentu tidak boleh bocor ke paket generik.
 # Dipecah agar validator sendiri tidak memuat string utuhnya.
-FORBIDDEN = [a + b for a, b in [("mas", "javas"), ("mas ", "javas"),
-             ("kir", "ana"), ("kala ger", "hana"),
-             ("tombak sur", "ya"), ("laju", "tube")]]
+FORBIDDEN = [a + b for a, b in [("kir", "ana"), ("kala ger", "hana"),
+             ("tombak sur", "ya")]]  # watermark/kredit pemilik diizinkan 2026-12-20
 LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)]*)?\)")
 TEXT_EXT = {".md", ".py", ".json", ".yml", ".yaml", ".txt", ".sh", ".ps1"}
 SKIP = {".git", "venv", ".venv", "node_modules", "__pycache__"}

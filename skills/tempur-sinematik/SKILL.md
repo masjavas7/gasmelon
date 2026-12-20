@@ -1535,3 +1535,15 @@ posisi tokoh, jarak tempur, kostum, luka, senjata, cahaya, dan arah
 hadap klip N menjadi frame awal klip N+1 tanpa lompatan. Generate
 berurutan memakai frame akhir klip sebelumnya sebagai anchor,
 dilarang generate klip lepas yang posisinya tidak nyambung.
+
+## Rhythm ladder + style/action block
+Ritme tempur bertangga, bukan seragam: 4,4,3,2,1,jeda,2 detik
+(drama) atau 3,2,1.5,1,0.5,2 (klimaks); shot 1-3 detik
+cut-on-action, kontras skala close-up/wide/aerial, debu/puing
+jembatan antar-klip. Prompt dipisah style block terkunci
+(tokoh, kostum, lingkungan, cahaya — identik tiap shot) dan
+action block berganti; hanya action + kamera yang berubah.
+Parameter optik nyata (lensa mm, Kelvin, shutter) mengganti
+kata sifat kosong; "8k/masterpiece/ultra realistic" dilarang.
+Potongan mengikuti beat skor (`tools/beat_map.py`), struktur
+ramah loop untuk reel.

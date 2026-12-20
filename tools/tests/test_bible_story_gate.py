@@ -131,3 +131,40 @@ class FinishingGateTest(unittest.TestCase):
         ass = subtitle_berjalan.build_ass(base_manifest())
         self.assertIn("\\kf", ass)
         self.assertIn("Dialogue:", ass)
+
+
+class AttentionGateTest(unittest.TestCase):
+    def test_attention_brief_wajib(self):
+        m = base_manifest()
+        m["project"]["attention_gate"] = True
+        errors, _ = check_manifest(m)
+        self.assertTrue(any("attention_gate" in e for e in errors))
+
+
+class PaketPostingTest(unittest.TestCase):
+    def test_paket_dari_manifest(self):
+        import paket_posting
+        m = base_manifest()
+        m["project"]["attention"] = {
+            "hook_text": "LANGITNYA ADA DUA!", "anchor_line": "Tagih aku",
+            "binary_choice": {"a": "REBUT NAMA", "b": "TANPA NAMA",
+                              "payoff": "ep2"},
+            "next_episode_title": "Nama Dicuri",
+            "discussion_question": "Kalah atau menang?"}
+        out = paket_posting.build(m)
+        self.assertIn("🅰️", out["caption"])
+        self.assertIn("lajutube.my.id", out["caption"])
+
+
+class BeatMapTest(unittest.TestCase):
+    def test_onset_terdeteksi(self):
+        import struct, tempfile, wave as wavemod
+        import beat_map
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+            path = f.name
+        with wavemod.open(path, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
+            frames = [0] * 8000 + [12000] * 800 + [0] * 8000
+            w.writeframes(struct.pack(f"<{len(frames)}h", *frames))
+        out = beat_map.beat_map(path)
+        self.assertTrue(any(0.9 < b < 1.2 for b in out["beats"]))

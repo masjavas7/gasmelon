@@ -2217,6 +2217,31 @@ def check_manifest(manifest, manifest_path=None):
             errors.append("finishing_gate: music_bible.license wajib "
                           "(rute generate + status komersial)")
 
+    # --- Gerbang Attention War L0 (otak strategi pemilik) ---
+    if project.get("attention_gate"):
+        att = project.get("attention") or {}
+        for key in ("audience", "promise", "hook_type", "friction",
+                    "discussion_question", "metric"):
+            if not att.get(key):
+                errors.append(f"attention_gate: attention.{key} wajib "
+                              "(brief fase 0 sebelum bible)")
+        if att.get("hook_type") and att["hook_type"] not in (
+                "curiosity", "contradiction", "benefit", "warning",
+                "story", "mystery", "specificity", "question"):
+            errors.append("attention_gate: hook_type di luar perpustakaan hook")
+        for key in ("anchor_line", "next_episode_title"):
+            if not att.get(key):
+                errors.append(f"attention_gate: attention.{key} wajib "
+                              "(jangkar hashtag + janji episode berikut)")
+        bc = att.get("binary_choice") or {}
+        if not (bc.get("a") and bc.get("b") and bc.get("payoff")):
+            errors.append("attention_gate: binary_choice a/b/payoff wajib "
+                          "(friction lahir dari dilema, dibayar episode berikut)")
+        if att.get("friction") and att["friction"] not in (
+                "trade_off", "experience_gap", "resource_gap",
+                "interpretation_gap", "expectation_gap"):
+            errors.append("attention_gate: friction di luar lima sumber gesekan")
+
     # --- Gerbang bible + kejelasan cerita (evaluasi episode blockbuster,
     # 2026-12-20): master bible & character sheet sebelum naskah,
     # aturan dunia + keadilan antagonis dibawa dialog awal, ledger
@@ -2313,6 +2338,13 @@ def check_manifest(manifest, manifest_path=None):
         warnings.append("format 16:9 tanpa capability.crop_plan; safe-zone "
                         "vertikal 9:16 belum direncanakan/diuji")
 
+    for c in clips:
+        text = (c.get("prompt_text") or "").lower()
+        for slop in ("8k", "masterpiece", "ultra realistic",
+                     "ultra-realistic"):
+            if slop in text:
+                warnings.append(f"anti-slop {c.get('id')}: '{slop}' kata "
+                                "sifat kosong; pakai parameter optik nyata")
     return errors, warnings
 
 

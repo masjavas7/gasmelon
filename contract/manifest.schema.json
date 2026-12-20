@@ -140,6 +140,12 @@
     },
     "music_bible": {
      "type": "object"
+    },
+    "attention_gate": {
+     "type": "boolean"
+    },
+    "attention": {
+     "type": "object"
     }
    }
   },
