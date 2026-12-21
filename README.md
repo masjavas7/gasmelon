@@ -1,7 +1,7 @@
 # gasmelon
 
-Paket skill dan tools produksi film untuk agent (versi 1.19.0,
-22 skill). **Pintu pertama: `START-HERE.md`** — lalu
+Paket skill dan tools produksi film untuk agent (versi 1.24.0,
+23 skill). **Pintu pertama: `START-HERE.md`** — lalu
 `contract/CORE.md`, router genre, skill fase. Agent yang diberi
 URL repo ini mulai dari `START-HERE.md`, lalu memasang skill
 dengan satu perintah.
@@ -103,6 +103,7 @@ ketergantungan tidak naik lapis, fase 0–10 berpemilik).
 | Lapis/Fase | Skill | Fungsi |
 |---|---|---|
 | L0 otak · fase 0 | `contract/attention-war.md` | Attention War: hook, friction, A-F-S-D, distribusi, analytics |
+| L0 engine · fase 0,10 | `hotnews` | Berita viral ke alegori film: ledger klaim, skor momentum-risiko, friction etis, koreksi |
 | L1 canon · fase 1 | `bible-master` | Master bible + character sheet sebelum naskah/manifest |
 | L2 cerita · fase 2 | `narasi-micro-drama` | Mesin cerita dan dialog sebelum prompt |
 | L2 cerita · fase 2 | `serial-pahlawan` | Serial bersambung, tokoh terkunci antar-episode |

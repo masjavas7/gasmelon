@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.19.0"
+version: "1.24.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -344,3 +344,67 @@ v119_narasi_led:
   checker_verdicts: {plan: PLAN_VALID, pilot: READY_TO_GENERATE, final: READY_TO_RELEASE}
   approval: verdict_event_wajib_by_at_scope_hash_kutipan_kanal
   deliverables_primary_master_tepat_satu: true
+
+# --- v1.20.0 HOTNEWS; protokol mesin v1.21.0 ---
+attention_news:
+  skill: hotnews
+  layer: L0
+  phases: [0, 10]
+  claim_statuses: [terbukti, resmi_dugaan, bantahan, dilaporkan,
+                   belum_terverifikasi, hoaks_terbantah]
+  score_scale: [1, 5]
+  score_groups: [momentum, bukti, adaptasi, risiko]
+  # Skor risiko tinggi berarti berbahaya, kebalikan tiga grup lain.
+  risk_red_min: 5
+  risk_yellow_min: 4
+  momentum_strong_min: 4
+  adaptation_strong_min: 4
+  default_mode_film: alegori_folklor
+  modes: [jurnalistik, alegori_folklor, satire_jelas,
+          opini_influencer]
+  unverified_claim_as_fact: error
+  suspect_as_guilty: error
+  material_denial_omitted: error
+  real_person_likeness_or_voice: error
+  private_address_or_contact: error
+  brief_expiry_required: true
+  correction_plan_required: true
+  checker: tools/check_hotnews.py
+  checker_example: examples/contoh-brief-hotnews.json
+  checker_stages: [brief, preflight, posting]
+  checker_verdicts: [HOTNEWS_LOLOS, HOTNEWS_LOLOS_DENGAN_PERINGATAN,
+                     HOTNEWS_GAGAL]
+  protocol_gates: [HOTNEWS-0, HOTNEWS-1, HOTNEWS-2, HOTNEWS-3,
+                   HOTNEWS-4, HOTNEWS-5, HOTNEWS-6, HOTNEWS-7,
+                   HOTNEWS-8, HOTNEWS-9]
+  triage_classes: [kilat, berkembang, musiman, evergreen, berbahaya]
+  review_window_hours: {kilat: 6, berkembang: 24, musiman: 168,
+                        evergreen: 720}
+  roles: [radar, verifier, red_team, sutradara_alegori, distributor]
+  one_issue_one_brief_one_template: true
+  calibration_after_releases: 3
+  opinion_mode: opini_influencer
+  opinion_label_required: true
+  opinion_disclosure_required: true
+  opinion_max_critical_questions: 3
+  ai_presenter_synthetic_label_required: true
+  lead_magnet_role: pintu_depan_attention_war
+  lead_magnet_assets: [ledger_satu_halaman, tiga_pertanyaan,
+                       radar_mingguan, peta_alegori,
+                       brief_episode_berikutnya]
+  lead_magnet_one_cta_per_content: true
+  lead_magnet_consent_required: true
+  lead_magnet_fake_scarcity: error
+  lead_magnet_on_red_risk: error
+  lifecycle_states: [intake, ledger_locked, scored, red_teamed,
+                     preflight, published, monitoring, corrected,
+                     closed, killed]
+  evidence_tiers: [S0, S1, S2, S3, S4]
+  proven_claim_requires_tier: S4
+  core_claim_min_tier: S2
+  score_reasons_required: true
+  yellow_risk_separate_verifier_red_team: true
+  guilt_language_without_proven_claim: error
+  allegory_distance_checklist_required: true
+  lead_magnet_asset_ready_required: true
+  correction_sla_hours_max: 24

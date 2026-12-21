@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validator paket gasmelon.
 
-Cek: file wajib, 22 skill (frontmatter name=folder, description
+Cek: file wajib, 23 skill (frontmatter name=folder, description
 berpemicu negatif, Kontrak pemakaian lengkap), nama tiap skill di
 AGENTS.md/README.md/INSTALL.md, tautan internal markdown utuh,
 tidak ada placeholder, tidak ada pola rahasia, tidak ada string
@@ -31,7 +31,7 @@ REQUIRED = ["AGENTS.md", "README.md", "INSTALL.md", "LICENSE",
             "examples/contoh-manifest-tempur.json",
             "examples/contoh-manifest-ensemble.json"]
 ROUTING_DOCS = ["AGENTS.md", "README.md", "INSTALL.md"]
-EXPECTED_SKILL_COUNT = 22
+EXPECTED_SKILL_COUNT = 23
 PLACEHOLDER = re.compile(r"(\[TODO\]|\bTODO:|\bTBD\b|\bFIXME\b|Lorem ipsum|\{\{[^}]+\}\}|<isi[^>]*>)", re.I)
 SECRET = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
                     r"sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")

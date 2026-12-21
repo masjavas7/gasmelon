@@ -109,7 +109,7 @@ Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
 
 ## Arsitektur 9 lapis (L0–L8)
 
-L0 otak strategi Attention War (`contract/attention-war.md`: hook, friction, A-F-S-D, distribusi, analytics) + tata kelola (file ini) → L1 canon `bible-master` → L2
+L0 otak strategi Attention War (`contract/attention-war.md`: hook, friction, A-F-S-D, distribusi, analytics; `hotnews` untuk brief berbasis berita viral) + tata kelola (file ini) → L1 canon `bible-master` → L2
 cerita → L3 penyutradaraan/genre → L4 kompilasi (manifest =
 bus data antar-lapis) → L5 gerbang → L6 operasi → L7 meta → L8 distribusi (paket posting, thumbnail CTR, analytics loop kembali ke L0).
 Skill hanya bergantung ke lapis di bawahnya; registry +
@@ -128,6 +128,7 @@ validator DAG: `contract/skills.registry.yaml`,
 | gerak sama persis seperti video ini | `motion-control-referensi` | `standar-produksi-video` QC adegan |
 | tiru kecepatan gerakan/aksi video contoh, tempo aksi terukur | `tempo-gerak-aksi` | `sutradara-film`, `tempur-sinematik`, `kompilator-narasi-prompt` |
 | bedah cara kerja X, buat skill sendiri | `reverse-engineering` | `standar-produksi-video` bila hasil skill video |
+| berita viral/kasus publik/tokoh nyata diangkat ke film | `hotnews` | `sutradara-lintas-genre`, pack genre terpilih; ledger klaim sebelum routing |
 | narator tenggelam/suara tidak jelas | `gerbang-audio-narasi` | `standar-produksi-video` audio |
 | generator menolak/403/kuota habis | `gerbang-janji-produksi-video` | — |
 | produksi lambat/paralel/worker | `orkestrasi-worker-paralel` | skill domain tugasnya |
@@ -150,9 +151,9 @@ Tie-break: `serial-pahlawan` > `motion-control-referensi` >
 `narasi-micro-drama` > `standar-produksi-video`. Pendamping semua
 baris cocok tetap wajib.
 
-Daftar skill lengkap (22): `anime-sinematik`, `bible-master`,
+Daftar skill lengkap (23): `anime-sinematik`, `bible-master`,
 `finishing-film`, `folklore-epik`, `gerbang-audio-narasi`,
-`gerbang-janji-produksi-video`, `komedi-laga`,
+`gerbang-janji-produksi-video`, `hotnews`, `komedi-laga`,
 `kompilator-narasi-prompt`, `micro-drama-sinematik`,
 `motion-control-referensi`, `narasi-micro-drama`,
 `orkestrasi-worker-paralel`, `realisme-sinematik`,

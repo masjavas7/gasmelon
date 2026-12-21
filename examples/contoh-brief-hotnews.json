@@ -1,0 +1,115 @@
+{
+  "news_attention": {
+    "allegory_map": [
+      {
+        "distance": "Institusi, jabatan, nama, dan kronologi diganti total",
+        "fiction": "Dua penjaga gerbang kota dan satu kunci",
+        "mechanism": "Suksesi dan legitimasi penjaga institusi"
+      },
+      {
+        "distance": "Simbol menggantikan peristiwa dan benda nyata",
+        "fiction": "Fajar buatan dari jerami dan lesung",
+        "mechanism": "Kabar yang dipercepat sebelum proses selesai"
+      }
+    ],
+    "berlaku_sampai": "2026-12-22T10:00:00+07:00",
+    "caption": "Karya fiksi alegori tentang legitimasi dan fajar buatan, bukan reenactment peristiwa nyata",
+    "checked_at": "2026-12-21T10:00:00+07:00",
+    "claims": [
+      {
+        "changes_if": "Ada putusan final atau klarifikasi resmi baru",
+        "claim": "Institusi contoh menyatakan proses pemeriksaan suksesi masih berjalan",
+        "core_claim": true,
+        "source": "Pernyataan resmi institusi contoh",
+        "source_at": "2026-12-20T15:00:00+07:00",
+        "status": "resmi_dugaan",
+        "claim_id": "C1",
+        "evidence_tier": "S3",
+        "independent_source_group": "grup-sumber-1"
+      },
+      {
+        "changes_if": "Bantahan ditarik atau dibuktikan keliru oleh dokumen primer",
+        "claim": "Pihak terkait contoh membantah tuduhan yang beredar",
+        "core_claim": false,
+        "source": "Keterangan kuasa hukum contoh",
+        "source_at": "2026-12-20T18:00:00+07:00",
+        "status": "bantahan",
+        "claim_id": "C2",
+        "evidence_tier": "S3",
+        "independent_source_group": "grup-sumber-2"
+      }
+    ],
+    "comment_trigger": "Kalau fajar bisa dibuat-buat, siapa yang sebenarnya menjaga kota?",
+    "contains_private_data": false,
+    "correction_plan": "Periksa ulang saat ada putusan, bantahan baru, atau klarifikasi resmi; sematkan koreksi dan perbarui caption bila status berubah",
+    "curiosity_gap": "Siapa yang berhak memegang kunci kota, dibayar pada konfrontasi 90-110 detik",
+    "distribution_pack": "Film vertikal utama, teaser hitungan 999, carousel ledger pertanyaan, dan video koreksi bila fakta berubah",
+    "fiction_and_synthetic_label": true,
+    "friction_question": "Apa yang boleh disimpulkan hari ini, dan apa yang harus menunggu pembuktian?",
+    "hook_0_3": "Menara lampion ke-999 menyala, kokok ayam terdengar, Roro berbisik belum pagi",
+    "issue": "Contoh generik: publik memperdebatkan suksesi penjaga institusi dan batas kesimpulan sebelum proses selesai",
+    "mode": "alegori_folklor",
+    "monitoring_plan": "Pantau klarifikasi resmi dan koreksi media selama masa momentum, lalu nilai ulang caption",
+    "promise": "Seorang putri menolak menyerahkan kunci gerbang lewat paksaan dan mengajukan syarat seribu menara lampion sebelum fajar",
+    "red_team": {
+      "notes": "Penonton tidak diarahkan memvonis orang nyata; bantahan material masuk pertimbangan; jarak alegori cukup",
+      "verdict": "pass"
+    },
+    "reenacts_death_or_suicide": false,
+    "reward_payoff": "Roro membatu menjadi menara ke-1000 saat fajar asli datang",
+    "risk_mitigation": "Alegori penuh tanpa nama, wajah, suara, seragam, atau tempat orang nyata; caption tidak menuduh pihak mana pun",
+    "scores": {
+      "adaptasi": 5,
+      "bukti": 3,
+      "momentum": 4,
+      "risiko": 4
+    },
+    "thumbnail_text": "999. Belum pagi.",
+    "uses_real_likeness": false,
+    "uses_real_voice": false,
+    "lead_magnet": {
+      "enabled": true,
+      "offer": "Ledger satu halaman: fakta, dugaan, bantahan, dan yang belum diketahui",
+      "audience_segment": "penikmat opini isu publik dan penggemar alegori folklor",
+      "cta": "Ambil ledger satu halaman lewat tautan profil",
+      "capture_channel": "daftar radar mingguan dengan izin eksplisit",
+      "consent_basis": "Penonton menyetujui kiriman radar mingguan dan dapat berhenti kapan pun",
+      "nurture_plan": "Aset hari yang sama, pertanyaan kritis hari berikutnya, tautan episode saat rilis",
+      "next_offer": "Episode film alegori dan radar isu berikutnya",
+      "metric": "lead berizin yang membuka aset kedua",
+      "asset_ready": true,
+      "cta_count": 1,
+      "data_collected": "alamat email atau nomor saluran, hanya untuk radar mingguan"
+    },
+    "brief_version": 1,
+    "lifecycle_state": "preflight",
+    "triage_class": "berkembang",
+    "score_reasons": {
+      "momentum": "Pertanyaan publik masih terbuka dan percakapan bergerak",
+      "bukti": "Dugaan resmi dan bantahan tercatat, belum ada putusan",
+      "adaptasi": "Satu simbol dan satu hitungan yang mudah divisualkan",
+      "risiko": "Pihak nyata dapat terbaca, mitigasi alegori/opini berlabel"
+    },
+    "roles": {
+      "verifier": "verifier-1",
+      "red_team": "redteam-1",
+      "owner_approval": "disetujui pemilik untuk brief contoh"
+    },
+    "kill_switch_triggers": [
+      "bantahan material baru",
+      "klarifikasi resmi mengubah status klaim",
+      "brief kedaluwarsa",
+      "keberatan wajar pihak rentan"
+    ],
+    "monitoring_owner": "distributor-1",
+    "correction_sla_hours": 24,
+    "brief_id": "HN-CONTOH-FILM-001",
+    "allegory_distance_checklist": {
+      "names_changed": true,
+      "original_face_voice": true,
+      "place_changed": true,
+      "fiction_motive_not_real_motive": true,
+      "ending_answers_theme": true
+    }
+  }
+}

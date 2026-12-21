@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.24.0 — 2026-12-21
+
+- Protokol HOTNEWS diperketat: mesin keadaan brief tanpa lompat
+  gerbang, tingkat bukti S0-S4 dan independensi sumber, alasan
+  skor wajib, matriks bukti-mode, bahasa vonis tanpa klaim
+  terbukti S4 dilarang, jendela triase ditegakkan checker,
+  daftar periksa jarak alegori, pemisahan verifier/red team
+  pada risiko kuning, kill switch tertulis, lead magnet wajib
+  siap sebelum CTA, serta monitoring berpemilik dengan tenggat
+  koreksi maksimal 24 jam.
+
+## 1.23.0 — 2026-12-21
+
+- HOTNEWS ditetapkan sebagai lead magnet atau pintu depan
+  Attention War: corong temukan-percaya-masuk-aktif-lanjut,
+  lima aset gratis berbasis ledger, satu CTA per konten,
+  izin hubungan eksplisit, segmentasi minat, rangkaian tindak
+  lanjut, dan larangan kelangkaan palsu serta CTA komersial
+  pada isu berisiko merah.
+- Checker menegakkan field `lead_magnet` dan contoh brief
+  film serta opini memuatnya.
+
+## 1.22.0 — 2026-12-21
+
+- HOTNEWS Mode D Opini Influencer: persona kreator, struktur
+  opini 60-120 detik, rumus kalimat aman, label opini,
+  disclosure, hak jawab, label presenter AI, dan lima templat
+  opini. Mode D adalah jalur pendamping terpisah dari film
+  alegori Mode B, dengan ledger klaim yang sama.
+- Checker menegakkan field Mode D dan contoh brief opini
+  `examples/contoh-brief-hotnews-opini.json` ditambahkan.
+
+## 1.21.0 — 2026-12-21
+
+- HOTNEWS dikembangkan menjadi protokol operasi
+  HOTNEWS-0 sampai HOTNEWS-9: intake, radar, ledger, skor,
+  mode, friction, beat, red team, preflight, posting/koreksi.
+  Ditambah peran terpisah, triase umur momentum, jangkar skor,
+  lima templat alegori baru, tingkat koreksi, kill switch, dan
+  kalibrasi skor sesudah rilis.
+- Checker mesin `tools/check_hotnews.py` dengan stage
+  brief/preflight/posting, contoh
+  `examples/contoh-brief-hotnews.json`, dan tes gerbangnya.
+  Checker menegakkan ledger, bantahan, risiko, kedaluwarsa,
+  alegori, flag keamanan, red team, label, dan monitoring.
+
+## 1.20.0 — 2026-12-21
+
+- Skill baru `hotnews` (**HOTNEWS**, 23 skill): engine L0
+  pendamping Attention War hasil reverse engineering Master
+  Edition, khusus mengangkat berita viral ke film pendek.
+  Ledger klaim berstatus, skor momentum-bukti-adaptasi-risiko,
+  mode jurnalistik/alegori folklor/satire jelas, friction etis,
+  beat 120 detik, red team, dan protokol koreksi.
+- Angka ambang `attention_news` di `contract/rules.yaml`;
+  routing AGENTS/README/INSTALL dan registry L0 diperbarui.
+  Checker manifest belum menegakkan field `news_attention`
+  (artefak brief Fase 0 sampai skema diperbarui).
+
 ## 1.19.0 — 2026-12-21
 
 Pelajaran produksi narasi-led nyata (narator pendongeng + dialog

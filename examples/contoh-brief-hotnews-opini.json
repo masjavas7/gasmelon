@@ -1,0 +1,105 @@
+{
+  "news_attention": {
+    "berlaku_sampai": "2026-12-22T10:00:00+07:00",
+    "caption": "Opini pribadi berdasarkan sumber yang disebut di caption; dugaan dan bantahan dilabeli statusnya",
+    "changes_mind_if": "Dokumen primer menunjukkan kesimpulan yang berbeda dari sikap hari ini",
+    "checked_at": "2026-12-21T10:00:00+07:00",
+    "claims": [
+      {
+        "changes_if": "Ada putusan final atau klarifikasi resmi baru",
+        "claim": "Institusi contoh menyatakan proses pemeriksaan suksesi masih berjalan",
+        "core_claim": true,
+        "source": "Pernyataan resmi institusi contoh",
+        "source_at": "2026-12-20T15:00:00+07:00",
+        "status": "resmi_dugaan",
+        "claim_id": "C1",
+        "evidence_tier": "S3",
+        "independent_source_group": "grup-sumber-1"
+      },
+      {
+        "changes_if": "Bantahan ditarik atau dibuktikan keliru oleh dokumen primer",
+        "claim": "Pihak terkait contoh membantah tuduhan yang beredar",
+        "core_claim": false,
+        "source": "Keterangan kuasa hukum contoh",
+        "source_at": "2026-12-20T18:00:00+07:00",
+        "status": "bantahan",
+        "claim_id": "C2",
+        "evidence_tier": "S3",
+        "independent_source_group": "grup-sumber-2"
+      }
+    ],
+    "comment_trigger": "Pertanyaan mana yang menurutmu paling menentukan, dan alasannya apa?",
+    "contains_private_data": false,
+    "correction_plan": "Periksa ulang saat ada putusan, bantahan baru, atau klarifikasi resmi; sematkan koreksi dan undang hak jawab",
+    "creator_persona": "Kreator skeptis pada vonis publik, membela proses adil dan keterbukaan institusi, bukan ahli hukum",
+    "critical_questions": [
+      "Dokumen apa yang sudah dapat dibuka ke publik hari ini?",
+      "Siapa yang berwenang memutuskan, dan kapan?",
+      "Apa yang terjadi pada kepercayaan publik bila prosesnya tertutup?"
+    ],
+    "curiosity_gap": "Tiga pertanyaan yang jawabannya mengubah penilaian, dibayar sebelum opini penutup",
+    "disclosure": "Tidak ada sponsor, afiliasi, akses khusus, atau hubungan pribadi dengan pihak terkait",
+    "distribution_pack": "Video opini vertikal, carousel yang sudah jelas dan yang belum, klip tiga pertanyaan",
+    "friction_question": "Apa yang boleh disimpulkan hari ini, dan apa yang harus menunggu pembuktian?",
+    "hook_0_3": "Kreator ke kamera: kita sedang memvonis sebelum fajarnya datang",
+    "issue": "Contoh generik: kreator menanggapi perdebatan publik tentang suksesi penjaga institusi sebelum proses selesai",
+    "mode": "opini_influencer",
+    "monitoring_plan": "Pantau klarifikasi resmi, hak jawab, dan komentar yang membocorkan data pribadi selama masa momentum",
+    "opinion_labeled": true,
+    "opinion_statement": "Menurut saya yang mengkhawatirkan adalah kecepatan publik memvonis sebelum dokumen primer dibuka",
+    "promise": "Penonton pulang dengan peta fakta, dugaan, bantahan, dan tiga pertanyaan proses",
+    "red_team": {
+      "notes": "Opini menyerang kecepatan vonis publik, bukan memvonis individu; bantahan material disebut",
+      "verdict": "pass"
+    },
+    "reenacts_death_or_suicide": false,
+    "reward_payoff": "Sikap kreator plus syarat berubah pikiran yang spesifik",
+    "scores": {
+      "adaptasi": 4,
+      "bukti": 3,
+      "momentum": 4,
+      "risiko": 3
+    },
+    "thumbnail_text": "Opini: belum fajar.",
+    "uses_ai_presenter": false,
+    "uses_real_likeness": false,
+    "uses_real_voice": false,
+    "lead_magnet": {
+      "enabled": true,
+      "offer": "Ledger satu halaman: fakta, dugaan, bantahan, dan yang belum diketahui",
+      "audience_segment": "penikmat opini isu publik dan penggemar alegori folklor",
+      "cta": "Ambil ledger satu halaman lewat tautan profil",
+      "capture_channel": "daftar radar mingguan dengan izin eksplisit",
+      "consent_basis": "Penonton menyetujui kiriman radar mingguan dan dapat berhenti kapan pun",
+      "nurture_plan": "Aset hari yang sama, pertanyaan kritis hari berikutnya, tautan episode saat rilis",
+      "next_offer": "Episode film alegori dan radar isu berikutnya",
+      "metric": "lead berizin yang membuka aset kedua",
+      "asset_ready": true,
+      "cta_count": 1,
+      "data_collected": "alamat email atau nomor saluran, hanya untuk radar mingguan"
+    },
+    "brief_version": 1,
+    "lifecycle_state": "preflight",
+    "triage_class": "berkembang",
+    "score_reasons": {
+      "momentum": "Pertanyaan publik masih terbuka dan percakapan bergerak",
+      "bukti": "Dugaan resmi dan bantahan tercatat, belum ada putusan",
+      "adaptasi": "Satu simbol dan satu hitungan yang mudah divisualkan",
+      "risiko": "Pihak nyata dapat terbaca, mitigasi alegori/opini berlabel"
+    },
+    "roles": {
+      "verifier": "verifier-1",
+      "red_team": "redteam-1",
+      "owner_approval": "disetujui pemilik untuk brief contoh"
+    },
+    "kill_switch_triggers": [
+      "bantahan material baru",
+      "klarifikasi resmi mengubah status klaim",
+      "brief kedaluwarsa",
+      "keberatan wajar pihak rentan"
+    ],
+    "monitoring_owner": "distributor-1",
+    "correction_sla_hours": 24,
+    "brief_id": "HN-CONTOH-OPINI-001"
+  }
+}
