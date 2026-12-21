@@ -443,8 +443,8 @@ dijalankan:
   mekanik umum core expectation, loop arc, knowledge–belief, dan story obligations yang diambil
   sebagai pola, tanpa menyalin teks/tabel/kode.
 - Klaim viral/retensi repo packaging belum terverifikasi independen dan bias pasar paywall luar;
-  formula diterjemahkan ke TikTok Indonesia, episode 60–120 detik, klip 10 detik, dialog native
-  generator sendiri, lalu diuji data akun sendiri.
+  formula diterjemahkan ke TikTok Indonesia, episode 60–120 detik, klip 10 detik, mode
+  dialog menurut contract/dialog-mode.md, lalu diuji data akun sendiri.
 
 Bila teks atau kode berlisensi MIT/Apache suatu saat benar-benar dipakai, atribusi dan
 pemberitahuan lisensi wajib dipertahankan. Pendekatan baku kita tetap: ambil polanya, tulis
@@ -732,6 +732,11 @@ bukan angka kaku: 3 baris ≤8 kata/baris sah bila estimator
 kompilator + 0,3 dtk reaksi muat jendela berurutan sesudah hook
 aksi, tidak menimpa kontak, face-to-face menghadap lawan bicara
 dengan eyeline ke target, non-pembicara mulut tertutup bereaksi.
+Mode dialog (native|voiceover|hybrid) ditentukan
+[contract/dialog-mode.md](../../contract/dialog-mode.md) — skill ini
+menulis line book untuk mode apa pun dan tidak mengasumsikan native;
+fotorealistik default aman voiceover kecuali pilot dialog tersulit
+lulus transkrip kata-per-kata. Suara ganda dilarang.
 Detail angka dan rate terkalibrasi (teriak 6,2; tegas 6,4;
 emosional 5,9 suku kata/detik) milik `kompilator-narasi-prompt`
 Bagian 4 — skill ini tidak menyalin angka berbeda. Micro-drama

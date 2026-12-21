@@ -684,27 +684,51 @@ Gate yang sama (`ensemble_gate`) juga menegakkan:
   `tools/download_face_models.py` ke `tools/models/` (di luar
   git, sha256 tercatat di models.lock.json).
 
-## MANIFEST MODE PAHLAWAN PAHLAWAN (2026-12-20)
+## MANIFEST MODE PAHLAWAN SUPER (canon dari bible proyek)
 
-Untuk episode Pertarungan Sang Pahlawan mode pahlawan super, manifest
-wajib memuat field berikut dan checker memperlakukannya merah bila
-kosong sampai checker menegakkannya secara native:
+Untuk episode mode pahlawan super, manifest wajib memuat field
+berikut dan checker memperlakukannya merah bila kosong sampai
+checker menegakkannya secara native. Nama senjata, sumber
+kekuatan, outfit, dan larangan visual adalah canon PROYEK dari
+master bible proyek itu — inti universal tidak membawa canon
+serial pemilik mana pun; placeholder di bawah wajib diganti
+nilai bible proyek sebelum generate:
 
 - `project.superhero_mode: true` dan `project.weapon_lock` berisi
-  nama tepat "Tombak Cahaya", jumlah senjata tepat satu, posisi
-  genggaman, arah mata tombak, dan state inti energi per beat.
+  nama senjata tepat dari bible (`"<nama-senjata-proyek>"`),
+  jumlah senjata tepat satu, posisi genggaman, arah mata
+  senjata, dan state inti energi per beat.
 - `power_ledger` per tokoh berkekuatan: tier awal, energi episode,
   plafon energi, harga terbayar, dan cooldown. Sumber kekuatan
-  adalah Energi Surya, bukan tema jam/waktu.
-- Passport outfit superhero total disalin verbatim dari skill
-  `serial-pahlawan`, `reference_file` menunjuk sheet terkunci
-  `sang-pahlawan-superhero-tombak-cahaya.webp`, dan `negative_lock`
-  melarang pakaian ndeso, motif jam/waktu, senjata kedua, dan
-  logo waralaba lain.
+  sesuai bible proyek (`"<sumber-kekuatan-proyek>"`), konsisten
+  antar-klip dan tidak berganti tema di tengah episode.
+- Passport outfit superhero total disalin verbatim dari bible/
+  sheet proyek, `reference_file` menunjuk sheet terkunci proyek
+  (`"<sheet-pahlawan-proyek>.webp"`), dan `negative_lock`
+  melarang penyimpangan outfit/motif yang dilarang bible,
+  senjata kedua, dan logo waralaba lain.
 - Field tempur berkekuatan: `foot_anchor`, `weight_transfer`,
   `vfx_source`, `contact_point`, `opponent_reaction`,
   `recovery_landing`, `power_tier`, `power_cost`,
   `destruction_scale`, `team_combo`, dan `counter_introduced`.
+
+## STATE MANIFEST PASCA-GENERATE (v1.18)
+
+Manifest adalah state, bukan hanya rencana (pintu masuk
+`START-HERE.md`; mode dialog `contract/dialog-mode.md`):
+`project.brand` null|{name,watermark_text,credit_text,url}
+(default null, tanpa brand pemilik di inti);
+`clips[].attempts[]` {take_id,raw_path,sha256,source,status:
+accepted|rejected|forced_pass|motion_keyframe};
+`clips[].audio_ledger` {planned_lane,actual_lane:
+native|tts|empty|unverified,transcript,verdict:
+pass|fail|unverifiable,tts_exception};
+`outputs` {final_path,final_sha256,release_verdict{status,
+plan_hash}}; `project.environment_profile.transcription`
+{engine,model,preflight_passed} dari
+`tools/preflight_audio.py` sebelum generate. Rakit final dan
+paket posting membaca state ini; hasil generate yang tidak
+kembali ke manifest dianggap belum terbukti.
 
 ## FIELD JARAK TEMPUR MANIFEST (2026-12-20)
 

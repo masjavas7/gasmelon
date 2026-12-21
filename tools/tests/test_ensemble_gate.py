@@ -49,7 +49,8 @@ def klip(cid, tier_a, tier_b, c_head, speakers, **ens_extra):
                  "Sari, catat janjinya.", "Dimas, jangan usir."][i % 4] + f" {cid}",
         "language": "id-ID", "delivery": "normal",
         "start_sec": 1 + i * 3, "end_sec": 3 + i * 3,
-        "non_speakers": [s for s in speakers if s != spk],
+        "non_speakers": [s for s in tier_a + tier_b if s != spk],
+        "face_to_face": True,
         "trigger": "penghinaan terlihat", "target_id": speakers[0],
         "target_visible": True, "eyeline": "mata lawan bicara",
         "effect": "taruhan menjadi publik",
@@ -130,6 +131,23 @@ def manifest_sah():
             "capability": {"max_prompt_chars": 3800},
             "negative_lock": ["no text", "no watermark"],
             "ensemble_gate": True, "pilot_clip_id": "K06",
+            "schema_version": "1.18", "brand": None,
+            "environment_profile": {
+                "generator": "uji", "quota_per_request": 6,
+                "quota_per_day": 12, "clip_duration_s": 10,
+                "worker_tools": ["video_generate"],
+                "transcription": {"engine": "faster-whisper",
+                                  "model": "small",
+                                  "preflight_passed": True},
+                "batching": "gelombang maks 6"},
+            "not_applicable": {
+                "bible_gate": "fixture gate lain",
+                "attention_gate": "fixture gate lain",
+                "cinema_director_gate": "fixture gate lain",
+                "story_clarity_gate": "fixture gate lain",
+                "dialogue_alive_gate": "fixture gate lain",
+                "continuity_gate": "fixture gate lain"},
+
             "genre": "micro_drama", "generator_profile": "seedance",
             "supporting_arc_ledger": [
                 {"asset_id": aid,

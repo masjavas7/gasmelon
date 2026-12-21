@@ -68,6 +68,23 @@ def manifest_minimal(n_clips=1):
             "capability": {"max_prompt_chars": 3800},
             "style_lock": "Live action, warm light, photorealistic.",
             "negative_lock": ["no subtitles"],
+            "schema_version": "1.18", "brand": None,
+            "environment_profile": {
+                "generator": "uji", "quota_per_request": 6,
+                "quota_per_day": 12, "clip_duration_s": 10,
+                "worker_tools": ["video_generate"],
+                "transcription": {"engine": "faster-whisper",
+                                  "model": "small",
+                                  "preflight_passed": True},
+                "batching": "gelombang maks 6"},
+            "not_applicable": {
+                "bible_gate": "fixture gate lain",
+                "attention_gate": "fixture gate lain",
+                "cinema_director_gate": "fixture gate lain",
+                "story_clarity_gate": "fixture gate lain",
+                "dialogue_alive_gate": "fixture gate lain",
+                "continuity_gate": "fixture gate lain",
+                "dialogue_gate_5pintu": "fixture gate lain"},
         },
         "assets": {"C01": {
             "type": "character", "name": "Hero",
@@ -176,15 +193,18 @@ class IpGateTest(unittest.TestCase):
 class NotApplicableTest(unittest.TestCase):
     def test_menekan_peringatan_gate_mati(self):
         m = manifest_minimal()
+        # v1.18: builder menyatakan NA continuity; lepas dulu
+        # agar peringatan gate-mati terlihat, lalu nyatakan lagi.
+        m["project"]["not_applicable"].pop("continuity_gate")
         sebelum = warnings(m)
         self.assertTrue(any("ensemble_gate belum menyala" in w
                             for w in sebelum))
         self.assertTrue(any("continuity_gate belum menyala" in w
                             for w in sebelum))
-        m["project"]["not_applicable"] = {
+        m["project"]["not_applicable"].update({
             "ensemble_gate": "satu tokoh, tanpa ensemble",
             "continuity_gate": "klip tunggal tanpa sambungan",
-        }
+        })
         sesudah = warnings(m)
         self.assertFalse(any("ensemble_gate belum menyala" in w
                              for w in sesudah))

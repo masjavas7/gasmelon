@@ -2,7 +2,8 @@
 """Bandingkan dialog terkunci manifest melawan transkrip klip mentah.
 
 Pakai: python3 tools/transcript_diff.py MANIFEST.json TRANSKRIP.txt
-       [--clip ID] [--lenient] [--json] [--accepted-extra "Sekarang"]
+       [--clip ID] [--lenient|--release] [--json]
+       [--accepted-extra "Sekarang"]
 Transkrip boleh .txt biasa atau .json kata bertimestamp:
   {"words": [{"word": "Ikuti", "start": 0.27, "end": 0.6,
               "prob": 0.9, "no_speech_prob": 0.01}]}
@@ -24,8 +25,20 @@ outro Whisper ("terima kasih kerana menonton" dsb.) dikenali dan
 dilaporkan terpisah; tanpa bukti no_speech/probabilitas rendah ia
 tetap AMBIGU, bukan diam-diam dibuang.
 
-Exit: 0 lolos (atau --lenient tanpa baris gagal), 1 gagal,
-3 ambigu menunggu vonis telinga.
+AMBIGU adalah UNVERIFIABLE: dialog belum terbukti kata-per-kata
+(lihat contract/dialog-mode.md "UNVERIFIABLE memblokir"). Mode
+--release (gerbang label final/rilis): AMBIGU/UNVERIFIABLE = exit 1,
+tidak pernah 0; --lenient dilarang digabung dengan --release.
+Tanpa --release perilaku lama dipertahankan: AMBIGU exit 3
+(menunggu vonis telinga), --lenient exit 0 selama tidak ada GAGAL —
+tetapi laporan tetap berlabel UNVERIFIABLE agar tidak terbaca lolos.
+Transkrip yang dilewati/tidak ada bukan masukan sah tool ini:
+file hilang/tak terbaca = GAGAL exit 1, dan ketiadaan alat
+transkripsi dicegah di hulu oleh tools/preflight_audio.py.
+
+Exit: 0 lolos (atau --lenient tanpa baris gagal), 1 gagal
+(atau AMBIGU/UNVERIFIABLE dalam --release),
+3 ambigu menunggu vonis telinga (mode non-rilis saja).
 """
 import argparse
 import difflib
@@ -39,6 +52,7 @@ from manifest_lib import (load_manifest, manifest_dialogue,  # noqa: E402
                           normalize_tokens)
 
 LULOS, AMBIGU, GAGAL = "LULOS", "AMBIGU", "GAGAL"
+UNVERIFIABLE = "UNVERIFIABLE"  # label rilis untuk AMBIGU/dilewati
 LOW_PROB = 0.35
 PHONETIC_RATIO_MIN = 0.85
 
@@ -200,6 +214,11 @@ def classify_dialogue(lines, heard_words, accepted_extra=()):
     return {
         "status": overall,
         "pass": overall == LULOS,
+        # Vonis skema bersama audio_ledger: pass|fail|unverifiable.
+        # AMBIGU tidak pernah "pass": belum terbukti kata-per-kata.
+        "verdict": ("pass" if overall == LULOS
+                    else "fail" if overall == GAGAL else "unverifiable"),
+        "unverifiable": overall == AMBIGU,
         "lines_checked": len(results),
         "lines": results,
         "missing_lines": [r for r in results if r["status"] == GAGAL],
@@ -241,14 +260,31 @@ def load_heard_words(path: Path) -> list[dict]:
     return out
 
 
+def release_exit_code(report, release: bool = False,
+                      lenient: bool = False) -> int:
+    """Exit code vonis transkrip; mode rilis memblokir UNVERIFIABLE."""
+    if report["status"] == GAGAL:
+        return 1
+    if report["status"] == AMBIGU:
+        if release:
+            return 1  # UNVERIFIABLE memblokir label final/rilis
+        return 0 if lenient else 3
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("manifest")
     ap.add_argument("transcript")
     ap.add_argument("--clip", help="periksa satu clip_id saja")
-    ap.add_argument("--lenient", action="store_true",
-                    help="AMBIGU/kata tambahan jadi peringatan (exit 0 "
-                         "selama tidak ada baris GAGAL)")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--lenient", action="store_true",
+                      help="AMBIGU/kata tambahan jadi peringatan "
+                           "berlabel UNVERIFIABLE (exit 0 selama "
+                           "tidak ada baris GAGAL); bukan untuk rilis")
+    mode.add_argument("--release", action="store_true",
+                      help="mode rilis/label final: AMBIGU = "
+                           "UNVERIFIABLE = exit 1 (memblokir)")
     ap.add_argument("--accepted-extra", action="append", default=[],
                     metavar="FRASA",
                     help="kata tambahan yang diterima pemilik; boleh diulang")
@@ -274,6 +310,7 @@ def main(argv=None):
     report = classify_dialogue(lines, heard,
                                accepted_extra=[*args.accepted_extra,
                                                *clip_extra])
+    report["release"] = bool(args.release)
     # Kompatibilitas laporan lama.
     report["exact"] = report["status"] == LULOS and not report["extra_words"]
     report["absent_words"] = [
@@ -303,15 +340,21 @@ def main(argv=None):
             label = ("PERINGATAN kata tambahan" if args.lenient
                      else "KATA TAMBAHAN BELUM DITERIMA")
             print(f"{label}: {' '.join(report['extra_words'])}")
-        print(f"{report['status']}: {report['lines_checked']} baris "
+        label = report["status"]
+        if report["status"] == AMBIGU:
+            label = f"{AMBIGU}/{UNVERIFIABLE}"
+        print(f"{label}: {report['lines_checked']} baris "
               f"diperiksa, {len(report['missing_lines'])} gagal, "
               f"{len(report['ambiguous_lines'])} ambigu, "
               f"{len(report['extra_words'])} kata tambahan.")
-    if report["status"] == GAGAL:
-        return 1
-    if report["status"] == AMBIGU and not args.lenient:
-        return 3
-    return 0
+        if report["status"] == AMBIGU:
+            print("UNVERIFIABLE: dialog belum terbukti kata-per-kata; "
+                  + ("mode --release memblokir label final/rilis."
+                     if args.release else
+                     "wajib vonis telinga pemilik; --release akan "
+                     "memblokir (exit 1)."))
+    return release_exit_code(report, release=args.release,
+                             lenient=args.lenient)
 
 
 if __name__ == "__main__":

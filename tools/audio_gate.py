@@ -14,6 +14,16 @@ bawah rentang — semuanya wajib tercatat, bukan diam-diam lolos.
 
 Dipakai qc_video.py, qc_episode.py, dan rakit_episode.py agar ambang
 tidak terduplikasi. Hanya stdlib + ffmpeg (untuk pengukuran).
+
+Aspek wajib yang tidak terukur (loudness/true peak None, mis. audio
+sunyi atau pengukuran dilewati) adalah UNVERIFIABLE — belum terbukti,
+bukan lolos dan bukan sekadar peringatan (contract/dialog-mode.md).
+Status lama PERINGATAN dipertahankan untuk kompatibilitas pemanggil,
+tetapi gerbangnya berlabel ``verdict: "unverifiable"`` dan
+``overall_status(..., release=True)``/CLI ``--release`` memblokirnya
+dengan status UNVERIFIABLE / exit 1. CLI mandiri:
+  python3 tools/audio_gate.py FILE [--mode final|klip-mentah]
+      [--release] [--json] [--lufs X --true-peak Y]
 """
 from __future__ import annotations
 
@@ -24,6 +34,7 @@ import subprocess
 from pathlib import Path
 
 LULOS, PERINGATAN, GAGAL = "LULOS", "PERINGATAN", "GAGAL"
+UNVERIFIABLE = "UNVERIFIABLE"  # aspek wajib tidak terukur/dilewati
 
 TARGET_LUFS = -14.0
 LUFS_MIN, LUFS_MAX = -16.0, -12.0
@@ -77,25 +88,51 @@ def gate_audio(lufs, true_peak, mode: str = "final") -> list[dict]:
     if mode not in MODES:
         raise ValueError(f"mode gerbang audio tidak dikenal: {mode!r} "
                          f"(pilih {'/'.join(MODES)})")
+    def _verdict(status, value):
+        if value is None:
+            return "unverifiable"  # tidak terukur/dilewati: belum bukti
+        return {"LULOS": "pass", "PERINGATAN": "warning",
+                "GAGAL": "fail"}[status]
+    loud_status = classify_loudness(lufs, mode)
+    peak_status = classify_true_peak(true_peak, mode)
     return [
-        {"gerbang": "loudness", "status": classify_loudness(lufs, mode),
+        {"gerbang": "loudness", "status": loud_status,
+         "verdict": _verdict(loud_status, _finite(lufs)),
+         "unverifiable": _finite(lufs) is None,
          "terukur": _finite(lufs),
          "ambang": f"target {TARGET_LUFS:g} LUFS, lulus "
                    f"{LUFS_MIN:g}..{LUFS_MAX:g} LUFS (mode {mode})"},
-        {"gerbang": "true_peak",
-         "status": classify_true_peak(true_peak, mode),
+        {"gerbang": "true_peak", "status": peak_status,
+         "verdict": _verdict(peak_status, _finite(true_peak)),
+         "unverifiable": _finite(true_peak) is None,
          "terukur": _finite(true_peak),
          "ambang": f"<= {TRUE_PEAK_MAX:g} dBTP (mode {mode})"},
     ]
 
 
-def overall_status(gates: list[dict]) -> str:
+def overall_status(gates: list[dict], release: bool = False) -> str:
+    """Status gabungan gerbang.
+
+    Mode rilis (label final): aspek wajib UNVERIFIABLE memblokir
+    (status UNVERIFIABLE, bukan "lolos dengan peringatan") dan
+    PERINGATAN terukur pun tidak lolos bersih (GAGAL).
+    """
     st = {g["status"] for g in gates}
+    if release and any(g.get("unverifiable") for g in gates):
+        return UNVERIFIABLE
     if GAGAL in st:
         return GAGAL
     if PERINGATAN in st:
-        return "LULOS DENGAN PERINGATAN"
+        return GAGAL if release else "LULOS DENGAN PERINGATAN"
     return LULOS
+
+
+def release_exit_code(gates: list[dict], release: bool = False) -> int:
+    """0 hanya bila lolos (rilis: tanpa PERINGATAN/UNVERIFIABLE)."""
+    status = overall_status(gates, release=release)
+    if release:
+        return 0 if status == LULOS else 1
+    return 1 if status == GAGAL else 0
 
 
 def measure_loudness(path) -> dict:
@@ -165,10 +202,56 @@ def measure_dialogue_windows(path, windows):
                   or lufs < integrated - 6.0)
         out.append({"label": label, "start": start, "end": end,
                     "lufs": lufs, "integrated_lufs": integrated,
+                    "unverifiable": lufs is None or integrated is None,
                     "status": "TENGGELAM" if buried else "LULOS"})
     return out
 
 
+def main(argv=None) -> int:
+    """CLI gerbang audio satu file (atau nilai terukur eksplisit)."""
+    import argparse
+    ap = argparse.ArgumentParser(
+        description="Gerbang loudness/true peak; --release: "
+                    "PERINGATAN/UNVERIFIABLE (tidak terukur) = exit 1.")
+    ap.add_argument("file", nargs="?", default=None,
+                    help="file audio/video yang diukur via ffmpeg")
+    ap.add_argument("--mode", choices=MODES, default="final")
+    ap.add_argument("--release", action="store_true",
+                    help="mode rilis/label final: aspek wajib tidak "
+                         "terukur (UNVERIFIABLE) atau PERINGATAN "
+                         "memblokir (exit 1)")
+    ap.add_argument("--lufs", type=float, default=None,
+                    help="nilai LUFS terukur (tanpa file)")
+    ap.add_argument("--true-peak", type=float, default=None,
+                    help="nilai true peak dBTP terukur (tanpa file)")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+    if args.file:
+        measured = measure_loudness(args.file)
+        lufs, peak = measured["integrated_lufs"], measured["true_peak_dbtp"]
+    elif args.lufs is not None or args.true_peak is not None:
+        lufs, peak = args.lufs, args.true_peak
+    else:
+        ap.error("beri FILE atau --lufs/--true-peak")
+    gates = gate_audio(lufs, peak, mode=args.mode)
+    status = overall_status(gates, release=args.release)
+    report = {"status": status, "release": bool(args.release),
+              "mode": args.mode, "gates": gates,
+              "verdict": ("pass" if status == LULOS else
+                          "unverifiable" if status == UNVERIFIABLE
+                          else "fail")}
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        for g in gates:
+            label = (f"{g['status']}/{UNVERIFIABLE}"
+                     if g["unverifiable"] else g["status"])
+            print(f"[{label}] {g['gerbang']}: terukur {g['terukur']} "
+                  f"(ambang {g['ambang']})")
+        print(f"{status} (mode {args.mode}"
+              f"{', rilis' if args.release else ''})")
+    return release_exit_code(gates, release=args.release)
+
+
 if __name__ == "__main__":
-    raise SystemExit("audio_gate adalah pustaka; pakai qc_video.py / "
-                     "qc_episode.py / rakit_episode.py")
+    raise SystemExit(main())

@@ -20,6 +20,12 @@ narator, prop) ditandai eksplisit "tanpa sheet" agar tidak ada
 yang mengira file-nya hilang. File referensi yang disebut tetapi
 tidak ada di disk = GAGAL (exit 1), bukan peringatan diam-diam.
 
+v1.18: checker wajib jalan dulu; manifest merah tidak
+menghasilkan paket/prompt bersih. --force hanya diagnostik:
+PROMPT.txt dan indeks diawali penanda TIDAK LOLOS dan exit
+tetap 1. Render memakai manifest efektif (gate default
+menyala) yang sama dengan yang dicek checker.
+
 Hanya stdlib. Contoh:
   python3 tools/paket_generate.py proyek/episode-02/manifest.json
   python3 tools/paket_generate.py manifest.json --out paket-ep2 --clip C02
@@ -32,7 +38,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from manifest_lib import load_manifest, render_clip  # noqa: E402
+from manifest_lib import (check_manifest, effective_manifest,  # noqa: E402
+                          load_manifest, render_clip)
+
+FORCE_MARKER = ("TIDAK LOLOS — DIAGNOSTIK SAJA (--force), "
+                "CHECKER MERAH, JANGAN DIGENERATE")
 
 REPO = Path(__file__).resolve().parent.parent
 SHEET_DIR = REPO / "referensi-tokoh"
@@ -79,12 +89,35 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=None,
                     help="folder keluaran (default: <folder manifest>/paket-generate)")
     ap.add_argument("--clip", default=None, help="hanya clip_id ini, mis. C02")
+    ap.add_argument("--force", action="store_true",
+                    help="paket diagnostik berpenanda TIDAK LOLOS "
+                         "walau checker merah (exit tetap 1)")
     args = ap.parse_args(argv)
 
     if not args.manifest.is_file():
         print(f"Manifest tidak ditemukan: {args.manifest}", file=sys.stderr)
         return 2
-    manifest = load_manifest(str(args.manifest))
+    try:
+        manifest = load_manifest(str(args.manifest))
+    except (OSError, ValueError) as exc:
+        print(f"Manifest tidak terbaca: {exc}", file=sys.stderr)
+        return 2
+    errors, warnings = check_manifest(
+        manifest, manifest_path=str(args.manifest))
+    for w in warnings:
+        print(f"PERINGATAN: {w}", file=sys.stderr)
+    if errors:
+        for e in errors:
+            print(f"ERROR: {e}", file=sys.stderr)
+        if not args.force:
+            print("GAGAL: checker merah; paket generate tidak "
+                  "dibuat dari manifest yang tidak lolos.",
+                  file=sys.stderr)
+            return 1
+        print(f"{FORCE_MARKER}: {len(errors)} error checker; "
+              "paket berpenanda dan exit tetap 1.",
+              file=sys.stderr)
+    manifest, _gate_errors = effective_manifest(manifest)
     assets = manifest.get("assets", {})
     clips = manifest.get("clips", [])
     if args.clip:
@@ -101,6 +134,8 @@ def main(argv=None) -> int:
         folder = out_dir / cid
         folder.mkdir(parents=True, exist_ok=True)
         prompt = render_clip(manifest, clip)
+        if errors:
+            prompt = f"{FORCE_MARKER}\n{prompt}"
         (folder / "PROMPT.txt").write_text(prompt + "\n", encoding="utf-8")
 
         refs = []
@@ -149,7 +184,8 @@ def main(argv=None) -> int:
 
     (out_dir / "paket.json").write_text(
         json.dumps(index, indent=2, ensure_ascii=False), encoding="utf-8")
-    md = ["# Paket generate", "",
+    md = (["# " + FORCE_MARKER, ""] if errors else []) + [
+          "# Paket generate", "",
           f"Manifest: `{args.manifest}`", ""]
     for item in index:
         md.append(f"- **{item['clip_id']}** {item['function']} — "
@@ -162,7 +198,8 @@ def main(argv=None) -> int:
         for m in missing:
             print(f"  - {m}", file=sys.stderr)
         return 1
-    return 0
+    # Diagnostik --force tetap tidak lolos (exit 1).
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

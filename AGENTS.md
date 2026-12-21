@@ -1,6 +1,8 @@
 # AGENTS.md — Router dan Gerbang
 
-Baca file ini utuh sebelum memakai repo. Prinsip: agent tidak
+**Pintu pertama repo: `START-HERE.md`**, lalu `contract/CORE.md`
+utuh, router genre, baru skill fase. Mode dialog ditentukan
+`contract/dialog-mode.md`. Baca file ini utuh sebelum memakai repo. Prinsip: agent tidak
 dipercaya mengingat aturan; sistem menegakkannya. Angka ambang
 tunggal di `contract/rules.yaml`, skema di
 `contract/manifest.schema.json`, versi terkunci di
@@ -94,13 +96,16 @@ Satu aturan hanya ditulis utuh di satu skill; skill lain merujuk.
 
 ## Urutan baca
 
-1. `contract/attention-war.md` (L0 otak strategi).
-2. File ini.
-3. Skill utama + pendamping dari tabel routing.
-3. `standar-produksi-video`: Kontrak pemakaian + Bagian 0/1 +
-   bagian genre relevan.
-4. Satu contoh relevan di `examples/`.
-5. `contract/rules.yaml` untuk semua angka.
+1. `START-HERE.md` (pintu tunggal).
+2. `contract/CORE.md` utuh (aturan kritis; peta muat per fase).
+3. `skills/sutradara-lintas-genre/SKILL.md` (router; proyek baru
+   wajib blok keputusan routing) + `contract/attention-war.md`.
+4. Skill fase/utama + pendamping dari tabel routing;
+   `contract/dialog-mode.md` sebelum memutuskan mode dialog.
+5. `standar-produksi-video`: Kontrak pemakaian + Bagian 0/1 +
+   bagian genre relevan saja (anggaran muat CORE §11).
+6. Satu contoh relevan di `examples/` bila fase membutuhkannya.
+7. `contract/rules.yaml` untuk semua angka.
 
 ## Arsitektur 9 lapis (L0–L8)
 
@@ -130,7 +135,7 @@ validator DAG: `contract/skills.registry.yaml`,
 | episode berikutnya/tokoh serial sama | `serial-pahlawan` | `sutradara-film`, `tempur-sinematik`, `kompilator-narasi-prompt` |
 | master bible/character sheet tokoh baru | `bible-master` | `sutradara-film`, `serial-pahlawan` |
 | finishing/subtitle berjalan/watermark/kredit/skor/paket posting | `finishing-film` | `gerbang-audio-narasi`, `kompilator-narasi-prompt` |
-| film lintas genre/genre apa/pilih pack | `sutradara-lintas-genre` | pack terpilih + skill inti per fase |
+| proyek/episode baru (genre apa pun) / film lintas genre/genre apa/pilih pack | `sutradara-lintas-genre` | pack terpilih + skill inti per fase; blok routing tertulis sebelum artefak lain |
 | folklore/raksasa/makhluk pelindung desa | `folklore-epik` | `bible-master`, `sutradara-film`, `kompilator-narasi-prompt` |
 | komedi laga/insert lokal/fisika kartun | `komedi-laga` | `tempur-sinematik`, `tempo-gerak-aksi`, `kompilator-narasi-prompt` |
 | anime/anime live-action/energi aura | `anime-sinematik` | `tempur-sinematik`, `sutradara-film`, `kompilator-narasi-prompt` |

@@ -85,6 +85,22 @@ Skema ringkas:
   berbatas, mis. petani utuh <= lengan bawah raksasa; frasa
   bebas tanpa batas tubuh = error. Craft still/keyframe:
   skill still-keyframe-storyboard Bagian 6.
+  v1.18 P0 universal: manifest baru (project.environment_profile
+  ada, atau kunci project.brand ada, atau schema_version>=1.18)
+  menyalakan gate relevan secara default; opt-out hanya lewat
+  project.not_applicable{gate: alasan}. Manifest lama tanpa
+  field baru = error migrasi menyebut field yang kurang (tidak
+  ada mode legacy eksplisit di repo ini). Checker bertahap
+  check_manifest(..., stage="plan"|"pilot"|"final"): pilot
+  mewajibkan audio_ledger klip pilot verdict pass bila attempts
+  ada; final adalah final-label blocker (attempt accepted,
+  audio_ledger pass, TTS hanya dengan tts_exception lengkap,
+  outputs.release_verdict pass + plan_hash cocok). Margin
+  prompt <100 karakter = error untuk klip generate/pilot,
+  peringatan untuk klip non-generate. non_speakers diturunkan
+  mesin dari tokoh hadir (asset_refs/ensemble/line asset_refs)
+  minus pembicara. plan_hash(manifest) mengecualikan attempts,
+  audio_ledger, outputs, warning_dispositions, exceptions.
 """
 import hashlib
 import json
@@ -129,14 +145,24 @@ NOT_APPLICABLE_GATES = {"hero_kilat_gate", "ensemble_gate",
                         "continuity_gate", "animatic_gate",
                         "story_gate", "cut_gate", "transition_gate",
                         "scale_gate", "crop_plan", "tempo_gate",
-                        "character_lock_gate"}
+                        "character_lock_gate",
+                        # v1.18: gate default-menyala manifest baru;
+                        # opt-out hanya lewat not_applicable ini.
+                        # Inti v1.18 (environment_profile, brand,
+                        # audio_ledger, final-label) TIDAK ada di
+                        # sini: tidak bisa di-opt-out.
+                        "dialogue_gate_5pintu", "tempur_dialog_gate",
+                        "bible_gate", "story_clarity_gate",
+                        "dialogue_alive_gate", "finishing_gate",
+                        "attention_gate", "cinema_director_gate",
+                        "vfx_realism_gate", "combat_distance_gate"}
 # Gate realisme fotorealistik (2026-12-20). Paritas manual dengan
 # contract/manifest.schema.json ($defs terkait) dan
 # contract/rules.yaml (realism:); checker belum membaca keduanya.
 GENERATE_MODES = {"image_to_video", "text_to_video"}
 REALISM_MODES = {"fotorealistik", "stilisasi"}
 CAMERA_LANGUAGES = {"hp_saksi", "dokumenter", "film"}
-DIALOGUE_MODES = {"voiceover_finishing", "native"}
+DIALOGUE_MODES = {"voiceover_finishing", "native", "hybrid"}
 MODEL_TIERS = {"lite", "omni"}
 # Genre yang default fotorealistik tanpa realism_mode eksplisit:
 # folklore pembuktian pertama, superhero adopsi orang-biasa;
@@ -220,6 +246,24 @@ LEDGER_FIELDS = ("hero_impacts", "hero_positions", "monster_kills",
 LEDGER_LINE_MAX = 90  # baris LEDGER hasil render maks karakter
 PROMPT_MARGIN_WARN = 100  # peringatan dini margin prompt (karakter)
 PROMPT_MARGIN_WARN_PCT = 0.03
+# v1.18: margin <100 = error klip generate/pilot (margin 9 pilot
+# K11 lolos sebagai peringatan di Episode 1); klip non-generate
+# tetap peringatan karena prompt-nya tidak dibakar ke generator.
+PROMPT_MARGIN_ERROR = 100
+# --- v1.18 P0 universal: skema bersama ---
+CHECK_STAGES = ("plan", "pilot", "final")
+ATTEMPT_STATUSES = {"accepted", "rejected", "forced_pass",
+                    "motion_keyframe"}
+AUDIO_ACTUAL_LANES = {"native", "tts", "empty", "unverified"}
+AUDIO_VERDICTS = {"pass", "fail", "unverifiable"}
+RELEASE_VERDICTS = {"pass", "fail", "unverifiable"}
+# String brand pemilik repo; di project.brand hanya sah bila
+# brand.owner_profile_explicit=true (profil pemilik eksplisit).
+OWNER_BRAND_STRINGS = ("lajutube", "facebook.com/masjavas")
+# Kunci volatil yang dikecualikan plan_hash di level mana pun:
+# mencatat hasil/disposisi tidak membatalkan approval rencana.
+PLAN_HASH_EXCLUDED_KEYS = {"attempts", "audio_ledger", "outputs",
+                           "warning_dispositions", "exceptions"}
 # Frasa dialog terlarang pemilik, dicocokkan pada teks ternormalisasi
 # (huruf kecil, tanda baca dibuang): varian kapital/tanda baca tertangkap.
 FORBIDDEN_DIALOGUE = [
@@ -674,7 +718,9 @@ def _is_crowd_asset(asset):
 
 def _clip_character_ids(manifest, clip):
     """ID tokoh non-crowd klip: asset_refs + pembicara dialog."""
-    assets = manifest.get("assets") or {}
+    assets = manifest.get("assets")
+    if not isinstance(assets, dict):
+        assets = {}
     ids = []
 
     def _add(aid):
@@ -699,7 +745,9 @@ def _has_main_character_clip(manifest):
     protagonis atau ensemble_tier A. Bila tidak ada tokoh yang
     ditandai utama, semua tokoh non-crowd di klip dihitung utama
     agar gate tidak bisa dihindari dengan mengosongkan role."""
-    assets = manifest.get("assets") or {}
+    assets = manifest.get("assets")
+    if not isinstance(assets, dict):
+        assets = {}
     clip_chars = []
     for clip in manifest.get("clips") or []:
         if isinstance(clip, dict) \
@@ -722,7 +770,9 @@ def character_lock_effective(manifest):
     """character_lock_gate efektif: eksplisit true, atau default
     menyala pada realism fotorealistik (kecuali dimatikan
     eksplisit dan tidak ada klip tokoh utama)."""
-    project = manifest.get("project") or {}
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        project = {}
     if project.get("character_lock_gate"):
         return True
     mode, _explicit, _invalid = realism_mode_of(manifest)
@@ -984,9 +1034,9 @@ def _realism_gate(manifest, manifest_path=None, clip_ids=None,
             errors.append(f"project.{field} wajib pada mode "
                           "fotorealistik (field realisme terkunci "
                           "sebelum generate)")
-    if dialogue_mode == "native" and not project.get(
+    if dialogue_mode in ("native", "hybrid") and not project.get(
             "dialogue_native_owner_exception"):
-        errors.append("project.dialogue_mode=native dilarang pada "
+        errors.append(f"project.dialogue_mode={dialogue_mode} dilarang pada "
                       "mode fotorealistik; dialog keluar klip "
                       "lewat voiceover_finishing agar bibir/suara "
                       "native tidak membocorkan terlihat-AI")
@@ -1157,8 +1207,687 @@ def realism_gate_errors(manifest, manifest_path=None, clip_ids=None):
     return errors
 
 
-def check_manifest(manifest, manifest_path=None):
-    """Kembalikan (errors, warnings); errors non-kosong = gagal gerbang."""
+
+# ------------------------------------------------- v1.18 P0 universal
+def _schema_version_tuple(value):
+    """(major, minor) dari '1.18'/'1.18.0'/1.18, atau None."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        value = repr(value)
+    if not isinstance(value, str):
+        return None
+    parts = value.strip().lstrip("v").split(".")
+    try:
+        nums = [int(p) for p in parts[:2]]
+    except ValueError:
+        return None
+    return tuple(nums + [0] * (2 - len(nums)))
+
+
+def manifest_is_v118(manifest):
+    """Manifest baru v1.18: environment_profile ada, kunci brand
+    ada (null sah), atau schema_version>=1.18 (project/atas)."""
+    if not isinstance(manifest, dict):
+        return False
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        project = {}
+    if "environment_profile" in project or "brand" in project:
+        return True
+    for value in (project.get("schema_version"),
+                  manifest.get("schema_version")):
+        version = _schema_version_tuple(value)
+        if version is not None and version >= (1, 18):
+            return True
+    return False
+
+
+def plan_hash(manifest):
+    """Hash rencana: sha256 JSON kanonis manifest tanpa kunci
+    volatil attempts/audio_ledger/outputs/warning_dispositions/
+    exceptions (level mana pun). Mencatat hasil, disposisi
+    peringatan, atau exception tidak mengubah hash approval
+    rencana; mengubah dialog/beat/field rencana mengubahnya."""
+    def strip(value):
+        if isinstance(value, dict):
+            return {k: strip(v) for k, v in value.items()
+                    if k not in PLAN_HASH_EXCLUDED_KEYS}
+        if isinstance(value, list):
+            return [strip(v) for v in value]
+        return value
+    canonical = json.dumps(strip(manifest), sort_keys=True,
+                           ensure_ascii=False,
+                           separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _clip_is_generate(clip):
+    """Klip direncanakan digenerate: generate != false dan mode
+    bukan still/statis (proksi yang sama dengan generate_budget)."""
+    return clip.get("generate") is not False \
+        and _norm_str(clip.get("mode")) not in STATIC_MODES
+
+
+def _pilot_clip_ids(manifest):
+    """ID klip pilot dari flag yang ada: project.pilot_clip_id,
+    clips[].is_pilot/pilot true, atau status pilot."""
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        project = {}
+    ids = []
+    if not _blank(project.get("pilot_clip_id")):
+        ids.append(project["pilot_clip_id"])
+    for clip in manifest.get("clips") or []:
+        if not isinstance(clip, dict):
+            continue
+        if clip.get("is_pilot") is True or clip.get("pilot") is True \
+                or _norm_str(clip.get("status")) == "pilot":
+            if clip.get("clip_id") not in ids:
+                ids.append(clip.get("clip_id"))
+    return ids
+
+
+def _present_character_ids(manifest, clip, line=None):
+    """Tokoh hadir terhitung mesin untuk satu baris dialog:
+    gabungan asset_refs klip, ensemble tier_a+tier_b, dan
+    asset_refs/present_ids baris bila ada; hanya aset character
+    non-crowd (tier C/figuran tidak dihitung mulut terbaca)."""
+    assets = manifest.get("assets")
+    if not isinstance(assets, dict):
+        assets = {}
+    ids = []
+
+    def _add(aid):
+        asset = assets.get(aid)
+        if isinstance(asset, dict) \
+                and asset.get("type") == "character" \
+                and not _is_crowd_asset(asset) and aid not in ids:
+            ids.append(aid)
+
+    for aid in clip.get("asset_refs") or []:
+        _add(aid)
+    ensemble = clip.get("ensemble")
+    if isinstance(ensemble, dict):
+        for tier in ("tier_a", "tier_b"):
+            for aid in ensemble.get(tier) or []:
+                _add(aid)
+    if isinstance(line, dict):
+        for field in ("asset_refs", "present_ids", "present"):
+            value = line.get(field)
+            if isinstance(value, list):
+                for aid in value:
+                    _add(aid)
+        speakers = line.get("speakers")
+        if isinstance(speakers, list):
+            for aid in speakers:
+                _add(aid)
+    return ids
+
+
+def _relevant_default_gates(manifest, stage):
+    """Gate yang relevan untuk manifest ini (v1.18 default
+    menyala). Relevansi dari isi, bukan semua gate untuk semua
+    proyek: dialog hanya bila ada dialog, tempur/tempo/vfx/
+    jarak hanya klip tempur, ensemble hanya cast ramai,
+    continuity hanya >1 klip, finishing hanya stage final,
+    hero_kilat hanya horor/rasio tempur. bible/attention/
+    cinema_director universal (fase 0-1 semua proyek)."""
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        project = {}
+    clips = [c for c in manifest.get("clips") or []
+             if isinstance(c, dict)]
+    genre = _genre_primary_of(project)
+    genre_all = {genre} if genre else set()
+    secondary = project.get("genre_secondary")
+    if isinstance(secondary, list):
+        genre_all |= {_norm_str(g) for g in secondary}
+    has_dialogue = any(
+        isinstance(beat, dict) and beat.get("dialogue")
+        for clip in clips for beat in clip.get("beats") or [])
+    combat_clips = any(
+        _norm_str(c.get("mode")) in COMBAT_MODES or c.get("gang")
+        or c.get("combat") for c in clips)
+    present_counts = [len(_present_character_ids(manifest, c))
+                      for c in clips]
+    distinct_chars = set()
+    for clip in clips:
+        distinct_chars.update(_present_character_ids(manifest, clip))
+    gates = {"bible_gate", "attention_gate", "cinema_director_gate"}
+    if has_dialogue:
+        gates |= {"dialogue_gate_5pintu", "dialogue_alive_gate",
+                  "story_clarity_gate"}
+    if combat_clips or genre_all & {"tempur", "horor_aksi"}:
+        gates |= {"tempur_dialog_gate", "tempo_gate",
+                  "vfx_realism_gate", "combat_distance_gate"}
+    if genre_all & {"horor", "horor_aksi", "tempur"} or combat_clips:
+        gates.add("hero_kilat_gate")
+    if len(clips) > 1:
+        gates.add("continuity_gate")
+    if (present_counts and max(present_counts) >= 3) \
+            or len(distinct_chars) >= 4:
+        gates.add("ensemble_gate")
+    if stage == "final":
+        gates.add("finishing_gate")
+    return gates
+
+
+def effective_manifest(manifest, stage="plan"):
+    """(manifest_efektif, errors): salinan dangkal manifest
+    v1.18 dengan gate relevan default menyala. Opt-out hanya
+    project.not_applicable{gate: alasan}; gate relevan yang
+    dimatikan eksplisit false tanpa not_applicable = error.
+    Manifest lama dikembalikan apa adanya (error migrasi
+    dilaporkan check_manifest). Renderer wajib memakai hasil
+    ini agar prompt yang dirender sama dengan yang dicek."""
+    if not isinstance(manifest, dict) \
+            or not manifest_is_v118(manifest):
+        return manifest, []
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        return manifest, []
+    na = project.get("not_applicable")
+    na_keys = set(na) if isinstance(na, dict) else set()
+    errors = []
+    effective_project = dict(project)
+    for gate in sorted(_relevant_default_gates(manifest, stage)):
+        value = project.get(gate)
+        if gate in na_keys:
+            continue
+        if value is True:
+            continue
+        if value is False:
+            errors.append(
+                f"project.{gate}=false pada manifest v1.18; gate "
+                "relevan default menyala, opt-out hanya lewat "
+                f"project.not_applicable.{gate} dengan alasan "
+                "tertulis")
+            effective_project[gate] = True
+        elif value is None:
+            effective_project[gate] = True
+        else:
+            errors.append(
+                f"project.{gate} wajib true/false, dapat "
+                f"{value!r}; kosongkan agar default menyala "
+                "atau nyatakan not_applicable beralasan")
+            effective_project[gate] = True
+    effective = dict(manifest)
+    effective["project"] = effective_project
+    return effective, errors
+
+
+def _exception_recorded(manifest, clip_id, codes):
+    """Exception terstruktur tercatat untuk klip/kode ini:
+    exceptions[] {code, scope, decision, by} lengkap, scope
+    sama clip_id atau all/final/*, code cocok salah satu."""
+    for entry in manifest.get("exceptions") or []:
+        if not isinstance(entry, dict):
+            continue
+        if _norm_str(entry.get("code")) not in codes:
+            continue
+        scope = str(entry.get("scope") or "").strip()
+        if scope not in (str(clip_id), "all", "final", "*"):
+            continue
+        if not _blank(entry.get("decision")) \
+                and not _blank(entry.get("by")):
+            return True
+    return False
+
+
+def _tts_exception_complete(ledger):
+    exc = ledger.get("tts_exception") if isinstance(ledger, dict) \
+        else None
+    return isinstance(exc, dict) \
+        and not _blank(exc.get("reason")) \
+        and not _blank(exc.get("owner_decision"))
+
+
+def _v118_checks(manifest, stage, errors, warnings,
+                 original_manifest=None):
+    """Inti v1.18: migrasi, environment_profile+kuota+preflight
+    transkripsi, brand, registry attempts, audio_ledger,
+    disposisi/exception, dan stage pilot/final. Dipanggil
+    check_manifest dengan manifest efektif; plan_hash dihitung
+    dari manifest asli sebagaimana tertulis di file (gate
+    default turunan mesin bukan bagian hash rencana penulis)."""
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        project = {}
+    clips = [c for c in manifest.get("clips") or []
+             if isinstance(c, dict)]
+    is_v118 = manifest_is_v118(manifest)
+    env = project.get("environment_profile")
+    if not is_v118:
+        errors.append(
+            "migrasi v1.18: manifest lama tanpa field baru; "
+            "tambah project.environment_profile {generator, "
+            "quota_per_request, quota_per_day, clip_duration_s, "
+            "worker_tools[], transcription{engine, model, "
+            "preflight_passed}}, project.brand (null sah bila "
+            "tanpa brand, atau {name, watermark_text, "
+            "credit_text, url}), dan project.schema_version "
+            "\"1.18\"; gate relevan lalu default menyala dan "
+            "opt-out hanya lewat not_applicable beralasan")
+    else:
+        if "brand" not in project:
+            errors.append(
+                "project.brand wajib ada pada manifest v1.18 "
+                "(null sah = tanpa watermark/kredit brand; atau "
+                "{name, watermark_text, credit_text, url}); "
+                "brand tidak pernah diwarisi dari repo")
+        if not isinstance(env, dict):
+            errors.append(
+                "project.environment_profile wajib objek "
+                "{generator, quota_per_request, quota_per_day, "
+                "clip_duration_s, worker_tools[], "
+                "transcription{engine, model, "
+                "preflight_passed}} pada manifest v1.18; profil "
+                "lingkungan dinyatakan, bukan diasumsikan")
+            env = {}
+
+    # --- environment_profile + kuota + transkripsi ---
+    quota_per_request = None
+    preflight_passed = False
+    if isinstance(env, dict) and env:
+        if _blank(env.get("generator")) \
+                or not isinstance(env.get("generator"), str):
+            errors.append(
+                "project.environment_profile.generator wajib "
+                "string non-kosong (generator yang benar-benar "
+                "dipakai proyek ini)")
+        for field in ("quota_per_request", "quota_per_day"):
+            value = env.get(field)
+            if not isinstance(value, int) \
+                    or isinstance(value, bool) or value <= 0:
+                errors.append(
+                    f"project.environment_profile.{field} wajib "
+                    f"bilangan bulat >0, dapat {value!r}")
+            elif field == "quota_per_request":
+                quota_per_request = value
+        duration = env.get("clip_duration_s")
+        if not isinstance(duration, (int, float)) \
+                or isinstance(duration, bool) or duration <= 0:
+            errors.append(
+                "project.environment_profile.clip_duration_s "
+                f"wajib angka >0, dapat {duration!r}")
+        elif float(duration) != CLIP_DURATION:
+            warnings.append(
+                "project.environment_profile.clip_duration_s "
+                f"{duration:g} != satuan baku checker "
+                f"{CLIP_DURATION:g} detik; clips[].duration_sec "
+                "tetap ditegakkan "
+                f"{CLIP_DURATION:g} sampai checker mendukung "
+                "durasi profil lain")
+        tools = env.get("worker_tools")
+        if not isinstance(tools, list) or any(
+                _blank(t) or not isinstance(t, str) for t in tools):
+            errors.append(
+                "project.environment_profile.worker_tools wajib "
+                "daftar string tool yang benar-benar dimiliki "
+                "worker pelaksana (boleh kosong bila dinyatakan "
+                "jujur)")
+            tools = []
+        required_tools = project.get("required_tools")
+        if isinstance(required_tools, list):
+            missing_tools = [t for t in required_tools
+                             if t not in tools]
+            if missing_tools:
+                errors.append(
+                    "project.required_tools tidak dimiliki "
+                    f"worker_tools: {missing_tools}; worker tanpa "
+                    "tool wajib ditolak lane itu sebelum brief, "
+                    "bukan substitusi diam-diam")
+        transcription = env.get("transcription")
+        if not isinstance(transcription, dict):
+            errors.append(
+                "project.environment_profile.transcription "
+                "wajib objek {engine, model, preflight_passed}")
+        else:
+            for field in ("engine", "model", "preflight_passed"):
+                if field not in transcription:
+                    errors.append(
+                        "project.environment_profile."
+                        f"transcription.{field} wajib ada")
+            if not isinstance(transcription.get("preflight_passed"),
+                              bool):
+                errors.append(
+                    "project.environment_profile.transcription."
+                    "preflight_passed wajib true/false, dapat "
+                    f"{transcription.get('preflight_passed')!r}")
+            preflight_passed = \
+                transcription.get("preflight_passed") is True
+            if preflight_passed and (
+                    _blank(transcription.get("engine"))
+                    or _blank(transcription.get("model"))):
+                errors.append(
+                    "project.environment_profile.transcription "
+                    "preflight_passed=true wajib menyebut engine "
+                    "dan model yang terbukti terpasang")
+        if quota_per_request is not None:
+            planned = sum(1 for c in clips if _clip_is_generate(c))
+            batching = env.get("batching") \
+                or project.get("batch_plan")
+            if planned > quota_per_request and _blank(batching):
+                errors.append(
+                    f"kuota lingkungan terlampaui: {planned} klip "
+                    "direncanakan generate > "
+                    "environment_profile.quota_per_request "
+                    f"{quota_per_request} tanpa batching "
+                    "tercatat; catat environment_profile."
+                    "batching atau project.batch_plan (pembagian "
+                    "batch per request) atau kurangi rencana; "
+                    "fallback gerak-keyframe tidak boleh menyusup "
+                    "berlabel final")
+    # Dialog native/hybrid tanpa bukti transkripsi = error plan:
+    # ketiadaan model harus diketahui sebelum kuota terbakar.
+    native_clips = []
+    project_mode = _norm_str(project.get("dialogue_mode"))
+    for clip in clips:
+        clip_mode = _norm_str(clip.get("dialogue_mode")) \
+            or project_mode
+        ledger = clip.get("audio_ledger")
+        planned_lane = _norm_str(ledger.get("planned_lane")) \
+            if isinstance(ledger, dict) else ""
+        if clip_mode in ("native", "hybrid") \
+                or planned_lane in ("native", "hybrid"):
+            native_clips.append(clip.get("clip_id", "?"))
+    if native_clips and not preflight_passed:
+        errors.append(
+            "dialog native/hybrid tanpa transkripsi terbukti: "
+            f"klip {native_clips} memakai dialogue_mode/"
+            "planned_lane native|hybrid tetapi "
+            "environment_profile.transcription."
+            "preflight_passed bukan true; jalankan preflight "
+            "transkripsi (engine+model terbukti) sebelum "
+            "generate, atau ganti mode dialog")
+
+    # --- brand: wajib dinyatakan, default null, bukan pemilik ---
+    brand = project.get("brand")
+    if brand is not None:
+        if not isinstance(brand, dict):
+            errors.append(
+                "project.brand wajib null atau objek {name, "
+                "watermark_text, credit_text, url}, dapat "
+                f"{brand!r}")
+        else:
+            for field in ("name", "watermark_text", "credit_text",
+                          "url"):
+                if field not in brand:
+                    errors.append(
+                        f"project.brand.{field} wajib ada (boleh "
+                        "string kosong kecuali name)")
+                elif not isinstance(brand[field], str):
+                    errors.append(
+                        f"project.brand.{field} wajib string, "
+                        f"dapat {brand[field]!r}")
+            if _blank(brand.get("name")):
+                errors.append(
+                    "project.brand.name wajib non-kosong bila "
+                    "brand bukan null; pakai brand:null bila "
+                    "memang tanpa brand")
+            if brand.get("owner_profile_explicit") is not True:
+                brand_text = json.dumps(
+                    brand, ensure_ascii=False).lower()
+                for needle in OWNER_BRAND_STRINGS:
+                    if needle in brand_text:
+                        errors.append(
+                            "project.brand mengandung string "
+                            f"brand pemilik repo {needle!r}; brand "
+                            "proyek tidak diwarisi dari repo, "
+                            "ganti dengan brand proyek sendiri "
+                            "atau brand:null (hanya profil "
+                            "pemilik eksplisit boleh memakai "
+                            "brand.owner_profile_explicit=true)")
+
+    # --- disposisi peringatan + exception terstruktur ---
+    for field, required in (
+            ("warning_dispositions", ("code", "decision", "by")),
+            ("exceptions", ("code", "scope", "decision", "by"))):
+        entries = manifest.get(field)
+        if entries is None:
+            continue
+        if not isinstance(entries, list):
+            errors.append(f"{field} wajib daftar objek "
+                          f"{{{', '.join(required)}}}")
+            continue
+        for i, entry in enumerate(entries):
+            if not isinstance(entry, dict) or any(
+                    _blank(entry.get(k)) for k in required):
+                errors.append(
+                    f"{field}[{i}] wajib objek lengkap "
+                    f"{{{', '.join(required)}}} non-kosong, "
+                    f"dapat {entry!r}")
+
+    # --- registry attempts + audio_ledger per klip ---
+    pilot_ids = _pilot_clip_ids(manifest)
+    for clip in clips:
+        cid = clip.get("clip_id", "?")
+        attempts = clip.get("attempts")
+        if isinstance(attempts, list):
+            seen_takes = set()
+            for i, attempt in enumerate(attempts):
+                awhere = f"clip {cid} attempts[{i}]"
+                if not isinstance(attempt, dict):
+                    errors.append(f"{awhere}: wajib objek "
+                                  "{take_id, raw_path, sha256, "
+                                  "source, status}")
+                    continue
+                if _blank(attempt.get("take_id")):
+                    errors.append(f"{awhere}: take_id wajib "
+                                  "non-kosong")
+                elif attempt["take_id"] in seen_takes:
+                    errors.append(
+                        f"{awhere}: take_id duplikat "
+                        f"{attempt['take_id']!r} di klip yang sama")
+                else:
+                    seen_takes.add(attempt["take_id"])
+                status = _norm_str(attempt.get("status"))
+                if status not in ATTEMPT_STATUSES:
+                    errors.append(
+                        f"{awhere}: status wajib salah satu "
+                        f"{sorted(ATTEMPT_STATUSES)}, dapat "
+                        f"{attempt.get('status')!r}")
+                elif status != "rejected":
+                    for field in ("raw_path", "source"):
+                        if _blank(attempt.get(field)):
+                            errors.append(
+                                f"{awhere}: {field} wajib "
+                                f"non-kosong untuk attempt "
+                                f"{status} (registry sumber klip)")
+                    sha = str(attempt.get("sha256") or "")
+                    if not re.fullmatch(r"[0-9a-fA-F]{64}", sha):
+                        errors.append(
+                            f"{awhere}: sha256 wajib 64 heksa "
+                            f"file mentah, dapat {sha!r}")
+        ledger = clip.get("audio_ledger")
+        if ledger is not None:
+            lwhere = f"clip {cid} audio_ledger"
+            if not isinstance(ledger, dict):
+                errors.append(f"{lwhere}: wajib objek "
+                              "{planned_lane, actual_lane, "
+                              "transcript, verdict, "
+                              "tts_exception}")
+            else:
+                if _blank(ledger.get("planned_lane")):
+                    errors.append(f"{lwhere}.planned_lane wajib "
+                                  "non-kosong (jalur audio "
+                                  "direncanakan)")
+                actual = _norm_str(ledger.get("actual_lane"))
+                if actual not in AUDIO_ACTUAL_LANES:
+                    errors.append(
+                        f"{lwhere}.actual_lane wajib salah satu "
+                        f"{sorted(AUDIO_ACTUAL_LANES)}, dapat "
+                        f"{ledger.get('actual_lane')!r}; dua "
+                        "lapisan suara (native+TTS tempelan) "
+                        "tidak punya lane sah")
+                verdict = _norm_str(ledger.get("verdict"))
+                if verdict not in AUDIO_VERDICTS:
+                    errors.append(
+                        f"{lwhere}.verdict wajib salah satu "
+                        f"{sorted(AUDIO_VERDICTS)}, dapat "
+                        f"{ledger.get('verdict')!r}")
+                exc = ledger.get("tts_exception")
+                if exc is not None and not _tts_exception_complete(
+                        ledger):
+                    errors.append(
+                        f"{lwhere}.tts_exception wajib null atau "
+                        "{reason, owner_decision} lengkap "
+                        "non-kosong")
+                if actual == "tts" and not _tts_exception_complete(
+                        ledger):
+                    errors.append(
+                        f"{lwhere}: actual_lane=tts tanpa "
+                        "tts_exception lengkap {reason, "
+                        "owner_decision}; TTS tempelan hanya sah "
+                        "untuk klip dialog terbukti kosong/salah "
+                        "dengan keputusan pemilik tercatat")
+                if verdict == "pass" and actual in (
+                        "empty", "unverified"):
+                    errors.append(
+                        f"{lwhere}: verdict=pass bertabrakan "
+                        f"dengan actual_lane={actual}; dialog "
+                        "kosong/belum terverifikasi bukan lolos")
+
+    # --- stage pilot: bukti audio klip pilot sebelum batch ---
+    if stage == "pilot":
+        if not pilot_ids:
+            errors.append(
+                "stage=pilot: tidak ada klip pilot "
+                "teridentifikasi; tandai project.pilot_clip_id "
+                "atau clips[].is_pilot=true pada klip risiko "
+                "terbesar sebelum batch")
+        for clip in clips:
+            cid = clip.get("clip_id", "?")
+            if cid not in pilot_ids:
+                continue
+            attempts = clip.get("attempts") or []
+            if not attempts:
+                continue
+            if all(isinstance(a, dict)
+                   and _norm_str(a.get("status")) == "rejected"
+                   for a in attempts):
+                errors.append(
+                    f"stage=pilot clip {cid}: semua attempts "
+                    "rejected; pilot belum lolos, batch dilarang")
+            ledger = clip.get("audio_ledger")
+            if not isinstance(ledger, dict) \
+                    or _norm_str(ledger.get("verdict")) != "pass":
+                errors.append(
+                    f"stage=pilot clip {cid}: attempts sudah ada "
+                    "tetapi audio_ledger.verdict bukan pass "
+                    "(audio_ledger hilang/bukan pass); "
+                    "dialog pilot wajib terbukti transkrip "
+                    "sebelum batch, DILEWATI/AMBIGU bukan lolos")
+
+    # --- stage final: final-label blocker ---
+    if stage == "final":
+        for clip in clips:
+            cid = clip.get("clip_id", "?")
+            attempts = [a for a in clip.get("attempts") or []
+                        if isinstance(a, dict)]
+            accepted = [a for a in attempts
+                        if _norm_str(a.get("status")) == "accepted"
+                        and "motion_keyframe" not in _norm_str(
+                            a.get("source"))]
+            degraded = [a for a in attempts
+                        if _norm_str(a.get("status")) in (
+                            "forced_pass", "motion_keyframe")
+                        or (_norm_str(a.get("status"))
+                            == "accepted"
+                            and "motion_keyframe" in _norm_str(
+                                a.get("source")))]
+            if not accepted:
+                def _degraded_code(a):
+                    if "motion_keyframe" in _norm_str(
+                            a.get("source")):
+                        return "motion_keyframe"
+                    return _norm_str(a.get("status"))
+                excused = any(
+                    _exception_recorded(
+                        manifest, cid,
+                        {_degraded_code(a),
+                         f"{_degraded_code(a)}_exception",
+                         "final_label", "final"})
+                    for a in degraded)
+                if not (degraded and excused):
+                    errors.append(
+                        f"stage=final clip {cid}: tidak ada "
+                        "attempt accepted (video asli lolos); "
+                        "motion_keyframe/forced_pass tanpa "
+                        "exception tercatat {code, scope, "
+                        "decision, by} memblokir label final")
+            ledger = clip.get("audio_ledger")
+            if not isinstance(ledger, dict):
+                errors.append(
+                    f"stage=final clip {cid}: audio_ledger "
+                    "hilang; label final wajib ledger jalur "
+                    "audio per klip")
+            else:
+                if _norm_str(ledger.get("verdict")) != "pass":
+                    errors.append(
+                        f"stage=final clip {cid}: "
+                        "audio_ledger.verdict wajib pass, dapat "
+                        f"{ledger.get('verdict')!r}; "
+                        "fail/unverifiable memblokir label final")
+                has_dialogue = any(
+                    isinstance(beat, dict) and beat.get("dialogue")
+                    for beat in clip.get("beats") or [])
+                if has_dialogue and _norm_str(
+                        ledger.get("actual_lane")) in (
+                        "native", "tts") \
+                        and _blank(ledger.get("transcript")):
+                    errors.append(
+                        f"stage=final clip {cid}: klip berdialog "
+                        "verdict pass wajib transcript non-kosong "
+                        "sebagai bukti kata terucap")
+        outputs = manifest.get("outputs")
+        if not isinstance(outputs, dict):
+            errors.append(
+                "stage=final: outputs wajib objek {final_path, "
+                "final_sha256, release_verdict{status, "
+                "plan_hash}}; label final terikat hash file dan "
+                "hash rencana")
+        else:
+            if _blank(outputs.get("final_path")):
+                errors.append("stage=final: outputs.final_path "
+                              "wajib non-kosong")
+            final_sha = str(outputs.get("final_sha256") or "")
+            if not re.fullmatch(r"[0-9a-fA-F]{64}", final_sha):
+                errors.append(
+                    "stage=final: outputs.final_sha256 wajib 64 "
+                    f"heksa file final, dapat {final_sha!r}")
+            release = outputs.get("release_verdict")
+            if not isinstance(release, dict):
+                errors.append(
+                    "stage=final: outputs.release_verdict wajib "
+                    "objek {status, plan_hash}")
+            else:
+                status = _norm_str(release.get("status"))
+                if status not in RELEASE_VERDICTS:
+                    errors.append(
+                        "stage=final: outputs.release_verdict."
+                        f"status wajib {sorted(RELEASE_VERDICTS)}, "
+                        f"dapat {release.get('status')!r}")
+                elif status != "pass":
+                    errors.append(
+                        "stage=final: outputs.release_verdict."
+                        f"status={status} memblokir label final; "
+                        "hanya pass yang boleh berlabel final")
+                expected = plan_hash(original_manifest or manifest)
+                if release.get("plan_hash") != expected:
+                    errors.append(
+                        "stage=final: outputs.release_verdict."
+                        "plan_hash tidak cocok dengan rencana "
+                        f"sekarang (manifest "
+                        f"{release.get('plan_hash')!r}, terhitung "
+                        f"{expected}); vonis rilis basi, periksa "
+                        "ulang final terhadap rencana ini")
+
+
+def check_manifest(manifest, manifest_path=None, stage="plan"):
+    """Kembalikan (errors, warnings) untuk stage plan|pilot|final;
+    errors non-kosong = gagal gerbang pada stage itu."""
     errors, warnings = [], []
 
     def err(msg):
@@ -1185,6 +1914,29 @@ def check_manifest(manifest, manifest_path=None):
         if not isinstance(_c, dict):
             err(f"clips[{_i}]: bukan objek")
     clips = [c for c in clips if isinstance(c, dict)]
+    # v1.18: stage + gate default menyala + inti universal.
+    # Manifest efektif (gate relevan menyala) dipakai seluruh
+    # checker dan renderer; manifest asli dipertahankan untuk
+    # plan_hash. Stage tak dikenal = error jelas, bukan crash.
+    if stage not in CHECK_STAGES:
+        err(f"stage {stage!r} tidak dikenal; pilih salah satu "
+            f"{list(CHECK_STAGES)}")
+        stage = "plan"
+    original_manifest = manifest
+    manifest, _gate_errors = effective_manifest(manifest,
+                                                stage=stage)
+    errors.extend(_gate_errors)
+    project = manifest.get("project") or {}
+    if not isinstance(project, dict):
+        project = {}
+    assets = manifest.get("assets") or {}
+    if not isinstance(assets, dict):
+        assets = {}
+    clips = [c for c in manifest.get("clips") or []
+             if isinstance(c, dict)]
+    _v118_checks(manifest, stage, errors, warnings,
+                 original_manifest=original_manifest)
+    pilot_clip_ids = set(_pilot_clip_ids(manifest))
 
     require(project, "title", "project")
     require(project, "style_lock", "project")
@@ -1887,6 +2639,29 @@ def check_manifest(manifest, manifest_path=None):
                         err(f"{lwhere}: pembicara juga tercatat non-speaker")
                     elif non not in refs:
                         err(f"{lwhere}: non-speaker absen dari asset_refs: {non}")
+                # v1.18 non_speakers turunan mesin: tokoh hadir
+                # (asset_refs/ensemble tier A+B/line asset_refs,
+                # non-crowd) minus pembicara wajib tercatat
+                # lengkap agar perintah mulut tertutup per nama
+                # bisa dirender; yang hilang disebut per line_id.
+                present = _present_character_ids(manifest, clip,
+                                                 line)
+                if len(present) > 1:
+                    declared = line.get("non_speakers")
+                    if not isinstance(declared, list):
+                        declared = []
+                    missing_non = [aid for aid in present
+                                   if aid != speaker
+                                   and aid not in declared]
+                    if missing_non:
+                        err(f"{lwhere}: non_speakers tidak lengkap "
+                            f"untuk line_id "
+                            f"{line.get('line_id', '?')}; tokoh "
+                            f"hadir {present}, pembicara "
+                            f"{speaker}, non-speaker hilang "
+                            f"{missing_non} (turunan mesin: hadir "
+                            "minus pembicara; mulut mereka wajib "
+                            "tertutup bereaksi)")
                 ls, le = line.get("start_sec"), line.get("end_sec")
                 if not isinstance(ls, (int, float)) or not isinstance(le, (int, float)):
                     err(f"{lwhere}: jendela dialog wajib angka")
@@ -2220,7 +2995,21 @@ def check_manifest(manifest, manifest_path=None):
                     f"melebihi batas capability {max_chars}")
             else:
                 margin = max_chars - len(prompt)
-                if margin < PROMPT_MARGIN_WARN \
+                # v1.18: margin <100 error klip generate/pilot
+                # (prompt-nya dibakar ke generator; guard/adapter
+                # compiler tidak boleh dibuang diam-diam).
+                # Klip non-generate tetap peringatan: prompt-nya
+                # tidak dikirim ke generator.
+                if margin < PROMPT_MARGIN_ERROR and (
+                        _clip_is_generate(clip)
+                        or cid in pilot_clip_ids):
+                    err(f"{where}: margin prompt hanya {margin} "
+                        f"karakter ({len(prompt)}/{max_chars}) di "
+                        f"bawah minimum {PROMPT_MARGIN_ERROR} "
+                        "untuk klip generate/pilot; padatkan "
+                        "prompt sebelum approval, margin tipis "
+                        "menjebol budget saat guard ditambah")
+                elif margin < PROMPT_MARGIN_WARN \
                         or margin < max_chars * PROMPT_MARGIN_WARN_PCT:
                     warnings.append(
                         f"{where}: margin prompt hanya {margin} karakter "

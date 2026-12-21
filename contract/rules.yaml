@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.17.0"
+version: "1.18.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -65,6 +65,11 @@ prompt:
   max_chars_new_episode: 3800
   max_chars_legacy_default: 4000
   margin_warn_chars: 100
+  # v1.18: margin <100 error klip generate/pilot; klip
+  # non-generate tetap peringatan (prompt tidak ke generator).
+  margin_error_chars_generate_pilot: 100
+  margin_below_error_non_generate: peringatan
+  guard_adapter_tidak_muat: error_bukan_dibuang_diam_diam
   blocks: "[0]-[9] (10 label)"
 ensemble:
   max_speaking_faces: 2
@@ -98,10 +103,12 @@ finishing:
   duck_db: [2, 6]
   eq_pocket_hz: [1000, 2000]
 
-# v1.4.1 watermark/kredit wajib pemilik:
+# v1.4.1 watermark/kredit wajib pemilik [DIGANTI v1.18:
+# brand keluar dari inti; default null, sumber project.brand]:
 finishing_watermark:
-  main: "https://www.facebook.com/masjavas"
-  credit: "https://lajutube.my.id/"
+  default: null
+  source: project.brand
+  owner_brand_strings: error_tanpa_brand_owner_profile_explicit
 
 # v1.9.0 tempo gerak aksi (studi referensi publik 2026-12-20).
 # v1.11.0 DIALOG KILAT (vonis pilot pemilik 2026-12-20: dialog
@@ -176,7 +183,11 @@ not_applicable:
   gates: ["hero_kilat_gate", "ensemble_gate", "continuity_gate",
           "animatic_gate", "story_gate", "cut_gate",
           "transition_gate", "scale_gate", "crop_plan", "tempo_gate",
-          "character_lock_gate"]
+          "character_lock_gate", "dialogue_gate_5pintu",
+          "tempur_dialog_gate", "bible_gate", "story_clarity_gate",
+          "dialogue_alive_gate", "finishing_gate", "attention_gate",
+          "cinema_director_gate", "vfx_realism_gate",
+          "combat_distance_gate"]
   unknown_gate: error
   empty_reason: error
 attention_war_baru:
@@ -245,7 +256,7 @@ realism:
      "model_tier", "credit_budget", "scale_anchor",
      "negative_lock (daftar lama, non-kosong)"]
   camera_language_enum: ["hp_saksi", "dokumenter", "film"]
-  dialogue_mode_enum: ["voiceover_finishing", "native"]
+  dialogue_mode_enum: ["voiceover_finishing", "native", "hybrid"]
   dialogue_native_photoreal: error_tanpa_pengecualian_owner  # native hanya dialogue_native_owner_exception=true + anggaran timing lolos
   model_tier_enum: ["lite", "omni"]
   credit_budget: "bilangan bulat >=0, batas kredit tertulis"
@@ -277,3 +288,45 @@ vfx_realism:
   action_continues_per_dialogue_beat: true
   min_contacts_combat_dialogue_clip: 4
   banned_realistic_phrases: ["cartoon physics", "fisika kartun", "game render", "video game"]
+
+# --- v1.18.0 P0 universal (audit bottleneck 2026-12-21) ---
+# Checker menegakkan blok ini di tools/manifest_lib.py
+# (check_manifest stage plan|pilot|final, plan_hash,
+# effective_manifest); nilai terduplikasi hardcode seperti blok
+# lain di file ini sampai loader kontrak tunggal (v1.19).
+v118_universal:
+  manifest_baru_trigger: "project.environment_profile ada ATAU kunci project.brand ada (null sah) ATAU schema_version>=1.18 (project/atas)"
+  manifest_lama: error_migrasi_menyebut_field_kurang_bukan_crash_tanpa_mode_legacy
+  gate_default_menyala:
+    universal: ["bible_gate", "attention_gate", "cinema_director_gate"]
+    bila_ada_dialog: ["dialogue_gate_5pintu", "dialogue_alive_gate", "story_clarity_gate"]
+    bila_klip_tempur: ["tempur_dialog_gate", "tempo_gate", "vfx_realism_gate", "combat_distance_gate", "hero_kilat_gate"]
+    bila_lebih_dari_satu_klip: ["continuity_gate"]
+    bila_cast_ramai: "ensemble_gate (>=3 tokoh hadir satu klip atau >=4 tokoh berbeda)"
+    stage_final: ["finishing_gate"]
+    opt_out: "hanya project.not_applicable{gate: alasan}; gate relevan=false tanpa not_applicable = error"
+    tidak_bisa_opt_out: ["environment_profile", "brand", "audio_ledger", "final_label_blocker"]
+  environment_profile:
+    field: "project.environment_profile {generator, quota_per_request, quota_per_day, clip_duration_s, worker_tools[], transcription{engine, model, preflight_passed}}"
+    rencana_generate_melebihi_quota_per_request: "error kecuali batching tercatat (environment_profile.batching atau project.batch_plan)"
+    dialog_native_hybrid_tanpa_transcription_preflight_passed: error_stage_plan
+    required_tools_harus_subset_worker_tools: error
+  brand:
+    field: "project.brand wajib ada; null sah (tanpa brand) atau {name, watermark_text, credit_text, url}"
+    string_brand_pemilik_repo_di_brand: "error kecuali brand.owner_profile_explicit=true"
+  checker_bertahap:
+    stage: ["plan", "pilot", "final"]
+    pilot: "klip pilot (pilot_clip_id/is_pilot/pilot/status pilot) ber-attempts wajib audio_ledger.verdict=pass; semua attempts rejected = error; tanpa klip pilot teridentifikasi = error"
+    final: "final-label blocker: tiap klip attempt accepted (motion_keyframe/forced_pass hanya dengan exceptions[] tercatat), audio_ledger.verdict=pass, actual_lane tts hanya tts_exception {reason, owner_decision} lengkap, outputs {final_path, final_sha256, release_verdict{status=pass, plan_hash cocok}}"
+  attempts:
+    field: "clips[].attempts[] {take_id, raw_path, sha256, source, status: accepted|rejected|forced_pass|motion_keyframe}"
+    selain_rejected_wajib_raw_path_sha256_source: error
+  audio_ledger:
+    field: "clips[].audio_ledger {planned_lane, actual_lane: native|tts|empty|unverified, transcript, verdict: pass|fail|unverifiable, tts_exception:{reason, owner_decision}|null}"
+    actual_tts_tanpa_exception_lengkap: error
+    verdict_pass_dengan_actual_empty_unverified: error
+  plan_hash: "sha256 JSON kanonis manifest mengecualikan attempts/audio_ledger/outputs/warning_dispositions/exceptions di level mana pun"
+  warning_dispositions: "[{code, decision, by}]"
+  exceptions: "[{code, scope, decision, by}]; scope clip_id|all|final"
+  non_speakers: "turunan mesin tokoh hadir (asset_refs/ensemble tier A+B/line asset_refs, non-crowd) minus pembicara; hilang = error menyebut line_id"
+  renderer_bypass: "compile_prompts --force dan paket_generate --force hanya diagnostik berpenanda TIDAK LOLOS di keluaran + exit 1; tanpa --force manifest merah tidak menghasilkan prompt/paket; paket_generate wajib checker dulu"

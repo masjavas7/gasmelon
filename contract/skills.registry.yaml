@@ -2,7 +2,10 @@
 # navigasi. Lapis: skill hanya bergantung ke lapis <= dirinya;
 # komunikasi antar-lapis lewat manifest (L4). Fase 0-10 wajib
 # punya pemilik. Divalidasi tools/cek_orkestrasi.py.
-version: "1.17.0"
+# Pintu pertama: START-HERE.md -> contract/CORE.md -> router
+# (sutradara-lintas-genre, pemilik fase 0) -> skill fase.
+# Mode dialog: contract/dialog-mode.md.
+version: "1.18.0"
 layers:
   L0: attention-war + tata-kelola
   L8: distribusi-paket-posting
@@ -37,7 +40,7 @@ skills:
   realisme-sinematik: {layer: L3, phases: [1, 3, 7], depends_on: [bible-master], input: brief+bible, output: keyframe-approved+qc-realisme}
   still-keyframe-storyboard: {layer: L3, phases: [1, 3], depends_on: [bible-master, sutradara-film], input: master-bible+shot-list, output: character-still+scene-still+storyboard-panel+keyframe-approved}
 phases:
-  0: standar-produksi-video
+  0: sutradara-lintas-genre
   1: bible-master
   2: narasi-micro-drama
   3: sutradara-film

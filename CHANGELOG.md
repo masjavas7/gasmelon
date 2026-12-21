@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.18.0 — 2026-12-21
+
+P0 universal dari audit bottleneck: repo menegakkan bukti
+pasca-produksi, bukan hanya janji pra-produksi, agar agen AI
+mana pun yang hanya membaca repo menghasilkan output solid
+tanpa ditambal manusia.
+
+- Entrypoint tunggal `START-HERE.md` (53 baris) +
+  `contract/CORE.md` (183 baris, peta muat per fase) +
+  `contract/dialog-mode.md` (tabel keputusan mode dialog
+  realisme×genre×bukti pilot; larangan suara ganda; TTS hanya
+  klip dialog terbukti kosong/salah kata + exception pemilik).
+- Manifest sebagai state: `environment_profile` (generator,
+  kuota nyata, worker, transkripsi), `brand` (null = tanpa
+  brand), `attempts` registry, `audio_ledger`, `outputs` +
+  vonis rilis, `warning_dispositions`, `exceptions`,
+  `plan_hash` terpisah dari ledger. Manifest lama = error
+  migrasi jelas, bukan crash.
+- Checker bertahap `--stage plan|pilot|final`; stage final =
+  final-label blocker (attempt accepted, ledger verdict pass,
+  TTS hanya ber-exception, vonis terikat plan_hash).
+  UNVERIFIABLE memblokir; transkrip dilewati/ambigu gagal di
+  mode rilis (`--release`).
+- Gate relevan default menyala manifest v1.18; opt-out hanya
+  `not_applicable` beralasan. Margin prompt <100 = error klip
+  generate/pilot. Bypass renderer ditutup (`--force` hanya
+  diagnostik berpenanda TIDAK LOLOS, exit tetap 1).
+- `tools/preflight_audio.py`: ffmpeg + faster-whisper + model
+  terbukti sebelum generate; klip native/hybrid tanpa
+  preflight = error. Rencana melebihi kuota per request tanpa
+  batching = dry-run gagal.
+- Rakit hanya dari registry+ledger (`--manifest` = satu-satunya
+  mode FINAL, tabel jalur audio tercetak); tanpa manifest
+  berlabel BUKAN FINAL. Paket posting menolak vonis rilis
+  bukan pass. No-carryover-mix.
+- Brand/canon pemilik keluar dari inti: default brand null,
+  profil pemilik contoh terpisah
+  (`examples/owner-profile.example.json`), checker menolak
+  string brand pemilik kecuali profil eksplisit.
+- `non_speakers` turunan mesin (hadir minus pembicara);
+  contoh manifest dimigrasi ke v1.18; tes
+  `test_v118_universal.py`.
+
 ## 1.17.0 — 2026-12-20
 
 - Vonis pilot pemilik: komedi-laga dan anime-laga gagal

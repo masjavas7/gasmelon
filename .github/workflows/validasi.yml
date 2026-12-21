@@ -12,7 +12,7 @@ jobs:
         run: python3 tools/validate_skills.py
       - name: Smoke test manifest contoh
         run: |
-          for f in examples/*.json; do
+          for f in examples/contoh-manifest-*.json; do
             echo "== $f"
             python3 tools/check_prompts.py "$f"
           done

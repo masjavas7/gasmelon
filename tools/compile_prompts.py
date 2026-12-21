@@ -2,6 +2,12 @@
 """Render prompt teks per klip dari manifest (deterministik, < batas capability).
 
 Menjalankan checker dahulu; manifest merah tidak dirender kecuali --force.
+v1.18: --force hanya diagnostik — setiap prompt keluaran diawali
+penanda TIDAK LOLOS, hash dihitung dari prompt berpenanda, dan
+exit tetap 1; prompt bersih tidak pernah keluar dari manifest
+merah. Render memakai manifest efektif (gate default menyala)
+yang sama dengan yang dicek checker. Guard/adapter yang tidak
+muat dalam batas karakter = error, bukan dibuang diam-diam.
 Pengecualian mutlak: klip tokoh fotorealistik tanpa reference_file
 tokoh + keyframe first_frame approved ditolak render bahkan dengan
 --force (gate realisme keyframe-first, vonis pemilik pilot terlihat
@@ -24,8 +30,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from manifest_lib import (COMBAT_MODES, check_manifest, load_manifest,  # noqa: E402
+from manifest_lib import (COMBAT_MODES, check_manifest,  # noqa: E402
+                          effective_manifest, load_manifest,
                           realism_gate_errors, render_clip)
+
+FORCE_MARKER = ("TIDAK LOLOS — DIAGNOSTIK SAJA (--force), "
+                "CHECKER MERAH, JANGAN DIGENERATE")
 
 COMBAT_PHYSICS_GUARD = (
     "[COMBAT_PHYSICS: grounded weight transfer, core engaged, "
@@ -79,12 +89,17 @@ def main():
     errors, warnings = check_manifest(manifest, manifest_path=args.manifest)
     for w in warnings:
         print(f"PERINGATAN: {w}", file=sys.stderr)
-    if errors and not args.force:
+    if errors:
         for e in errors:
             print(f"ERROR: {e}", file=sys.stderr)
-        print("GAGAL: checker merah; perbaiki manifest sebelum render.",
+        if not args.force:
+            print("GAGAL: checker merah; perbaiki manifest sebelum render.",
+                  file=sys.stderr)
+            return 1
+        print(f"{FORCE_MARKER}: {len(errors)} error checker; "
+              "keluaran berpenanda dan exit tetap 1.",
               file=sys.stderr)
-        return 1
+    manifest, _gate_errors = effective_manifest(manifest)
     clips = manifest.get("clips", [])
     if args.clip:
         clips = [c for c in clips if c.get("clip_id") == args.clip]
@@ -112,6 +127,22 @@ def main():
         raw_prompt = render_clip(manifest, clip)
         guarded = apply_combat_physics_guard(raw_prompt, clip.get("mode", ""), max_chars=max_chars)
         prompt = adapt_prompt_for_model(guarded, args.target_model, max_chars=max_chars)
+        dropped = []
+        if (clip.get("mode") or "").lower() in COMBAT_MODES \
+                and COMBAT_PHYSICS_GUARD not in prompt:
+            dropped.append("COMBAT_PHYSICS guard")
+        hint = MODEL_ADAPTERS.get(args.target_model, "")
+        if hint and hint not in prompt:
+            dropped.append(f"adapter {args.target_model}")
+        if dropped and not errors:
+            print(f"GAGAL: {clip.get('clip_id')}: "
+                  f"{', '.join(dropped)} tidak muat dalam "
+                  f"{max_chars} karakter; padatkan prompt, "
+                  "guard tidak dibuang diam-diam.",
+                  file=sys.stderr)
+            return 1
+        if errors:
+            prompt = f"{FORCE_MARKER}\n{prompt}"
         print(f"{clip.get('clip_id')}: {len(prompt)} karakter", file=sys.stderr)
         digest = hashlib.sha256((prompt + "\n").encode("utf-8")).hexdigest()
         sha_lines.append(f"{digest}  {clip.get('clip_id')}")
@@ -129,7 +160,9 @@ def main():
         / "prompt-pack.sha256"
     sha_path.write_text("\n".join(sha_lines) + "\n", encoding="utf-8")
     print(f"sha256 prompt pack: {sha_path}", file=sys.stderr)
-    return 0
+    # Diagnostik --force tetap tidak lolos: exit 1 agar otomasi
+    # tidak pernah membaca prompt berpenanda sebagai hijau.
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

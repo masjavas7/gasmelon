@@ -1,6 +1,6 @@
 ---
 name: "realisme-sinematik"
-description: "Kemampuan lintas genre mode fotorealistik gasmelon: manusia biasa yang tidak terlihat AI lewat brief realisme, desain manusia biasa berciri stabil, keyframe gambar lolos mata pemilik sebelum video apa pun, image-to-video satu klip satu shot satu gerakan, bahasa kamera saksi nyata, imperfection terkendali, negative anti-CGI verbatim, dialog voiceover di finishing, gate QC terlihat-AI delapan aspek, dan ekonomi model/kuota yang gagal semurah mungkin di tahap gambar. Pakai untuk membuat, merevisi, atau menilai klip tokoh fotorealistik genre apa pun yang mengadopsinya (folklore-epik, superhero-sinematik), termasuk manusia berskala raksasa. Jangan pakai untuk memaksa anime, kartun, atau stilisasi disengaja menjadi realistis, dan jangan pakai sebagai izin text-to-video klip tokoh: mode ini melarangnya."
+description: "Kemampuan lintas genre mode fotorealistik gasmelon: manusia biasa yang tidak terlihat AI lewat brief realisme, desain manusia biasa berciri stabil, keyframe gambar lolos mata pemilik sebelum video apa pun, image-to-video satu klip satu shot satu gerakan, bahasa kamera saksi nyata, imperfection terkendali, negative anti-CGI verbatim, mode dialog menurut contract/dialog-mode.md, gate QC terlihat-AI delapan aspek, dan ekonomi model/kuota yang gagal semurah mungkin di tahap gambar. Pakai untuk membuat, merevisi, atau menilai klip tokoh fotorealistik genre apa pun yang mengadopsinya (folklore-epik, superhero-sinematik), termasuk manusia berskala raksasa. Jangan pakai untuk memaksa anime, kartun, atau stilisasi disengaja menjadi realistis, dan jangan pakai sebagai izin text-to-video klip tokoh: mode ini melarangnya."
 ---
 
 # REALISME SINEMATIK — Manusia Biasa, Keyframe Dulu, Jangan Terlihat AI
@@ -61,7 +61,8 @@ tanpa keputusan eksplisit pemilik tercatat di bible.
 
 - **Kewajiban baca sebelum generate:** agent yang akan menggenerate
   gambar atau video mode fotorealistik wajib membaca aturan repo yang
-  berlaku sebelum generate apa pun: `AGENTS.md`, skill ini utuh, skill
+  berlaku sebelum generate apa pun: `START-HERE.md`,
+  `contract/CORE.md`, `contract/dialog-mode.md`, `AGENTS.md`, skill ini utuh, skill
   genre terpilih, dan bagian manifest/checker di
   `kompilator-narasi-prompt`. Generate dari ingatan, ringkasan, atau
   prompt contoh lama tanpa membaca aturan berlaku adalah pelanggaran
@@ -69,7 +70,8 @@ tanpa keputusan eksplisit pemilik tercatat di bible.
   bertentangan setingkat, berhenti dan laporkan ke pemilik.
 - **Scope:** brief realisme, desain manusia biasa, keyframe-first,
   bahasa kamera nyata, imperfection terkendali, negative anti-CGI,
-  satu klip satu shot satu gerakan, dialog keluar klip, gate QC
+  satu klip satu shot satu gerakan, mode dialog per
+  contract/dialog-mode.md, gate QC
   terlihat-AI, dan ekonomi model/kuota mode fotorealistik. Di luar
   scope: janji penonton dan mesin cerita genre (milik pack genre),
   penulisan naskah penuh, anatomi manifest, dan finishing — semuanya
@@ -100,7 +102,8 @@ tanpa keputusan eksplisit pemilik tercatat di bible.
   AGENTS.md.
 - **Larangan mutlak:** text-to-video untuk klip tokoh fotorealistik
   (Bagian 3); generate video dari keyframe yang belum lolos mata
-  pemilik; dialog native di dalam klip realisme (Bagian 7); desain
+  pemilik; mode dialog di luar tabel contract/dialog-mode.md
+  (Bagian 7); desain
   arketipe CGI (patung batu/lumut/akar, mata menyala, aura, zirah
   robot generik, fisika kartun) untuk tokoh yang dinyatakan manusia
   biasa; bahasa pujian penyebab look-AI (perfect, flawless, ultra
@@ -302,12 +305,15 @@ itu (patung, teks pakaian, wajah berubah) adalah peringatan QC prompt.
   adalah pembuktian standar realisme; efek hanya bila cerita
   menuntutnya dan batas kuasanya tertulis di bible genre.
 
-## 7. Dialog keluar dari klip: voiceover finishing
+## 7. Mode dialog: contract/dialog-mode.md yang menentukan
 
-Dialog native di dalam klip realisme dilarang sebagai jalur baku:
-bibir + suara native adalah sumber terlihat-AI terbesar dan memaksa
-model membagi perhatian dari gerak dan identitas. Jalur baku dialog
-mode fotorealistik:
+Mode dialog (native|voiceover|hybrid) ditentukan tabel keputusan
+[contract/dialog-mode.md](../../contract/dialog-mode.md), bukan
+skill ini. Default aman fotorealistik = voiceover; native hanya
+sesudah pilot dialog tersulit lulus transkrip kata-per-kata +
+face-to-face + speaker lock. Alasan kehati-hatian: bibir + suara
+native adalah sumber terlihat-AI terbesar dan memaksa model membagi
+perhatian dari gerak dan identitas. Bila mode terpilih voiceover:
 
 - **Voiceover off-screen di finishing** (`finishing-film`): narasi/
   dialog direkam/digenerate terpisah, ambience generator menjadi bed
@@ -318,9 +324,12 @@ mode fotorealistik:
 - Bila dialog manusia memang dibutuhkan cerita, pembicara di luar
   frame atau membelakangi kamera, dan suaranya tetap jalur voiceover
   finishing — bukan bibir generate yang mengejar kata.
-- Pengecualian dialog native hanya keputusan tertulis pemilik per klip/proyek (`dialogue_native_owner_exception: true`) + anggaran timing dialog kompilator lolos checker + face-to-face; bukti pilot folklore 2026-12-20 3 baris utuh 10,03 dtk. Keputusan tertulis pemilik per
-  proyek dengan risiko terlihat-AI dicatat; pengecualian itu tidak
-  mengubah jalur baku skill ini.
+- Native/hybrid hanya lewat bukti pilot di contract/dialog-mode.md
+  (+ anggaran timing dialog kompilator lolos checker + face-to-face).
+  Keputusan tertulis pemilik tanpa bukti pilot hanya forced-pass
+  berlabel deviasi tercatat di manifest, bukan lolos bersih.
+  Suara ganda (native + narator tempelan) dilarang; TTS hanya klip
+  terbukti kosong/salah kata + exception pemilik di `audio_ledger`.
 
 ## 8. Gate QC "terlihat AI?" — delapan aspek
 
@@ -394,13 +403,13 @@ di fase pemiliknya. Kegagalan kembali ke fase pemiliknya.
 |---|---|---|
 | 0 Brief | Brief realisme Bagian 1 terjawab; `realism_mode: fotorealistik` dinyatakan | Lima pertanyaan tertulis, bukan kata sifat genre |
 | 1 Bible | Desain manusia Bagian 2 + sheet fotorealistik terkunci (`bible-master`) | Ciri stabil + pakaian terkunci; gate IP visual lolos |
-| 2 Naskah | Cerita bisa diceritakan tanpa dialog native di klip | Dialog direncanakan voiceover finishing |
+| 2 Naskah | Mode dialog diputuskan contract/dialog-mode.md | `dialogue_mode` + fallback per klip di manifest |
 | 3 Shot list | Satu klip satu shot satu gerakan; pembanding skala per shot | Gerakan utama tertulis per klip |
 | 4 Manifest | Manifest + prompt render lolos checker (`kompilator-narasi-prompt`) | Keyframe per klip terdaftar; T2V tokoh tertolak |
 | 5 Pilot | Keyframe risiko terbesar lolos mata pemilik, lalu 1 klip I2V pembuktian | Vonis pemilik; gagal = berhenti di tahap itu |
 | 6 Generate | Batch dalam kuota + batas kredit tertulis | Rantai dependen tidak paralel; state diwarisi |
 | 7 QC mentah | Rubrik delapan aspek Bagian 8 per klip | 0 FATAL; mayor tertulis; retake satu variabel |
-| 8 Finishing | Voiceover + ambience bed + subtitle mengikuti voiceover | Audio gate lolos; loudness sesuai AGENTS.md |
+| 8 Finishing | Jalur audio sesuai `audio_ledger` (satu jalur/klip, tanpa suara ganda) | Audio gate lolos; loudness sesuai AGENTS.md |
 | 9 QC final | Rubrik Bagian 8 di file final + vonis pemilik | Pemilik menyatakan tidak terlihat AI |
 | 10 Posting | Paket posting jujur, thumbnail dari frame nyata | Tidak menjanjikan realisme yang tidak ada di isi |
 

@@ -1,9 +1,6 @@
 {
   "project": {
     "title": "Onboarding Smoke Test — Layar Lebar 16:9",
-    "cinema_director_gate": true,
-    "dialogue_gate_5pintu": true,
-    "tempur_dialog_gate": true,
     "format": {
       "aspect_ratio": "16:9",
       "clip_duration_sec": 10,
@@ -13,7 +10,40 @@
       "max_prompt_chars": 3800
     },
     "style_lock": "Anamorphic 35mm cinema film, natural skin tone, fine film grain, motivated practical lighting",
-    "negative_lock": ["cartoon", "flat lighting", "text overlay", "watermark"]
+    "negative_lock": [
+      "cartoon",
+      "flat lighting",
+      "text overlay",
+      "watermark"
+    ],
+    "schema_version": "1.18",
+    "brand": null,
+    "environment_profile": {
+      "generator": "contoh-generator",
+      "quota_per_request": 6,
+      "quota_per_day": 12,
+      "clip_duration_s": 10,
+      "worker_tools": [
+        "video_generate",
+        "ffmpeg",
+        "transcription"
+      ],
+      "transcription": {
+        "engine": "faster-whisper",
+        "model": "small",
+        "preflight_passed": true
+      },
+      "batching": "gelombang maks 6"
+    },
+    "not_applicable": {
+      "tempo_gate": "smoke test onboarding satu klip; gate ini di luar cakupan smoke — proyek nyata wajib mengisi atau menyatakan alasan proyek",
+      "combat_distance_gate": "smoke test onboarding satu klip; gate ini di luar cakupan smoke — proyek nyata wajib mengisi atau menyatakan alasan proyek",
+      "bible_gate": "smoke test onboarding satu klip; gate ini di luar cakupan smoke — proyek nyata wajib mengisi atau menyatakan alasan proyek",
+      "story_clarity_gate": "smoke test onboarding satu klip; gate ini di luar cakupan smoke — proyek nyata wajib mengisi atau menyatakan alasan proyek",
+      "attention_gate": "smoke test onboarding satu klip; gate ini di luar cakupan smoke — proyek nyata wajib mengisi atau menyatakan alasan proyek",
+      "hero_kilat_gate": "smoke test onboarding satu klip; gate ini di luar cakupan smoke — proyek nyata wajib mengisi atau menyatakan alasan proyek",
+      "vfx_realism_gate": "smoke test onboarding satu klip; gate ini di luar cakupan smoke — proyek nyata wajib mengisi atau menyatakan alasan proyek"
+    }
   },
   "assets": {
     "C01": {
@@ -40,7 +70,10 @@
       "duration_sec": 10,
       "function": "hook",
       "mode": "duel",
-      "asset_refs": ["C01", "S01"],
+      "asset_refs": [
+        "C01",
+        "S01"
+      ],
       "depends_on": [],
       "status": "planned",
       "attempts": [],
@@ -76,8 +109,14 @@
         "carrier": "d1",
         "consequence": "Sang Pahlawan terpaksa menghadapi pengepung di gudang."
       },
-      "state_in": {"zone": "gudang", "door": "open"},
-      "state_out": {"zone": "gudang", "door": "locked"},
+      "state_in": {
+        "zone": "gudang",
+        "door": "open"
+      },
+      "state_out": {
+        "zone": "gudang",
+        "door": "locked"
+      },
       "beats": [
         {
           "id": "b1",
@@ -90,8 +129,14 @@
           "scale_pct": 40,
           "exchanges": 0,
           "contact_at_sec": [],
-          "physical_facts": ["kabut menyapu lantai", "lampu minyak berayun", "debu jatuh dari balok"],
-          "sound": ["angin fajar dan derit pintu kayu"],
+          "physical_facts": [
+            "kabut menyapu lantai",
+            "lampu minyak berayun",
+            "debu jatuh dari balok"
+          ],
+          "sound": [
+            "angin fajar dan derit pintu kayu"
+          ],
           "dialogue": [
             {
               "line_id": "d1",
@@ -121,9 +166,17 @@
           "action": "Sang Pahlawan menangkis sergapan pertama dan memutar lawan ke tiang kayu",
           "scale_pct": 42,
           "exchanges": 1,
-          "contact_at_sec": [5.5],
-          "physical_facts": ["percikan debu kayu", "lampu gantung miring", "papan lantai berderit"],
-          "sound": ["benturan tangan dan kayu tiang"],
+          "contact_at_sec": [
+            5.5
+          ],
+          "physical_facts": [
+            "percikan debu kayu",
+            "lampu gantung miring",
+            "papan lantai berderit"
+          ],
+          "sound": [
+            "benturan tangan dan kayu tiang"
+          ],
           "dialogue": []
         },
         {
@@ -137,8 +190,14 @@
           "scale_pct": 75,
           "exchanges": 0,
           "contact_at_sec": [],
-          "physical_facts": ["jarum detik berhenti", "keringat di pelipis", "bayangan memanjang di lantai"],
-          "sound": ["detak jam berhenti mendadak"],
+          "physical_facts": [
+            "jarum detik berhenti",
+            "keringat di pelipis",
+            "bayangan memanjang di lantai"
+          ],
+          "sound": [
+            "detak jam berhenti mendadak"
+          ],
           "dialogue": []
         }
       ]

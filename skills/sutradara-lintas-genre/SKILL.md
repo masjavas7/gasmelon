@@ -10,6 +10,10 @@ War etis — viralitas tinggi dari janji jujur, ritme menahan, payoff
 membayar, bukan clickbait. Produksi step by step sistematik fase 0-10,
 tokoh orisinal melewati gate IP, tiap fase berpemilik dan bergerbang.
 
+Urutan masuk repo: `START-HERE.md` (pintu pertama) →
+`contract/CORE.md` utuh → router ini → skill fase. Mode dialog
+bukan keputusan router/genre: ditentukan `contract/dialog-mode.md`.
+
 Skill ini **router tipis** di pintu masuk: membaca brief/goal, memilih
 genre pack, menyerahkan produksi ke pack + skill inti per fase. Ia tidak
 menulis naskah, mengoreografi, merender prompt, atau menilai QC. Router

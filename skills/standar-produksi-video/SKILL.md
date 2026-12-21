@@ -3317,8 +3317,11 @@ aturan berlaku ada di Kontrak pemakaian, matriks genre, dan skill
 - QC wajib tiga lapis: frame (identitas/peran/pembicara),
   transkrip kata-per-kata, terukur (indeks gerak + loudness).
   [Berlaku semua genre.]
-- Standar rilis serial: watermark kanan bawah semi-transparan,
-  kartu kredit 3,5 detik, thumbnail teks deterministik,
+- Standar rilis serial: watermark kanan bawah semi-transparan
+  hanya dari `project.brand` proyek (default inti brand null =
+  tanpa watermark/kredit/promosi pemilik), kartu kredit 3,5
+  detik bila brand/kredit proyek ada, thumbnail teks
+  deterministik,
   caption tanpa placeholder, paket posting judul/deskripsi/
   hashtag/komentar tersemat.
 - Media besar (klip/rakitan MP4) tidak masuk repo skill;
@@ -3436,18 +3439,23 @@ tanpa rencana crop tertulis.
   frame-nya mirip, uji satu dulu, batal bila ghosting. Dissolve
   pilihan terakhir.
 
-## QC MODE PAHLAWAN PAHLAWAN (2026-12-20)
+## QC MODE PAHLAWAN SUPER (identitas dari bible proyek)
 
-- Identitas: wajah dan jenggot sama dengan sheet terkunci, cowl
-  blangkon, visor emas, armor hitam-merah tua, emblem
-  matahari-gunung, jubah hitam belah, dan makeup retakan emas
-  konsisten antar-klip. Pakaian ndeso dan motif jam/waktu adalah
-  merah pada mode ini.
-- Senjata: tepat satu Tombak Cahaya pada semua frame yang
-  memperlihatkan senjata, genggaman dan arah mata tombak konsisten
-  dengan manifest, mata tombak plasma tidak mengganda dan tidak
-  berubah jadi senjata lain.
-- Energi: inti emblem, garis energi, dan mata tombak menyala
+Canon identitas/senjata/energi mode ini milik bible proyek
+masing-masing; inti universal hanya menegakkan konsistensinya
+terhadap sheet + manifest proyek (pintu masuk `START-HERE.md`;
+mode dialog `contract/dialog-mode.md`; bukti audio rilis
+UNVERIFIABLE memblokir label final).
+
+- Identitas: wajah, outfit, emblem, dan makeup persis sheet
+  terkunci proyek dan konsisten antar-klip; penyimpangan motif/
+  pakaian yang dilarang bible proyek adalah merah pada mode ini.
+- Senjata: tepat satu senjata terkunci proyek
+  (`project.weapon_lock.name` dari bible) pada semua frame yang
+  memperlihatkan senjata, genggaman dan arah mata senjata
+  konsisten dengan manifest, mata senjata tidak mengganda dan
+  tidak berubah jadi senjata lain.
+- Energi: inti emblem, garis energi, dan mata senjata menyala
   mengikuti tier manifest; harga kekuatan terbaca sesudah kontak;
   skala kehancuran sesuai `destruction_scale` dan ledger.
 - Sambungan klip dinilai dari sumbu terlemah: identitas, kostum,

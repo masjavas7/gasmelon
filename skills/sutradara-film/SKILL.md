@@ -356,22 +356,30 @@ perubahan posisi hanya karena peristiwa terlihat di klip dan
 terbawa ke klip berikut lewat Join Contract. Shot size bervariasi:
 establishing saat ganti zona, tidak tiga shot seukuran berturut.
 
-## IDENTITAS VISUAL PAHLAWAN PAHLAWAN (2026-12-20)
+## IDENTITAS VISUAL MODE PAHLAWAN SUPER (dari bible proyek)
 
-- Siluet baku mode pahlawan: cowl blangkon, visor emas, emblem
-  matahari-gunung menyala, jubah hitam belah berlapis merah, dan
-  Tombak Cahaya diagonal. Siluet harus terbaca pada frame kecil
-  sebelum detail armor dibaca.
-- Jubah adalah penanda gerak, bukan hiasan: arah kibas mengikuti
-  arah langkah dan angin adegan, tidak menutupi mata tombak atau
-  wajah pada frame kontak.
-- Mata tombak plasma adalah titik terang utama frame tempur;
-  pencahayaan wajah tetap terbaca dan emblem dada tidak mengalahkan
-  ekspresi. Shot pembuka zona memperlihatkan outfit utuh, shot
-  kontak menjaga titik benturan di sepertiga tengah frame.
-- QC identitas mode ini memeriksa wajah/jenggot, cowl, visor,
-  emblem matahari-gunung, palet hitam-merah-emas, jubah, dan tepat
-  satu Tombak Cahaya. Motif jam/waktu dan pakaian ndeso adalah
+Siluet, outfit, emblem, palet, dan senjata mode ini adalah canon
+bible proyek masing-masing — sutradara menegakkan konsistensinya,
+bukan membawa canon serial lain (pintu masuk `START-HERE.md`;
+mode dialog `contract/dialog-mode.md`).
+
+- Siluet baku mode pahlawan ditetapkan bible/sheet proyek
+  (penutup kepala, emblem, jubah/aksesoris gerak bila ada, dan
+  senjata terkunci proyek `project.weapon_lock.name` diagonal).
+  Siluet harus terbaca pada frame kecil sebelum detail armor
+  dibaca.
+- Elemen gerak outfit (jubah/syal/aksesoris bible) adalah penanda
+  gerak, bukan hiasan: arah kibas mengikuti arah langkah dan
+  angin adegan, tidak menutupi mata senjata atau wajah pada
+  frame kontak.
+- Mata senjata berenergi (bila bible menetapkannya) adalah titik
+  terang utama frame tempur; pencahayaan wajah tetap terbaca dan
+  emblem dada tidak mengalahkan ekspresi. Shot pembuka zona
+  memperlihatkan outfit utuh, shot kontak menjaga titik benturan
+  di sepertiga tengah frame.
+- QC identitas mode ini memeriksa wajah, outfit, emblem, palet,
+  elemen gerak, dan tepat satu senjata terkunci proyek terhadap
+  sheet terkunci; motif/pakaian yang dilarang bible adalah
   kegagalan identitas pada mode ini.
 
 ## JARAK TEMPUR DALAM BLOCKING (2026-12-20)

@@ -88,7 +88,8 @@
               "non_speakers": [],
               "speaker_id": "C01",
               "start_sec": 3.5,
-              "text": "Ini bukan punya saya."
+              "text": "Ini bukan punya saya.",
+              "face_to_face": true
             }
           ],
           "end_sec": 7,
@@ -236,7 +237,8 @@
               ],
               "speaker_id": "C01",
               "start_sec": 3.5,
-              "text": "Pak, dompet Bapak ketinggalan."
+              "text": "Pak, dompet Bapak ketinggalan.",
+              "face_to_face": true
             }
           ],
           "end_sec": 7,
@@ -356,6 +358,33 @@
       "props never teleport"
     ],
     "style_lock": "Live-action Indonesian contemporary 2024-2026, warm late-afternoon light from frame left, earthy brown/green/cream palette, photorealistic skin and cloth, deep focus.",
-    "title": "Contoh Episode: Dompet di Gerobak Cilok (ilustratif)"
+    "title": "Contoh Episode: Dompet di Gerobak Cilok (ilustratif)",
+    "schema_version": "1.18",
+    "brand": null,
+    "environment_profile": {
+      "generator": "contoh-generator",
+      "quota_per_request": 6,
+      "quota_per_day": 12,
+      "clip_duration_s": 10,
+      "worker_tools": [
+        "video_generate",
+        "ffmpeg",
+        "transcription"
+      ],
+      "transcription": {
+        "engine": "faster-whisper",
+        "model": "small",
+        "preflight_passed": true
+      },
+      "batching": "contoh: gelombang maks 6 generate per request"
+    },
+    "not_applicable": {
+      "bible_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "story_clarity_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "continuity_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "cinema_director_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "attention_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "dialogue_gate_5pintu": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri"
+    }
   }
 }

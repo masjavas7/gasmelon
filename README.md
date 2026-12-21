@@ -1,8 +1,10 @@
 # gasmelon
 
-Paket skill dan tools produksi film untuk agent (versi 1.17.0,
-22 skill). Agent yang diberi URL repo ini membaca `AGENTS.md`
-lebih dulu, lalu memasang skill dengan satu perintah.
+Paket skill dan tools produksi film untuk agent (versi 1.18.0,
+22 skill). **Pintu pertama: `START-HERE.md`** — lalu
+`contract/CORE.md`, router genre, skill fase. Agent yang diberi
+URL repo ini mulai dari `START-HERE.md`, lalu memasang skill
+dengan satu perintah.
 
 ## Visi & Misi
 
@@ -29,7 +31,8 @@ orisinal atau berlisensi sah (`ip_status` ditegakkan checker);
 Agent yang akan menggenerate gambar/video dari repo ini WAJIB,
 sebelum generate pertama:
 
-1. Membaca ulang aturan repo: `AGENTS.md` utuh,
+1. Membaca ulang aturan repo: `START-HERE.md` + `contract/CORE.md`
+   utuh, `AGENTS.md`, `contract/dialog-mode.md` (mode dialog),
    `contract/rules.yaml`, skill genre terpilih,
    `still-keyframe-storyboard` (character/scene still,
    storyboard panel, keyframe final), `realisme-sinematik`

@@ -153,7 +153,14 @@ class PaketPostingTest(unittest.TestCase):
             "discussion_question": "Kalah atau menang?"}
         out = paket_posting.build(m)
         self.assertIn("🅰️", out["caption"])
-        self.assertIn("lajutube.my.id", out["caption"])
+        # v1.18: brand default null, tidak ada brand repo bocor.
+        self.assertNotIn("lajutube", out["caption"])
+        m["project"]["brand"] = {
+            "name": "BrandUji", "watermark_text": "BrandUji",
+            "credit_text": "BrandUji",
+            "url": "https://branduji.example/"}
+        out = paket_posting.build(m)
+        self.assertIn("branduji.example", out["caption"])
 
 
 class BeatMapTest(unittest.TestCase):

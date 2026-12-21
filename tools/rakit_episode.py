@@ -1,8 +1,25 @@
 #!/usr/bin/env python3
-"""Rakit episode serial dari klip-klip: format, loudnorm, watermark.
+"""Rakit episode dari klip-klip: format, loudnorm, watermark brand.
+
+Mode manifest (satu-satunya mode berlabel FINAL):
+  python3 tools/rakit_episode.py --manifest manifest.json --out final.mp4
+  Sumber klip ditentukan registry manifest, bukan path bebas:
+  per klip wajib ada attempts[] berstatus accepted (attempt
+  forced_pass/motion_keyframe ditolak tanpa exception tercatat)
+  dan audio_ledger verdict "pass" (actual_lane tts ditolak tanpa
+  tts_exception; actual_lane empty/unverified ditolak). sha256
+  attempt diverifikasi bila tercatat; outputs.final_path lama
+  ditolak sebagai sumber (no-carryover). Tabel jalur audio per
+  klip (planned vs actual) dicetak tiap rakitan. Brand watermark
+  dari project.brand manifest (null = tanpa watermark).
+
+Tanpa --manifest rakitan tetap jalan untuk draf/preview, tetapi
+hasilnya BUKAN FINAL: peringatan keras dicetak dan label
+"BUKAN FINAL" ditanam di metadata file. Klip/final lama tidak
+boleh diterima sebagai sumber final lewat jalur ini.
 
 Satu perintah menggantikan rangkaian ffmpeg ad-hoc per episode:
-  - format keluaran --format 4:5 (720x900, serial Sang Pahlawan) /
+  - format keluaran --format 4:5 (720x900) /
     9:16 (720x1280) / 16:9 (1280x720), atau --res WxH eksplisit;
     klip diskalakan memenuhi frame lalu crop tengah (tidak pernah
     distorsi rasio). Tanpa --format: perilaku lama (16:9, atau
@@ -15,12 +32,12 @@ Satu perintah menggantikan rangkaian ffmpeg ad-hoc per episode:
     -16..-12 LUFS dan true peak <= -1 dBTP (tools/audio_gate.py);
     hasil di luar ambang = exit 1 dengan angka terukur, bukan
     diam-diam lolos. Matikan hanya dengan --tanpa-loudnorm;
-  - watermark dua baris terkunci kanan bawah sepanjang film:
-    "gasmelon" bold alpha 0,75 + kredit "https://situs-pemilik.example/"
-    lebih kecil alpha 0,58, proporsional lebar frame
-    (tools/watermark.py). --watermark/--kredit mengubah teksnya
-    (--kredit berupa URL = baris kredit; berupa path file = kartu
-    kredit akhir, perilaku lama), --tanpa-watermark mematikan;
+  - watermark dua baris kanan bawah sepanjang film HANYA bila
+    brand proyek ada (project.brand manifest atau
+    --watermark/--kredit eksplisit); default inti brand null =
+    tanpa watermark (tools/watermark.py). --kredit berupa URL =
+    baris kredit; berupa path file = kartu kredit akhir (perilaku
+    lama), --tanpa-watermark mematikan;
   - --subtitle file.srt membakar subtitle safe-zone di atas blok
     watermark; --out-bersih PATH menulis versi tanpa watermark
     dalam perintah yang sama (--out = versi watermark), atau
@@ -38,12 +55,17 @@ Hanya stdlib + ffmpeg/ffprobe. Contoh:
       --format 4:5 --transisi 0 --expect-duration 120 \
       --subtitle subtitle-ep07.srt \
       --out film-watermark.mp4 --out-bersih film-bersih.mp4
-  python3 tools/rakit_episode.py --folder batch2 --out ep.mp4 \
-      --kredit-teks "PAHLAWAN|situs-pemilik.example|facebook.com/gasmelon"
+  python3 tools/rakit_episode.py --manifest manifest.json \
+      --format 9:16 --transisi 0 --out final.mp4
+  python3 tools/rakit_episode.py --folder batch2 --out draf.mp4 \
+      --kredit-teks "JUDUL FILM|NamaBrand|https://brand.example/"
+      (tanpa --manifest: hasil BUKAN FINAL)
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -56,6 +78,141 @@ import watermark as wm  # noqa: E402
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FORMAT_RES = {"4:5": (720, 900), "9:16": (720, 1280), "16:9": (1280, 720)}
+
+
+def _exception_recorded(*candidates) -> bool:
+    """Exception tercatat: string alasan, atau dict beralasan/penyetuju."""
+    for cand in candidates:
+        if isinstance(cand, str) and cand.strip():
+            return True
+        if isinstance(cand, dict) and any(
+                cand.get(k) for k in ("reason", "alasan", "approved_by",
+                                      "by", "disetujui_oleh")):
+            return True
+        if cand is True:
+            return True
+    return False
+
+
+def validate_manifest_sources(manifest, manifest_dir: Path):
+    """Registry sumber final dari manifest.
+
+    Mengembalikan (clips, rows, errors): clips = raw_path attempt
+    terpilih berurutan; rows = tabel jalur audio per klip; errors =
+    alasan penolakan (rakit final wajib berhenti bila tidak kosong).
+    """
+    clips, rows, errors = [], [], []
+    manifest_clips = manifest.get("clips") or []
+    if not manifest_clips:
+        errors.append("manifest tanpa clips[]: tidak ada sumber final")
+    final_path = (manifest.get("outputs") or {}).get("final_path")
+    final_resolved = None
+    if final_path:
+        fp = Path(final_path)
+        final_resolved = (fp if fp.is_absolute()
+                          else manifest_dir / fp).resolve()
+    for idx, clip in enumerate(manifest_clips):
+        cid = clip.get("clip_id") or f"clip-{idx + 1}"
+        attempts = clip.get("attempts") or []
+        ledger = clip.get("audio_ledger") or {}
+        row = {"clip_id": cid, "take_id": None, "status": None,
+               "planned_lane": ledger.get("planned_lane"),
+               "actual_lane": ledger.get("actual_lane"),
+               "verdict": ledger.get("verdict"), "exception": ""}
+        rows.append(row)
+        accepted = [a for a in attempts if a.get("status") == "accepted"]
+        deviating = [a for a in attempts if a.get("status") in
+                     ("forced_pass", "motion_keyframe")]
+        chosen = None
+        if len(accepted) > 1:
+            errors.append(f"{cid}: {len(accepted)} attempt accepted; "
+                          "registry ambigu, tetapkan satu")
+        elif accepted:
+            chosen = accepted[0]
+        elif deviating:
+            cand = deviating[0]
+            if _exception_recorded(cand.get("exception"),
+                                   clip.get("attempt_exception"),
+                                   clip.get("exception"),
+                                   ledger.get("exception")):
+                chosen = cand
+                row["exception"] = f"attempt {cand.get('status')} " \
+                                   "dengan exception tercatat"
+            else:
+                errors.append(
+                    f"{cid}: attempt {cand.get('status')} ditolak "
+                    "sebagai sumber final tanpa exception tercatat")
+        else:
+            statuses = [a.get("status") for a in attempts] or ["(kosong)"]
+            errors.append(f"{cid}: tidak ada attempt accepted "
+                          f"(status tercatat: {', '.join(map(str, statuses))})")
+        # Ledger audio: satu klip satu jalur, verdict wajib pass.
+        if not ledger:
+            errors.append(f"{cid}: audio_ledger kosong; jalur audio "
+                          "tidak terbukti (UNVERIFIABLE)")
+        else:
+            if ledger.get("verdict") != "pass":
+                errors.append(
+                    f"{cid}: audio_ledger.verdict="
+                    f"{ledger.get('verdict')!r} (wajib 'pass'; "
+                    "fail/unverifiable memblokir rakit final)")
+            actual = ledger.get("actual_lane")
+            if actual == "tts":
+                if _exception_recorded(ledger.get("tts_exception")):
+                    row["exception"] = (row["exception"] + " " if
+                                        row["exception"] else "") + \
+                                       "tts dengan tts_exception"
+                else:
+                    errors.append(
+                        f"{cid}: actual_lane 'tts' ditolak tanpa "
+                        "audio_ledger.tts_exception tercatat")
+            elif actual not in ("native",):
+                errors.append(
+                    f"{cid}: actual_lane={actual!r} ditolak sebagai "
+                    "sumber final (wajib native terbukti, atau tts "
+                    "ber-exception; empty/unverified memblokir)")
+        if chosen is None:
+            continue
+        row["take_id"] = chosen.get("take_id")
+        row["status"] = chosen.get("status")
+        raw = chosen.get("raw_path")
+        if not raw:
+            errors.append(f"{cid}: attempt terpilih tanpa raw_path")
+            continue
+        raw_path = Path(raw)
+        if not raw_path.is_absolute():
+            raw_path = manifest_dir / raw_path
+        if final_resolved and raw_path.resolve() == final_resolved:
+            errors.append(f"{cid}: raw_path adalah outputs.final_path "
+                          "lama (carryover dilarang; rakit dari "
+                          "attempt mentah registry)")
+            continue
+        if not raw_path.is_file():
+            errors.append(f"{cid}: raw_path tidak ditemukan: {raw}")
+            continue
+        recorded_sha = chosen.get("sha256")
+        if recorded_sha:
+            digest = hashlib.sha256(raw_path.read_bytes()).hexdigest()
+            if digest != str(recorded_sha).lower():
+                errors.append(f"{cid}: sha256 raw_path tidak cocok "
+                              "registry (file berubah/tertukar)")
+                continue
+        clips.append(raw_path)
+    if errors:
+        clips = []
+    return clips, rows, errors
+
+
+def print_audio_lane_table(rows) -> None:
+    """Tabel jalur audio per klip: dicetak tiap rakitan manifest."""
+    print("Jalur audio per klip (audio_ledger manifest):")
+    print(f"  {'klip':<12} {'take':<16} {'status':<16} "
+          f"{'planned':<10} {'actual':<10} {'verdict':<8} exception")
+    for r in rows:
+        print(f"  {str(r['clip_id']):<12} {str(r['take_id']):<16} "
+              f"{str(r['status']):<16} {str(r['planned_lane']):<10} "
+              f"{str(r['actual_lane']):<10} {str(r['verdict']):<8} "
+              f"{r['exception']}")
 
 
 def probe_duration(path: Path) -> float:
@@ -244,7 +401,12 @@ def render(clips, args, kredit_file, out: Path, with_watermark: bool,
     else:
         cmd += ["-crf", "27", "-maxrate", "1800k", "-bufsize", "3600k"]
     cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-            "-movflags", "+faststart", str(out)]
+            "-movflags", "+faststart"]
+    if not getattr(args, "_label_final", False):
+        cmd += ["-metadata",
+                "comment=BUKAN FINAL: rakit tanpa --manifest; "
+                "bukan label final/rilis"]
+    cmd += [str(out)]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
         raise SystemExit(f"ffmpeg gagal merakit {out}:\n{p.stderr[-2000:]}")
@@ -296,7 +458,13 @@ def main(argv=None) -> int:
         description="Rakit episode: format 4:5/9:16/16:9, transisi "
                     "(0=cut keras), loudnorm dua tahap, watermark dua "
                     "baris, subtitle burn, keluaran bersih+watermark.")
-    ap.add_argument("klip", nargs="*", type=Path, help="file klip berurutan")
+    ap.add_argument("klip", nargs="*", type=Path,
+                    help="file klip berurutan (draf BUKAN FINAL; "
+                         "final wajib --manifest)")
+    ap.add_argument("--manifest", type=Path, default=None,
+                    help="manifest.json: mode FINAL; sumber hanya "
+                         "attempts accepted + audio_ledger pass, "
+                         "brand dari project.brand")
     ap.add_argument("--folder", type=Path, default=None,
                     help="folder berisi klip*.mp4 (diurutkan nama file)")
     ap.add_argument("--out", type=Path, required=True)
@@ -324,13 +492,16 @@ def main(argv=None) -> int:
                     metavar="MANIFEST",
                     help="bangkitkan SRT dari dialog manifest (offset "
                          "10 dtk/klip) lalu bakar seperti --subtitle")
-    ap.add_argument("--watermark", default=wm.MAIN_TEXT,
-                    help=f"teks watermark bold (default {wm.MAIN_TEXT!r})")
+    ap.add_argument("--watermark", default=None,
+                    help="teks watermark bold (default: "
+                         "project.brand.watermark_text/name manifest; "
+                         "brand null = tanpa watermark)")
     ap.add_argument("--kredit", default=None,
                     help="URL = baris kredit watermark; path file = kartu "
                          "kredit akhir (perilaku lama)")
     ap.add_argument("--kredit-url", default=None,
-                    help=f"baris kredit watermark (default {wm.CREDIT_TEXT!r})")
+                    help="baris kredit watermark (default: "
+                         "project.brand.credit_text/url manifest)")
     ap.add_argument("--kredit-teks", default=None,
                     help="buat kartu kredit teks, baris dipisah |")
     ap.add_argument("--kredit-detik", type=float, default=3.0)
@@ -346,17 +517,64 @@ def main(argv=None) -> int:
     ap.add_argument("--kualitas", choices=["ringan", "penuh"], default="ringan")
     args = ap.parse_args(argv)
 
+    # Mode manifest = satu-satunya label FINAL; tanpa manifest =
+    # draf BUKAN FINAL berlabel keras (no-carryover sumber final).
+    manifest = None
+    manifest_clips: list[Path] = []
+    args._label_final = bool(args.manifest)
+    if args.manifest:
+        if args.klip or args.folder:
+            print("DITOLAK: --manifest menentukan sumber klip dari "
+                  "registry attempts; jangan beri klip/--folder bebas "
+                  "(carryover sumber tak terdaftar).", file=sys.stderr)
+            return 1
+        try:
+            manifest = json.loads(
+                args.manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            print(f"Manifest tidak terbaca: {exc}", file=sys.stderr)
+            return 2
+        manifest_clips, rows, errors = validate_manifest_sources(
+            manifest, args.manifest.resolve().parent)
+        print_audio_lane_table(rows)
+        if errors:
+            for e in errors:
+                print(f"DITOLAK RAKIT FINAL: {e}", file=sys.stderr)
+            return 1
+    else:
+        print("=" * 64, file=sys.stderr)
+        print("PERINGATAN KERAS: rakit TANPA --manifest = BUKAN FINAL.",
+              file=sys.stderr)
+        print("Hasil berlabel BUKAN FINAL di metadata; jangan sebut "
+              "final/rilis/siap posting, dan jangan terima klip/final "
+              "lama sebagai sumber final. Final wajib --manifest "
+              "(attempts accepted + audio_ledger pass).",
+              file=sys.stderr)
+        print("=" * 64, file=sys.stderr)
+
+    # Brand: argumen CLI > project.brand manifest > null (tanpa
+    # watermark). Inti tidak membawa brand pemilik.
+    brand_main, brand_credit = (wm.brand_from_manifest(manifest)
+                                if manifest else (None, None))
+    if args.watermark is None:
+        args.watermark = brand_main
     # --kredit URL vs file kartu kredit (kompatibilitas CLI lama).
     kredit_file = None
     if args.kredit_url is None:
-        args.kredit_url = wm.CREDIT_TEXT
+        args.kredit_url = brand_credit
     if args.kredit:
         if args.kredit.startswith(("http://", "https://")):
             args.kredit_url = args.kredit
         else:
             kredit_file = Path(args.kredit)
     if args.tanpa_watermark:
+        args.watermark = None
         args.kredit_url = None
+    for text in (args.watermark, args.kredit_url):
+        if wm.is_placeholder(text):
+            print(f"DITOLAK: brand placeholder {text!r} belum "
+                  "diganti brand proyek.", file=sys.stderr)
+            return 1
 
     if args.subtitle_auto and not args.subtitle:
         import json as _j
@@ -377,9 +595,15 @@ def main(argv=None) -> int:
         args.subtitle.parent.mkdir(parents=True, exist_ok=True)
         args.subtitle.write_text("\n".join(_lines), encoding="utf-8")
         print(f"Subtitle otomatis: {args.subtitle} ({_n} baris)")
-    clips = list(args.klip)
+    clips = list(manifest_clips) if args.manifest else list(args.klip)
     if args.folder:
         clips += sorted(args.folder.glob("klip*.mp4"))
+    if not args.manifest:
+        for c in clips:
+            if "final" in c.name.lower():
+                print(f"PERINGATAN no-carryover: sumber {c.name} "
+                      "bernama final; hasil rakitan ini tetap "
+                      "BUKAN FINAL.", file=sys.stderr)
     if not clips:
         print("Tidak ada klip: beri file klip atau --folder.", file=sys.stderr)
         return 2
@@ -396,16 +620,25 @@ def main(argv=None) -> int:
         print("--transisi tidak boleh negatif.", file=sys.stderr)
         return 2
 
-    # Rencana keluaran: (path, pakai_watermark).
+    # Rencana keluaran: (path, pakai_watermark). Watermark hanya
+    # bila brand proyek ada; brand null = tanpa watermark.
+    has_brand = bool(args.watermark or args.kredit_url) \
+        and not args.tanpa_watermark
+    if args.out_watermark and not has_brand:
+        print("DITOLAK: --out-watermark diminta tetapi brand null "
+              "(project.brand kosong dan tanpa --watermark/--kredit); "
+              "inti tidak memfabrikasi watermark pemilik.",
+              file=sys.stderr)
+        return 1
     outputs: list[tuple[Path, bool]] = []
     if args.out_watermark:
         outputs.append((args.out, False))
         outputs.append((args.out_watermark, True))
     elif args.out_bersih:
-        outputs.append((args.out, not args.tanpa_watermark))
+        outputs.append((args.out, has_brand))
         outputs.append((args.out_bersih, False))
     else:
-        outputs.append((args.out, not args.tanpa_watermark))
+        outputs.append((args.out, has_brand))
 
     with tempfile.TemporaryDirectory(prefix="rakit-episode-") as td:
         tmp = Path(td)

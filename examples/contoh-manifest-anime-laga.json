@@ -1,9 +1,6 @@
 {
   "project": {
     "title": "Dua Warna Langit — Anime Laga Live-Action (contoh kepatuhan penuh)",
-    "cinema_director_gate": true,
-    "dialogue_gate_5pintu": true,
-    "tempur_dialog_gate": true,
     "format": "vertikal_9_16",
     "capability": {
       "max_prompt_chars": 3800,
@@ -29,11 +26,12 @@
     "ip_status": "orisinal",
     "publish_intent": "monetisasi",
     "generate_budget": 6,
-    "attention_gate": true,
     "not_applicable": {
       "hero_kilat_gate": "contoh kepatuhan genre ini bukan episode horor-aksi; ledger dampak dicatat di story klip",
-      "ensemble_gate": "contoh satu klip dua aset; matriks ensemble untuk episode micro-drama multi-tokoh",
-      "continuity_gate": "contoh satu klip tanpa sambungan antar-klip; Join Contract berlaku mulai dua klip"
+      "tempo_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "combat_distance_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "bible_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri",
+      "story_clarity_gate": "contoh mini satu aspek v1.18; gate ini tidak didemonstrasikan contoh ini — proyek nyata wajib mengisi fieldnya atau menyatakan alasan proyek sendiri"
     },
     "attention": {
       "audience": "penonton film pendek vertikal Indonesia penyuka laga dan folklore",
@@ -70,7 +68,25 @@
       "measurement_plan": "stop rate, kurva retensi per detik, komentar bermutu, share/save; satu variabel per rilis"
     },
     "realism_mode": "stilisasi",
-    "vfx_realism_gate": true
+    "schema_version": "1.18",
+    "brand": null,
+    "environment_profile": {
+      "generator": "contoh-generator",
+      "quota_per_request": 6,
+      "quota_per_day": 12,
+      "clip_duration_s": 10,
+      "worker_tools": [
+        "video_generate",
+        "ffmpeg",
+        "transcription"
+      ],
+      "transcription": {
+        "engine": "faster-whisper",
+        "model": "small",
+        "preflight_passed": true
+      },
+      "batching": "contoh: gelombang maks 6 generate per request"
+    }
   },
   "assets": {
     "C01": {

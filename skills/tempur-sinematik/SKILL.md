@@ -1415,33 +1415,38 @@ power ledger berbayar.
   Pilot wajib memilih klip naik tier, transformasi senjata, atau
   state permanen baru bila klip itu risiko sistemik tertinggi.
 
-## 14. Tombak Cahaya — Senjata Terkunci Mode Pahlawan (2026-12-20)
+## 14. Senjata Tongkat Terkunci Mode Pahlawan (nama dari bible proyek)
 
-Berlaku khusus Pertarungan Sang Pahlawan mode pahlawan super. Di mode
-ini senjata baku adalah tepat satu Tombak Cahaya, bukan nunchaku,
-keris, atau senjata bertema jam/waktu.
+Berlaku untuk mode pahlawan super yang bible proyeknya menetapkan
+senjata tongkat terkunci (`project.weapon_lock.name`, placeholder
+`"<nama-senjata-proyek>"` wajib diganti nama bible sebelum
+generate). Di mode ini senjata baku adalah tepat satu senjata
+tongkat terkunci itu — bukan senjata lain dan bukan tema visual
+yang dilarang bible proyek. Inti universal tidak membawa nama/
+canon senjata serial pemilik mana pun.
 
-- **Grip lock:** manifest dan prompt menyebut tepat satu Tombak
-  Surya, genggaman tangan kanan pada sepertiga tengah batang,
-  arah mata tombak plasma, dan state inti energi. Tangan kiri
+- **Grip lock:** manifest dan prompt menyebut tepat satu senjata
+  terkunci proyek, genggaman tangan kanan pada sepertiga tengah
+  batang, arah mata senjata, dan state inti energi. Tangan kiri
   bebas untuk jaga silat, trapping, dan tangan rapat.
 - **Empat mode gerak:** tusuk lurus jarak menengah dengan langkah
   diagonal, sapuan busur rendah untuk keroyokan, tangkis batang
   melawan senjata lawan, dan finisher mata tombak plasma hanya
   pada klimaks. Satu klip 10 detik memuat satu pertukaran utama.
-- **Jarak adalah mekanik:** tombak menang di jarak menengah dan
-  kalah di jarak sangat rapat; lawan yang berhasil masuk melewati
-  mata tombak memaksa Sang Pahlawan memakai batang pendek, siku, dan
-  tangan rapat. Kelemahan jarak ini wajib terlihat, bukan ditutup
-  efek energi.
-- **Energi plasma terukur:** mata tombak menyala penuh hanya saat
+- **Jarak adalah mekanik:** senjata tongkat menang di jarak
+  menengah dan kalah di jarak sangat rapat; lawan yang berhasil
+  masuk melewati mata senjata memaksa pahlawan memakai batang
+  pendek, siku, dan tangan rapat. Kelemahan jarak ini wajib
+  terlihat, bukan ditutup efek energi.
+- **Energi terukur:** mata senjata menyala penuh hanya saat
   kontak atau finisher, meredup saat jeda napas. Jejak cahaya
-  mengikuti jalur mata tombak dan tidak menutupi wajah atau titik
-  kontak. Transformasi teleskopik maks satu kali per klip di jeda
-  napas.
-- **Harga dan state:** retak armor, redup inti energi, robek jubah,
-  dan kerusakan arena terbawa antar-klip lewat Join Contract.
-  Frame harga terbaca dalam dua detik sesudah kontak berkekuatan.
+  mengikuti jalur mata senjata dan tidak menutupi wajah atau
+  titik kontak. Transformasi teleskopik (bila bible
+  menetapkannya) maks satu kali per klip di jeda napas.
+- **Harga dan state:** retak armor, redup inti energi, robek
+  elemen outfit, dan kerusakan arena terbawa antar-klip lewat
+  Join Contract. Frame harga terbaca dalam dua detik sesudah
+  kontak berkekuatan.
 
 ## 15. Jarak Tempur dan Ketegangan Berdekatan (2026-12-20)
 
@@ -1460,8 +1465,9 @@ dan berubah hanya karena sebab.
 - **J1 Jarak pukul, 0,5 sampai 1,5 meter:** pukulan, tendangan,
   siku, dan tangkisan. Kedua tokoh wajib kuda-kuda, tangan jaga
   naik, tatapan terkunci, dan berat badan siap bergerak.
-- **J2 Jarak senjata, 1,5 sampai 3 meter:** zona baku Tombak Cahaya
-  dan gada rantai. Mata senjata selalu mengarah ke lawan, celah
+- **J2 Jarak senjata, 1,5 sampai 3 meter:** zona baku senjata
+  tongkat terkunci proyek dan gada rantai. Mata senjata selalu
+  mengarah ke lawan, celah
   kosong di antara mereka adalah ruang ancam yang terbaca.
 - **J3 Jarak ancam, 3 sampai 6 meter:** jeda napas, dialog pendek,
   membaca lawan, dan persiapan serangan. Senjata tetap terangkat,

@@ -1,93 +1,93 @@
 {
-  "version": "1.17.0",
+  "version": "1.18.0",
   "skills": {
     "anime-sinematik": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "bc3168d6564702857d9ecb07c66759d29c2a2491a935bf7c84b0e8f41208bcdf"
     },
     "bible-master": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "8ab28ab9757ea302e088256f6093bd4160e3445ee7535eab13e3db4e49166414"
     },
     "finishing-film": {
-      "version": "1.17.0",
-      "sha256": "d590244847ae10f81c3c597e768614cefc5b1699cab64e6ad2362d5f120f58a0"
+      "version": "1.18.0",
+      "sha256": "7f88b550d4df5c7a30a3626e982bf4e68f0841e6aafb988879824a804adbe023"
     },
     "folklore-epik": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "4f26e294817acf6aff122708a13701a29f7f1c2c4a13b5fcb55c446bfcf1c05e"
     },
     "gerbang-audio-narasi": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "5dbd1872983c4e16f99ad34718d1a125ef8c604368940da39dc792b22fb3ea2b"
     },
     "gerbang-janji-produksi-video": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "8de55e6ff4a714e9aca319047378f2894c0f8ed030d7184354fd1371283eabed"
     },
     "komedi-laga": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "b9fb88b0d5997ccfde3166635b887119f60fcac746ce73aeb548469bde0cc643"
     },
     "kompilator-narasi-prompt": {
-      "version": "1.17.0",
-      "sha256": "1f1abdb2491047f9c1f7532adccf191aeac593416ae6635dfdee49b8f6c488d6"
+      "version": "1.18.0",
+      "sha256": "89001f2de13b21fed42f733db0d5f759034b8b2483f4cb87b293e2e52f2fb9e5"
     },
     "micro-drama-sinematik": {
-      "version": "1.17.0",
-      "sha256": "e27eda20d45f4a62ec282b0adaee15b348c3e4648ed61318dda358a7f3cd229a"
+      "version": "1.18.0",
+      "sha256": "ce97635694c069c54b44541171454d0fc9ec1987de15473095c12747067f85ed"
     },
     "motion-control-referensi": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "75d03b402973c7616568e9265745d4a3a961c693bdd4adf28c00d1c6c80a3247"
     },
     "narasi-micro-drama": {
-      "version": "1.17.0",
-      "sha256": "777408c088e6c686ec0813fd770c20523da568e2cd8651c5c1b6c8920287e87d"
+      "version": "1.18.0",
+      "sha256": "94fb9572849088513f5b370f0e29efbe7b292ed5fc7692f754eda6d70f08fd2b"
     },
     "orkestrasi-worker-paralel": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "99b866ac39d89de159c293398d25c3a3ca4cbc2e22d61772a86fa81f0d568ffe"
     },
     "realisme-sinematik": {
-      "version": "1.17.0",
-      "sha256": "00ed7e4c46e0a82b9e7904447bf1a587c35f6081c80399556d422b975a9971a4"
+      "version": "1.18.0",
+      "sha256": "b285f9d1bcd18047efac397a8bf6506fdc87190f419957dcf75a5d9eeb8a55ad"
     },
     "reverse-engineering": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "3ecafa1b09567fdf3f4c2316c3b5ab076f5f07f37db5e40a60efd4310a599126"
     },
     "serial-pahlawan": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "dc86edb97643778da1bdded6cb5f4dd7606c96f9f93fa3e840689c910369bb80"
     },
     "standar-produksi-video": {
-      "version": "1.17.0",
-      "sha256": "5de4d91f89fc5ab8296377d97481dd621aec980683f91a870b255659b8e60662"
+      "version": "1.18.0",
+      "sha256": "228cabe96af80c145f72bf5e6f775aa9bd2005e83c5c2b68e77765901a7f6f5c"
     },
     "still-keyframe-storyboard": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "dd1193a1d83e8f554db0e8c457922a3af4617eb6de28696d281f2e1d73360039"
     },
     "superhero-sinematik": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "6aa718a5ca0fbefb2e808c7dea73cbf7a849483fe08dc0512981b090d0b6de8c"
     },
     "sutradara-film": {
-      "version": "1.17.0",
-      "sha256": "3b3c24e8cb23a10de7a98255db72da0ab83a4392cfb3cb19044bc55b984df427"
+      "version": "1.18.0",
+      "sha256": "55976c1018b8581caf956ea3f4774549449faae9ba73c1f9837dedd5d1ac8fbd"
     },
     "sutradara-lintas-genre": {
-      "version": "1.17.0",
-      "sha256": "d8c6d75ca32bd7cddcc6d2584f3944151eb16d222059d940e0aa481b434a16b8"
+      "version": "1.18.0",
+      "sha256": "faf9bc4efc0eb9af3bff779e97fc339d142dca33d9d079731890ff5e6eac2d02"
     },
     "tempo-gerak-aksi": {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "sha256": "89be86d6ca24baae202ab7a4bb2f97247bad1511de8e3d421c6e75cbbcba9716"
     },
     "tempur-sinematik": {
-      "version": "1.17.0",
-      "sha256": "2a99451c7831cc2adaa255d30d5521bdf9c77f52500a9410b4d98af7f9055945"
+      "version": "1.18.0",
+      "sha256": "49a90aab47975ee870f6b547dc79b6b15bacedb3d045f5cf72b63d0b204d5750"
     }
   }
 }

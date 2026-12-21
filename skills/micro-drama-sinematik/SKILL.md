@@ -1,6 +1,6 @@
 ---
 name: "micro-drama-sinematik"
-description: "Skill mandiri produksi micro-drama sinematik vertikal ±60 detik dialog-led nol narator: bible seri, penulisan naskah/dialog anti-tertukar, hook 2 detik, tangga klimaks, cliffhanger spesifik, prompting 10 label [0]–[9], format baku 6 klip × 10 detik (2 take × 30 detik Bagian 16 hanya pilihan eksplisit pemilik, pilot lolos 2026-12-17), kunci identitas, entrance cue berjangkar detik, dialog face-to-face, speaker lock, pilot klip risiko terbesar, sound design ducking, subtitle kalimat utuh, dan gerbang QC transkrip mentah + frame 1 fps + qc_video. Pakai untuk membuat, merevisi, atau menilai micro-drama/short drama/drama serial pendek AI. Bukan untuk serial PAHLAWAN (pakai serial-pahlawan). Jangan pakai untuk film edukasi narasi padat, iklan narator YouTuber, komedi hewan tanpa dialog, gerak sama persis dari driving video (pakai motion-control-referensi), atau bedah aplikasi/binary (pakai reverse-engineering)."
+description: "Skill mandiri produksi micro-drama sinematik vertikal ±60 detik dialog-led (mode dialog: contract/dialog-mode.md): bible seri, penulisan naskah/dialog anti-tertukar, hook 2 detik, tangga klimaks, cliffhanger spesifik, prompting 10 label [0]–[9], format baku 6 klip × 10 detik (2 take × 30 detik Bagian 16 hanya pilihan eksplisit pemilik, pilot lolos 2026-12-17), kunci identitas, entrance cue berjangkar detik, dialog face-to-face, speaker lock, pilot klip risiko terbesar, sound design ducking, subtitle kalimat utuh, dan gerbang QC transkrip mentah + frame 1 fps + qc_video. Pakai untuk membuat, merevisi, atau menilai micro-drama/short drama/drama serial pendek AI. Bukan untuk serial PAHLAWAN (pakai serial-pahlawan). Jangan pakai untuk film edukasi narasi padat, iklan narator YouTuber, komedi hewan tanpa dialog, gerak sama persis dari driving video (pakai motion-control-referensi), atau bedah aplikasi/binary (pakai reverse-engineering)."
 ---
 
 # MICRO-DRAMA SINEMATIK — Skill Mandiri
@@ -106,15 +106,19 @@ contoh berpresedensi terendah, bukan hukum micro-drama umum.
 - **Micro-drama sinematik (ruang lingkup skill ini):** episode
   umum non-Sang Pahlawan vertikal 9:16 ±60 detik (720×1280, 24 fps),
   SATU lokasi utama berdandan penuh, pemeran tetap berpakaian
-  terkunci, satu properti petunjuk berulang, dialog native
-  antar-tokoh sebagai penggerak cerita, dibuka di tengah konflik
+  terkunci, satu properti petunjuk berulang, dialog antar-tokoh
+  sebagai penggerak cerita (mode native|voiceover|hybrid menurut
+  contract/dialog-mode.md — fotorealistik default aman voiceover), dibuka di tengah konflik
   tanpa establishing shot, ditutup cliffhanger. Aturan zona/
   establishing serial Sang Pahlawan tidak berlaku di sini, dan
   sebaliknya.
-- **Dialog-led, nol narator:** cerita bergerak lewat ucapan dan
-  reaksi wajah. Narasi TTS hanya jembatan waktu yang benar-benar
-  perlu, maks 1 baris per episode, dan tidak pernah menceritakan
-  apa yang sudah terlihat di frame.
+- **Dialog-led:** cerita bergerak lewat ucapan dan reaksi wajah.
+  Mode dialog ditentukan
+  [contract/dialog-mode.md](../../contract/dialog-mode.md), bukan
+  diasumsikan native. Narator/TTS tempelan di atas dialog native
+  dilarang (suara ganda); TTS hanya klip terbukti kosong/salah kata
+  + exception pemilik di `audio_ledger`, dan tidak pernah
+  menceritakan apa yang sudah terlihat di frame.
 - **Hook:** gambar konflik/ancaman sudah terjadi pada frame
   pertama, pertanyaan terbaca ≤2 dtk; dialog hook (tuduhan/
   keputusan/pertanyaan yang mengubah hubungan) boleh menyusul
@@ -236,8 +240,10 @@ tidak diganti di tengah seri tanpa keputusan pemilik.
 
 ### 4.3 Narasi (hampir selalu nol)
 
-- Default: **nol narator**. Narasi yang menjelaskan gambar adalah
-  kegagalan v1 yang membunuh akting.
+- Default: **nol narator penjelas**. Narasi yang menjelaskan gambar
+  adalah kegagalan v1 yang membunuh akting. (Mode voiceover dari
+  contract/dialog-mode.md bukan narator penjelas: itu jalur dialog
+  tokoh di finishing, mulut dalam frame tertutup.)
 - Pengecualian tunggal: jembatan waktu/tempat yang tidak bisa
   dimainkan dialog, maks 1 baris per episode, ditulis sebagai
   baris tersendiri di naskah dan diukur durasinya sebelum mix.
@@ -519,10 +525,13 @@ bukan keadaan diam.
   kehadiran: tokoh di luar cue "does not exist in frame before
   X s; no third person, no silhouette, no reflection, no blurred
   shoulder in foreground".
-- **[9 AUDIO LOCK]** Dialog native persis baris terkunci klip ini (micro non-tempur: tepat dua baris; tempur/serial: 1–2 baris pendek),
-  bahasa Indonesia, suara tokoh konsisten umur/jenis; ambience
-  lokasi; tanpa narator, tanpa musik, tanpa subtitle di dalam
-  klip mentah (musik/subtitle lapisan editing).
+- **[9 AUDIO LOCK]** Jalur audio sesuai `dialogue_mode` dari
+  contract/dialog-mode.md dan `audio_ledger` klip ini: mode native =
+  dialog persis baris terkunci (micro non-tempur: tepat dua baris;
+  tempur/serial: 1–2 baris pendek), suara tokoh konsisten umur/jenis;
+  mode voiceover = tokoh mulut tertutup, dialog dipasang di
+  finishing. Satu klip satu jalur, tanpa suara ganda; ambience
+  lokasi; tanpa musik/subtitle di dalam klip mentah (lapisan editing).
 
 Bila tool generate membatasi panjang prompt, padatkan blok
 deskriptif tanpa mengubah dialog, kunci identitas, cue detik, dan
@@ -881,7 +890,8 @@ Aturan mengikat format ini:
    arsitektur baru); dua episode (Part 1+2) = 4 generate sah
    untuk arsitektur terverifikasi. Cadangan retake minimal 1
    per take kunci (`skills/standar-produksi-video/SKILL.md` Bagian 20.2).
-4. **Yang tidak berubah:** nol narator, hook konflik ≤2 detik
+4. **Yang tidak berubah:** nol narator penjelas (mode dialog per
+   contract/dialog-mode.md), hook konflik ≤2 detik
    (beat 1 Take A), tangga klimaks naik tiap beat, maks 2
    tokoh terlihat, entrance hanya beat 1 atau batas beat
    dengan larangan kehadiran sebelum cue, subtitle kalimat
