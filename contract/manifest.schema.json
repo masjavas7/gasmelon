@@ -467,6 +467,27 @@
      "items": {
       "type": "object"
      }
+    },
+    "hotnews_gate": {
+     "type": "boolean",
+     "description": "HOTNEWS v1.26: project.news_attention ditegakkan checker HOTNEWS; brief kedaluwarsa/berisiko merah memblokir generate."
+    },
+    "hotnews_stage": {
+     "type": "string",
+     "enum": [
+      "brief",
+      "preflight",
+      "posting"
+     ],
+     "description": "Stage checker HOTNEWS untuk manifest; baku preflight."
+    },
+    "hotnews_now": {
+     "type": "string",
+     "description": "Waktu penilaian ISO-8601 opsional untuk reproduksibilitas tes."
+    },
+    "news_attention": {
+     "type": "object",
+     "description": "Brief HOTNEWS lengkap: ledger klaim, skor, mode, lead magnet, visual_evidence, red team, monitoring."
     }
    }
   },

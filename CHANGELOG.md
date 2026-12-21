@@ -1,5 +1,67 @@
 # Changelog
 
+## 1.30.0 — 2026-12-21
+
+- Semua perbaikan peta HOTNEWS diterapkan: registri hak
+  berlisensi/berizin dengan kedaluwarsa ditegakkan checker,
+  diff koreksi publik, detektor kontradiksi pada papan
+  puzzle, log dan laporan kalibrasi, antrean tinjauan hukum
+  untuk risiko kuning yang menyebut pihak nyata, dan paket
+  lead magnet otomatis dari brief yang lolos checker.
+
+## 1.29.0 — 2026-12-21
+
+- Audit konsistensi HOTNEWS: ID duplikat ditolak, klaim inti
+  wajib source_url, urutan waktu mustahil ditolak, skor bukti
+  tinggi wajib topangan S4 atau dua grup independen, hash
+  aset bukti wajib SHA-256 penuh.
+- Intake aset `tools/hotnews_intake.py` dan graf sumber pada
+  papan puzzle. Batas terbuka dicatat jujur di skill Bagian 16.
+
+## 1.28.0 — 2026-12-21
+
+- Mode D Docuvlog dari studi referensi video Ferry Irwandi
+  tentang post-truth dan hyperreality: kemasan tiga lapis,
+  hook pengakuan personal, konsep dulu contoh menanjak,
+  refrain aturan, anekdot berlabel, dan penutup perilaku,
+  diperbaiki dengan sumber di layar, disclaimer di depan,
+  pemisahan tragedi dari contoh ringan, bab, dan takarir
+  yang dapat dipilih. Checker menegakkan `docuvlog_pattern`.
+
+## 1.27.0 — 2026-12-21
+
+- Mode D Live: influencer membuka papan puzzle di depan
+  penonton dengan tata layar berlabel status, rundown
+  30-60 menit, peran host-moderator-penjaga fakta, jeda
+  siaran minimal 30 detik, larangan bukti kejutan, hak jawab,
+  kill switch live, koreksi di udara, dan aturan klip turunan
+  berlabel utuh. Checker menegakkan `live_session`.
+
+## 1.26.0 — 2026-12-21
+
+- HOTNEWS terintegrasi ke manifest: `project.hotnews_gate`
+  dan `project.news_attention` ditegakkan checker manifest
+  pada stage preflight, sehingga brief kedaluwarsa atau
+  berisiko merah memblokir generate.
+- Generator papan puzzle `tools/hotnews_puzzle.py`: matriks
+  klaim-aset, garis waktu, kontradiksi, lubang puzzle,
+  kesiapan lead magnet, dan tindakan berikutnya.
+- Peta perbaikan berikutnya dicatat di skill: intake aset,
+  graf sumber, detektor kontradiksi, registri hak, diff
+  koreksi, dasbor kalibrasi, antrean hukum, paket lead magnet.
+
+## 1.25.0 — 2026-12-21
+
+- HOTNEWS investigasi visual: papan puzzle peristiwa-waktu-
+  tempat-manusia, rantai penguasaan aset foto/video/dokumen,
+  verifikasi asal-konteks-tempat-waktu-isi-manipulasi-penguat
+  independen, bahasa visual dinding bukti dan belah layar
+  klaim lawan bukti, serta gerbang hak cipta dan privasi.
+- Checker menegakkan `visual_evidence`: aset belum
+  terverifikasi tidak tampil sebagai bukti, hak belum jelas
+  tidak disisipkan, rekreasi AI wajib berlabel, aset bukti
+  wajib hash arsip asli.
+
 ## 1.24.0 — 2026-12-21
 
 - Protokol HOTNEWS diperketat: mesin keadaan brief tanpa lompat

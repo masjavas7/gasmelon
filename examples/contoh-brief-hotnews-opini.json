@@ -14,7 +14,8 @@
         "status": "resmi_dugaan",
         "claim_id": "C1",
         "evidence_tier": "S3",
-        "independent_source_group": "grup-sumber-1"
+        "independent_source_group": "grup-sumber-1",
+        "source_url": "https://example.org/pernyataan-resmi-contoh"
       },
       {
         "changes_if": "Bantahan ditarik atau dibuktikan keliru oleh dokumen primer",
@@ -100,6 +101,54 @@
     ],
     "monitoring_owner": "distributor-1",
     "correction_sla_hours": 24,
-    "brief_id": "HN-CONTOH-OPINI-001"
+    "brief_id": "HN-CONTOH-OPINI-001",
+    "visual_evidence": [
+      {
+        "asset_id": "V1",
+        "type": "dokumen",
+        "claim_ids": [
+          "C1"
+        ],
+        "source": "Pernyataan resmi institusi contoh",
+        "source_url": "https://example.org/pernyataan-resmi-contoh",
+        "captured_at": "2026-12-20T15:00:00+07:00",
+        "first_seen_at": "2026-12-20T15:05:00+07:00",
+        "provenance": "Dokumen contoh generik untuk menunjukkan bentuk field, bukan bukti peristiwa nyata",
+        "sha256": "contoh-sidik-arsip-dokumen-generik",
+        "verification_status": "sebagian",
+        "geolocation": "tidak relevan untuk dokumen contoh",
+        "chronolocation": "cap waktu dokumen contoh",
+        "rights_status": "izin_pemilik",
+        "privacy_redaction": "tidak ada wajah, pelat, atau alamat pada dokumen contoh",
+        "used_in_film_as": "pertanyaan",
+        "license_name": "izin contoh generik",
+        "rights_territory": "global",
+        "rights_expires_at": "2027-12-31T23:59:59+07:00"
+      }
+    ],
+    "format": "live",
+    "live_session": {
+      "host": "kreator-contoh",
+      "moderator": "moderator-1",
+      "fact_keeper": "verifier-1",
+      "delay_seconds": 30,
+      "screen_layout": "Host di jendela kecil, papan puzzle empat lajur di layar utama, label status dan sumber di bawah tiap potongan",
+      "reveal_sequence": "Papan kosong, potongan terverifikasi, dugaan lawan bantahan, lubang puzzle, opini host berlabel",
+      "comment_moderation": "Moderator memilih pertanyaan tersaring; klaim baru dari komentar tidak dibacakan sebagai fakta",
+      "kill_switch": "Jeda ke layar penahan bila muncul data pribadi, ancaman, materi grafis, atau klaim material keliru",
+      "correction_on_air": "Penjaga fakta menyela dengan kartu koreksi, host membacakan, papan dan caption diperbarui",
+      "clip_plan": "Klip hanya dari segmen berlabel status utuh, opini tidak dipotong dari dugaan dan bantahan"
+    },
+    "docuvlog_pattern": {
+      "refrain": "Periksa tiga kali: diri sendiri, orang lain, masyarakat",
+      "concept_first": true,
+      "escalating_examples": true,
+      "anecdote_labeled": true,
+      "disclaimer_upfront": true,
+      "sources_on_screen": true,
+      "chapters": true,
+      "selectable_captions": true
+    },
+    "names_real_parties": false
   }
 }

@@ -18,6 +18,7 @@ manusia dari sumber primer.
 """
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -56,6 +57,11 @@ def parse_time(value):
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed
+
+
+def assets_present(brief):
+    assets = brief.get("visual_evidence")
+    return isinstance(assets, list) and bool(assets)
 
 
 def is_text(value):
@@ -292,6 +298,89 @@ def check_brief(brief, stage="brief", now=None):
                     errors.append(f"allegory_distance_checklist.{field} "
                                   "wajib true")
 
+
+    # --- audit konsistensi v1.29 ---
+    seen_claim_ids = [c.get("claim_id") for c in claims
+                      if isinstance(c, dict) and c.get("claim_id")]
+    if len(seen_claim_ids) != len(set(seen_claim_ids)):
+        errors.append("claim_id duplikat di ledger")
+    for index, claim in enumerate(claims, start=1):
+        if not isinstance(claim, dict):
+            continue
+        if claim.get("core_claim") is True:
+            url = claim.get("source_url")
+            if not is_text(url) or not url.startswith(
+                    ("https://", "http://")):
+                errors.append(f"claims[{index}]: klaim inti wajib "
+                              "source_url http(s) yang dapat diaudit")
+        source_at = parse_time(claim.get("source_at"))
+        if source_at and checked_at and source_at > checked_at:
+            errors.append(f"claims[{index}]: source_at sesudah "
+                          "checked_at, urutan waktu mustahil")
+    bukti_score = scores.get("bukti")
+    strong_groups = {c.get("independent_source_group") for c in claims
+                     if isinstance(c, dict)
+                     and c.get("evidence_tier") in ("S3", "S4")
+                     and c.get("independent_source_group")}
+    has_s4 = any(isinstance(c, dict)
+                 and c.get("evidence_tier") == "S4" for c in claims)
+    if isinstance(bukti_score, int) and bukti_score >= 4 and \
+            not has_s4 and len(strong_groups) < 2:
+        errors.append("skor bukti >=4 wajib klaim S4 atau dua grup "
+                      "independen S3/S4")
+    if bukti_score == 5 and not has_proven:
+        errors.append("skor bukti 5 wajib klaim terbukti S4")
+    assets_list = brief.get("visual_evidence") or []
+    if isinstance(assets_list, list):
+        seen_asset_ids = [a.get("asset_id") for a in assets_list
+                          if isinstance(a, dict) and a.get("asset_id")]
+        if len(seen_asset_ids) != len(set(seen_asset_ids)):
+            errors.append("asset_id duplikat di visual_evidence")
+        for index, asset in enumerate(assets_list, start=1):
+            if not isinstance(asset, dict):
+                continue
+            captured = parse_time(asset.get("captured_at"))
+            first_seen = parse_time(asset.get("first_seen_at"))
+            if captured and first_seen and captured > first_seen:
+                errors.append(f"visual_evidence[{index}]: captured_at "
+                              "sesudah first_seen_at")
+            digest = asset.get("sha256")
+            if asset.get("used_in_film_as") == "bukti" and \
+                    not (is_text(digest)
+                         and re.fullmatch(r"[0-9a-f]{64}", digest)):
+                errors.append(f"visual_evidence[{index}]: sha256 aset "
+                              "bukti wajib 64 heksadesimal")
+
+
+    # --- registri hak dan antrean hukum v1.30 ---
+    for index, asset in enumerate(assets_list, start=1) \
+            if isinstance(assets_list, list) else []:
+        if not isinstance(asset, dict):
+            continue
+        if asset.get("used_in_film_as") in ("bukti", "konteks"):
+            if asset.get("rights_status") in ("berlisensi",
+                                              "izin_pemilik"):
+                for field in ("license_name", "rights_territory",
+                              "rights_expires_at"):
+                    if not is_text(asset.get(field)):
+                        errors.append(
+                            f"visual_evidence[{index}].{field} wajib "
+                            "pada registri hak")
+                expires = parse_time(asset.get("rights_expires_at"))
+                if expires and moment > expires:
+                    errors.append(
+                        f"visual_evidence[{index}]: izin hak "
+                        "kedaluwarsa, aset turun dari sisipan")
+    if isinstance(risk, int) and risk >= 4 and \
+            brief.get("names_real_parties") is True and \
+            stage in ("preflight", "posting"):
+        legal = brief.get("legal_review")
+        if not isinstance(legal, dict) or \
+                legal.get("status") != "approved" or \
+                not is_text(legal.get("reviewer")):
+            errors.append("risiko kuning menyebut pihak nyata wajib "
+                          "legal_review approved berpeninjau")
+
     lead = brief.get("lead_magnet")
     if isinstance(lead, dict) and lead.get("enabled") is True:
         for field in ("offer", "audience_segment", "cta",
@@ -310,6 +399,88 @@ def check_brief(brief, stage="brief", now=None):
                           "dan diminimalkan")
     elif lead is not None and not isinstance(lead, dict):
         errors.append("lead_magnet harus objek")
+
+
+    assets = brief.get("visual_evidence")
+    if assets is not None:
+        if not isinstance(assets, list):
+            errors.append("visual_evidence harus daftar")
+            assets = []
+        claim_ids = {c.get("claim_id") for c in claims
+                     if isinstance(c, dict)}
+        for index, asset in enumerate(assets, start=1):
+            label = f"visual_evidence[{index}]"
+            if not isinstance(asset, dict):
+                errors.append(f"{label} harus objek")
+                continue
+            for field in ("asset_id", "type", "source", "provenance",
+                          "verification_status", "rights_status",
+                          "privacy_redaction", "used_in_film_as"):
+                if not is_text(asset.get(field)):
+                    errors.append(f"{label}.{field} wajib tidak kosong")
+            linked = asset.get("claim_ids")
+            if not isinstance(linked, list) or not linked:
+                errors.append(f"{label}.claim_ids wajib daftar tidak kosong")
+            elif claim_ids and not set(linked) <= claim_ids:
+                errors.append(f"{label}.claim_ids merujuk klaim tak dikenal")
+            status = asset.get("verification_status")
+            if status not in ("terverifikasi", "sebagian",
+                              "belum_terverifikasi", "terbantah"):
+                errors.append(f"{label}.verification_status tidak dikenal")
+            used = asset.get("used_in_film_as")
+            if used == "bukti" and status != "terverifikasi":
+                errors.append(f"{label}: hanya aset terverifikasi yang "
+                              "boleh tampil sebagai bukti")
+            if used in ("bukti", "konteks") and \
+                    asset.get("rights_status") == "belum_jelas":
+                errors.append(f"{label}: hak belum jelas tidak boleh "
+                              "disisipkan sebagai gambar asli")
+            if asset.get("type") == "rekreasi_ai" and \
+                    used != "rekreasi_berlabel":
+                errors.append(f"{label}: rekreasi AI wajib "
+                              "used_in_film_as=rekreasi_berlabel")
+            if used == "bukti" and not is_text(asset.get("sha256")):
+                errors.append(f"{label}: aset bukti wajib sha256 arsip asli")
+
+
+    if brief.get("format") == "live":
+        if mode != "opini_influencer":
+            errors.append("format live hanya untuk mode opini_influencer")
+        live = brief.get("live_session")
+        if not isinstance(live, dict):
+            errors.append("format live wajib live_session")
+        else:
+            for field in ("host", "moderator", "fact_keeper",
+                          "screen_layout", "reveal_sequence",
+                          "comment_moderation", "kill_switch",
+                          "correction_on_air", "clip_plan"):
+                if not is_text(live.get(field)):
+                    errors.append(f"live_session.{field} wajib tidak kosong")
+            delay = live.get("delay_seconds")
+            if not isinstance(delay, (int, float)) or \
+                    isinstance(delay, bool) or delay < 30:
+                errors.append("live_session.delay_seconds wajib minimal 30")
+            if isinstance(risk, int) and risk >= 4 and \
+                    live.get("host") == live.get("fact_keeper"):
+                errors.append("live risiko kuning: host dan penjaga fakta "
+                              "wajib berbeda")
+        if not assets_present(brief):
+            warnings.append("live tanpa visual_evidence: papan puzzle kosong")
+
+
+    docu = brief.get("docuvlog_pattern")
+    if docu is not None:
+        if not isinstance(docu, dict):
+            errors.append("docuvlog_pattern harus objek")
+        else:
+            if not is_text(docu.get("refrain")):
+                errors.append("docuvlog_pattern.refrain wajib tidak kosong")
+            for field in ("concept_first", "escalating_examples",
+                          "anecdote_labeled", "disclaimer_upfront",
+                          "sources_on_screen", "chapters",
+                          "selectable_captions"):
+                if docu.get(field) is not True:
+                    errors.append(f"docuvlog_pattern.{field} wajib true")
 
     red_team = brief.get("red_team")
     if not isinstance(red_team, dict):

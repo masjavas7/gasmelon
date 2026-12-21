@@ -25,7 +25,8 @@
         "status": "resmi_dugaan",
         "claim_id": "C1",
         "evidence_tier": "S3",
-        "independent_source_group": "grup-sumber-1"
+        "independent_source_group": "grup-sumber-1",
+        "source_url": "https://example.org/pernyataan-resmi-contoh"
       },
       {
         "changes_if": "Bantahan ditarik atau dibuktikan keliru oleh dokumen primer",
@@ -110,6 +111,31 @@
       "place_changed": true,
       "fiction_motive_not_real_motive": true,
       "ending_answers_theme": true
-    }
+    },
+    "visual_evidence": [
+      {
+        "asset_id": "V1",
+        "type": "dokumen",
+        "claim_ids": [
+          "C1"
+        ],
+        "source": "Pernyataan resmi institusi contoh",
+        "source_url": "https://example.org/pernyataan-resmi-contoh",
+        "captured_at": "2026-12-20T15:00:00+07:00",
+        "first_seen_at": "2026-12-20T15:05:00+07:00",
+        "provenance": "Dokumen contoh generik untuk menunjukkan bentuk field, bukan bukti peristiwa nyata",
+        "sha256": "contoh-sidik-arsip-dokumen-generik",
+        "verification_status": "sebagian",
+        "geolocation": "tidak relevan untuk dokumen contoh",
+        "chronolocation": "cap waktu dokumen contoh",
+        "rights_status": "izin_pemilik",
+        "privacy_redaction": "tidak ada wajah, pelat, atau alamat pada dokumen contoh",
+        "used_in_film_as": "pertanyaan",
+        "license_name": "izin contoh generik",
+        "rights_territory": "global",
+        "rights_expires_at": "2027-12-31T23:59:59+07:00"
+      }
+    ],
+    "names_real_parties": false
   }
 }

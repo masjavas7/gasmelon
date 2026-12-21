@@ -4516,6 +4516,29 @@ def check_manifest(manifest, manifest_path=None, stage="plan"):
                     "rencanakan turunan konten dan pengukuran "
                     "sebelum rilis")
 
+
+    # --- Gerbang HOTNEWS (v1.26): brief berita viral di dalam
+    # manifest menegakkan checker HOTNEWS yang sama; brief
+    # kedaluwarsa atau berisiko merah memblokir generate.
+    if project.get("hotnews_gate"):
+        news = project.get("news_attention")
+        if not isinstance(news, dict):
+            err("hotnews_gate: project.news_attention wajib objek brief")
+        else:
+            try:
+                from check_hotnews import check_brief, parse_time
+            except ImportError:  # dipanggil sebagai modul paket
+                from tools.check_hotnews import check_brief, parse_time
+            stage = project.get("hotnews_stage") or "preflight"
+            now = parse_time(project.get("hotnews_now")) \
+                if project.get("hotnews_now") else None
+            hn_errors, hn_warnings = check_brief(
+                news, stage=stage, now=now)
+            for message in hn_errors:
+                err(f"hotnews_gate: {message}")
+            for message in hn_warnings:
+                warnings.append(f"hotnews_gate: {message}")
+
     # --- Gerbang bible + kejelasan cerita (evaluasi episode blockbuster,
     # 2026-12-20): master bible & character sheet sebelum naskah,
     # aturan dunia + keadilan antagonis dibawa dialog awal, ledger

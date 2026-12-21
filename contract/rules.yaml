@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.24.0"
+version: "1.30.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -408,3 +408,34 @@ attention_news:
   allegory_distance_checklist_required: true
   lead_magnet_asset_ready_required: true
   correction_sla_hours_max: 24
+  visual_evidence_board: [peristiwa, waktu, tempat, manusia]
+  visual_asset_statuses: [terverifikasi, sebagian,
+                          belum_terverifikasi, terbantah]
+  unverified_asset_as_evidence: error
+  unclear_rights_asset_insert: error
+  ai_recreation_label_required: true
+  evidence_asset_hash_required: true
+  manifest_gate: project.hotnews_gate
+  manifest_brief_field: project.news_attention
+  manifest_default_stage: preflight
+  puzzle_tool: tools/hotnews_puzzle.py
+  live_format_mode: opini_influencer
+  live_min_delay_seconds: 30
+  live_roles: [host, moderator, fact_keeper]
+  live_surprise_evidence: error
+  live_status_labels_required: true
+  docuvlog_concept_first: true
+  docuvlog_disclaimer_upfront: true
+  docuvlog_sources_on_screen: true
+  docuvlog_anecdote_labeled: true
+  intake_tool: tools/hotnews_intake.py
+  duplicate_claim_or_asset_id: error
+  core_claim_source_url_required: true
+  impossible_time_order: error
+  high_evidence_score_requires_strong_sources: true
+  rights_registry_required_for_inserted_assets: true
+  expired_rights_insert: error
+  legal_review_yellow_named_parties: approved_required
+  diff_tool: tools/hotnews_diff.py
+  calibration_tool: tools/hotnews_calibration.py
+  lead_magnet_package_tool: tools/hotnews_leadmagnet.py

@@ -465,6 +465,181 @@ Templat opini yang dapat dipakai ulang:
    kabar yang dipercepat, lalu kembali ke ledger; metafora
    tidak menggantikan fakta.
 
+
+#### Mode D Live — influencer membuka puzzle di depan penonton
+
+Format live Mode D adalah siaran langsung tempat kreator
+menjelaskan bukti, dugaan, bantahan, dan opininya sambil
+menampilkan papan puzzle Bagian 14. Penonton melihat potongan
+disusun, bukan hanya mendengar kesimpulan. Format ini adalah
+lead magnet terkuat HOTNEWS karena kepercayaan dibangun di
+depan mata: yang belum diketahui tetap terlihat kosong.
+
+Tata layar baku:
+
+- **Host** di sisi kiri atau jendela kecil yang tidak menutupi
+  bukti; wajah host tidak pernah menimpa dokumen atau foto.
+- **Papan puzzle** di sisi utama: empat lajur peristiwa,
+  waktu, tempat, manusia, dengan lubang berlabel belum
+  diketahui.
+- **Label status permanen** di bawah setiap potongan:
+  TERBUKTI, DUGAAN RESMI, BANTAHAN, DILAPORKAN, BELUM
+  TERVERIFIKASI, atau OPINI. Warna membantu, kata yang
+  menentukan; penonton buta warna tetap dapat membaca status.
+- **Sumber dan tanggal** tampil bersama potongan, bukan hanya
+  disebut lisan.
+- **Komentar** tidak ditampilkan mentah ke layar; moderator
+  memilih pertanyaan yang sudah disaring.
+
+Rundown live 30-60 menit:
+
+| Segmen | Isi | Aturan |
+|---|---|---|
+| Pembuka 0-3 mnt | Sikap, label opini, disclosure, aturan main | Sebut apa yang tidak akan disimpulkan malam ini |
+| Peta isu 3-8 mnt | Papan kosong dan pertanyaan publik | Lubang puzzle ditunjukkan sejak awal |
+| Bukti 8-20 mnt | Potongan terverifikasi dibuka satu per satu | Setiap potongan: asal, waktu, tempat, batasnya |
+| Dugaan dan bantahan 20-32 mnt | Klaim dugaan resmi lawan bantahan material | Kedua sisi tampil berdampingan, status tertulis |
+| Lubang dan pertanyaan 32-42 mnt | Tiga pertanyaan kritis dan dokumen yang dapat menjawabnya | Penonton diajak meminta dokumen, bukan memvonis |
+| Opini host 42-50 mnt | Sikap pribadi dan syarat berubah pikiran | Label OPINI menyala selama segmen ini |
+| Tanya jawab tersaring 50-58 mnt | Pertanyaan moderator dari komentar | Klaim baru dari komentar tidak dibacakan sebagai fakta |
+| Penutup dan CTA 58-60 mnt | Ringkasan status, koreksi bila ada, satu CTA lead magnet | CTA sesudah nilai diberikan, bukan sebelum bukti |
+
+Peran live wajib terpisah pada risiko kuning: host, moderator
+komentar, dan penjaga fakta yang memantau ledger serta kabar
+baru selama siaran. Penjaga fakta berhak menyela dengan kartu
+koreksi; host membacakannya apa adanya sebelum lanjut.
+
+Pengaman live:
+
+- **Jeda siaran** minimal 30 detik bila platform mendukung,
+  agar moderator dapat menahan data pribadi, ancaman, atau
+  tuduhan baru yang masuk lewat komentar dan tamu.
+- **Tidak ada bukti kejutan.** Potongan yang belum melewati
+  ledger dan checker tidak dibuka di tengah live demi efek
+  dramatis. Kabar yang masuk saat live dicatat sebagai belum
+  terverifikasi sampai penjaga fakta memeriksanya.
+- **Tamu dan hak jawab.** Pihak yang dikritik diundang;
+  ketiadaan mereka disebut netral, bukan dijadikan bukti
+  bersalah. Tamu tidak boleh membuka data pribadi pihak lain.
+- **Kill switch live.** Siaran dihentikan atau dialihkan ke
+  layar jeda bila muncul alamat, identitas korban, ancaman,
+  materi grafis, atau klaim material yang ternyata keliru.
+- **Koreksi di udara.** Kesalahan host dikoreksi pada segmen
+  yang sama, dicatat di papan, dan diulang di penutup serta
+  caption rekaman.
+- **Klip sesudah live** hanya memotong segmen dengan label
+  status utuh. Klip opini tanpa segmen dugaan dan bantahan
+  yang mendahuluinya dilarang bila potongannya mengubah arti.
+
+Field brief format live:
+
+```yaml
+format: "live"
+live_session:
+  host: "nama atau persona host"
+  moderator: "penyaring komentar"
+  fact_keeper: "penjaga fakta selama siaran"
+  delay_seconds: 30
+  screen_layout: "host, papan puzzle, label status, sumber"
+  reveal_sequence: "urutan potongan dibuka"
+  comment_moderation: "cara pertanyaan dipilih dan disaring"
+  kill_switch: "pemicu jeda atau berhenti"
+  correction_on_air: "cara koreksi dibacakan dan dicatat"
+  clip_plan: "klip turunan dengan label status utuh"
+```
+
+Checker menegakkan field ini bila `format=live`, termasuk
+jeda minimal dan pemisahan host dari penjaga fakta pada
+risiko kuning. Live tanpa moderator dan penjaga fakta pada
+isu berisiko kuning adalah opini tanpa rem.
+
+
+#### Mode D Docuvlog — pola referensi yang diadaptasi, bukan ditiru
+
+Studi referensi 2026-12-21 atas video docuvlog Ferry Irwandi
+"Tragedi Papua, Mayor Fuad dan Kengerian Media Sosial"
+(15:12, diunggah 2026-12-07) memberi pola format yang kuat
+untuk Mode D. Yang diambil adalah mekaniknya, bukan isi,
+kata-kata, persona, atau set-nya.
+
+Mekanik yang layak diambil:
+
+- **Kemasan tiga lapis.** Judul menumpuk peristiwa, nama
+  fenomena dalam tanda kutip, dan kata emosi; thumbnail
+  mengubah tesis menjadi perintah tiga kata. Celah rasa ingin
+  tahu lahir dari pertanyaan bagaimana ketiganya berhubungan.
+- **Hook pengakuan personal.** Pembuka reflektif dengan
+  penjelasan yang ditahan, bukan langsung vonis atau ringkasan
+  berita. Nama konsep baru disebut sesudah penonton terikat.
+- **Konsep dulu, contoh menanjak.** Dua konsep diberi nama dan
+  didefinisikan bahasa sederhana, lalu contoh bergerak dari
+  taruhan rendah ke pengalaman personal, sampai kasus paling
+  berat di seperlima akhir. Judul dibayar di akhir, bukan
+  dihabiskan di awal.
+- **Refrain aturan.** Satu aturan perilaku pendek diulang
+  sebagai jangkar struktur dan thumbnail, sehingga penonton
+  pulang membawa alat, bukan hanya emosi.
+- **Anekdot sebagai jembatan.** Pengalaman personal membuat
+  konsep abstrak terasa hidup sebelum kasus sensitif dibuka.
+- **Penutup perilaku.** Ajakan akhirnya mengubah cara
+  penonton bertindak, bukan sekadar meminta mengikuti kanal.
+
+Perbaikan wajib HOTNEWS atas pola referensi itu:
+
+- **Sumber tampil di layar.** Referensi bertumpu pada
+  pembicara tunggal tanpa sisipan dokumen, foto, atau daftar
+  sumber yang terlihat. Mode D HOTNEWS menampilkan papan
+  puzzle, label status, sumber, dan tanggal pada setiap
+  angka dan klaim material.
+- **Disclaimer di depan.** Label opini, batas keahlian, dan
+  disclosure disebut pada pembuka, bukan menjelang akhir
+  sesudah sebagian besar klaim disampaikan.
+- **Anekdot dilabeli anekdot.** Pengalaman personal adalah
+  ilustrasi, bukan bukti peristiwa lain. Transisi dari
+  anekdot ke kesimpulan umum wajib menyebut batasnya.
+- **Tragedi tidak jadi umpan meme.** Contoh ringan dan materi
+  korban dipisah segmen dan nada; judul serta thumbnail tidak
+  memakai korban sebagai celah rasa ingin tahu.
+- **Tidak ada seruan hukuman dari kursi host.** Host boleh
+  menuntut proses yang transparan dan melaporkan proses
+  resmi; vonis dan tuntutan penindakan terhadap kategori
+  orang tertentu bukan payoff opini.
+- **Bab dan takarir yang dapat dipilih.** Chapter per segmen
+  dan trek takarir terpisah wajib, agar klaim dapat ditemukan
+  dan diperiksa ulang; takarir terbakar saja tidak cukup.
+- **Grafik kerangka tampil.** Aturan refrain dan tiga
+  pertanyaan kritis digambar di layar saat disebut, bukan
+  hanya diucapkan.
+
+Rundown docuvlog Mode D 12-18 menit:
+
+| Segmen | Isi |
+|---|---|
+| Hook personal | Pengakuan, label opini, penjelasan ditahan |
+| Konsep | Dua konsep dinamai dan didefinisikan sederhana |
+| Sikap | Kerendahan hati pada kompleksitas, anti biner |
+| Contoh ringan | Fenomena taruhan rendah membuktikan konsep |
+| Refrain | Aturan perilaku tiga langkah, tampil sebagai grafik |
+| Anekdot berlabel | Pengalaman personal dan batas buktinya |
+| Puzzle kasus | Bukti, dugaan, bantahan, lubang di papan |
+| Opini dan penutup | Sikap, syarat berubah pikiran, satu CTA |
+
+Field brief pola docuvlog:
+
+```yaml
+docuvlog_pattern:
+  refrain: "aturan perilaku pendek yang diulang"
+  concept_first: true
+  escalating_examples: true
+  anecdote_labeled: true
+  disclaimer_upfront: true
+  sources_on_screen: true
+  chapters: true
+  selectable_captions: true
+```
+
+Checker menegakkan field ini bila `docuvlog_pattern` ada.
+
 ## 6. Friction etis untuk isu kekuasaan dan kasus publik
 
 Friction yang sah lahir dari trade-off nyata, bukan dari
@@ -849,3 +1024,249 @@ Bagian ini mengikat semua mode, termasuk lead magnet.
 Pengetatan ini sengaja membuat HOTNEWS lebih lambat di awal
 dan lebih cepat dipercaya sesudahnya. Kecepatan yang dibeli
 dengan melewati gerbang adalah utang koreksi.
+
+## 14. Investigasi visual: menyusun puzzle gambar, foto, dan video
+
+Film investigasi HOTNEWS tidak menempel foto viral ke cerita.
+Ia menyusun puzzle: setiap potongan gambar adalah klaim yang
+harus membuktikan asal, waktu, tempat, dan hak pakainya
+sebelum boleh tampil sebagai bahan film.
+
+### 14.1 Papan puzzle
+
+Satu isu punya satu papan dengan empat lajur:
+
+| Lajur | Isi | Pertanyaan penentu |
+|---|---|---|
+| Peristiwa | Foto, video, dokumen, tangkapan layar | Apa yang benar-benar terlihat, bukan ditafsirkan? |
+| Waktu | Jam dinding, bayangan, jadwal, cap waktu, urutan unggahan | Kapan potongan ini dibuat dan diunggah pertama kali? |
+| Tempat | Landmark, papan nama, vegetasi, arah cahaya, peta | Di mana kamera berdiri dan ke mana menghadap? |
+| Manusia | Pernyataan, bantahan, saksi, institusi | Siapa mengatakan apa, dan siapa belum ditanya? |
+
+Potongan yang belum menemukan lajur dan pasangannya tetap
+berstatus belum terverifikasi, berapa pun viralnya. Puzzle
+yang jujur memperlihatkan lubangnya: potongan hilang digambar
+sebagai ruang kosong berlabel belum diketahui, bukan diisi
+gambar AI yang berpura-pura menjadi bukti.
+
+### 14.2 Rantai penguasaan aset
+
+Setiap aset visual dicatat sebelum diedit:
+
+```yaml
+visual_evidence:
+  - asset_id: "V1"
+    type: "foto|video|dokumen|tangkapan_layar|peta|rekreasi_ai"
+    claim_ids: ["C1"]
+    source: "pengunggah atau penerbit pertama yang diketahui"
+    source_url: "tautan asal"
+    captured_at: "waktu perekaman bila diketahui"
+    first_seen_at: "waktu pertama ditemukan"
+    provenance: "rantai dari perekam sampai aset yang dipegang"
+    sha256: "sidik berkas asli yang diarsipkan"
+    verification_status: "terverifikasi|sebagian|belum_terverifikasi|terbantah"
+    geolocation: "hasil dan tingkat keyakinan"
+    chronolocation: "hasil dan tingkat keyakinan"
+    rights_status: "milik_sendiri|berlisensi|izin_pemilik|domain_publik|belum_jelas"
+    privacy_redaction: "wajah, pelat, alamat, dan data yang disamarkan"
+    used_in_film_as: "bukti|konteks|pertanyaan|rekreasi_berlabel|tidak_dipakai"
+```
+
+Berkas asli diarsipkan tidak diubah; semua potong, zoom,
+anotasi, dan penyamaran dikerjakan pada salinan. Hash dicatat
+agar perubahan sesudah pengarsipan dapat dibuktikan. Metadata
+EXIF dan cap waktu platform adalah petunjuk, bukan vonis,
+karena keduanya dapat hilang atau diubah.
+
+### 14.3 Verifikasi potongan
+
+Urutan periksa untuk foto dan video:
+
+1. **Asal.** Cari unggahan paling awal, bukan yang paling
+   viral. Pencarian gambar terbalik dan pencarian bingkai
+   kunci video dipakai untuk menemukan kemunculan sebelumnya.
+2. **Konteks lama.** Periksa apakah gambar berasal dari
+   peristiwa, kota, atau tahun lain yang ditempel ke isu baru.
+3. **Tempat.** Cocokkan landmark, papan nama, bentuk jalan,
+   vegetasi, dan arah bayangan dengan peta dan citra jalan
+   yang sah diakses publik. Hasilnya tingkat keyakinan,
+   bukan kepastian yang dikarang.
+4. **Waktu.** Cocokkan cahaya, cuaca, jadwal, jam yang
+   terlihat, dan urutan unggahan. Selisih zona waktu dicatat.
+5. **Isi.** Pisahkan yang terlihat dari tafsir: kendaraan
+   terlihat berhenti adalah pengamatan; alasan berhenti
+   adalah klaim yang butuh sumber lain.
+6. **Manipulasi.** Periksa potongan yang hilang, sambungan
+   audio, bingkai yang melompat, dan tanda media sintetis.
+   Alat deteksi AI adalah petunjuk lemah dan tidak pernah
+   menjadi satu-satunya dasar vonis palsu atau asli.
+7. **Penguat independen.** Potongan kunci wajib didukung
+   sumber dari grup independen lain: dokumen, pernyataan
+   bernama, atau sudut kamera berbeda yang tidak menyalin
+   unggahan yang sama.
+
+Status aset mengikuti hasil terlemah yang material: foto asli
+dengan tempat benar tetapi waktu salah adalah sebagian,
+bukan terverifikasi.
+
+### 14.4 Dari puzzle ke film investigasi
+
+Sisipan visual dalam film mengikuti status asetnya:
+
+| Status aset | Cara tampil yang sah |
+|---|---|
+| Terverifikasi dan hak jelas | Ditampilkan dengan kredit sumber, tanggal, dan konteks |
+| Sebagian | Ditampilkan sebagai pertanyaan: bagian yang diketahui dan yang belum dipisah di layar |
+| Belum terverifikasi | Tidak tampil sebagai bukti; boleh disebut beredar tanpa menampilkan tuduhannya |
+| Terbantah | Hanya tampil dalam segmen membongkar hoaks, berlabel jelas |
+| Rekreasi AI | Berlabel rekreasi di layar, tidak meniru dokumen, seragam, atau wajah nyata |
+
+Bahasa visual film investigasi HOTNEWS:
+
+- **Dinding bukti:** potongan terverifikasi disusun dengan
+  benang hubungan antar-klaim; lubang puzzle tetap kosong.
+- **Belah layar klaim lawan bukti:** pernyataan di satu sisi,
+  potongan yang menguji pernyataan itu di sisi lain, status
+  klaim tertulis di bawahnya.
+- **Garis waktu:** potongan masuk berurutan waktu perekaman,
+  bukan urutan viralnya; jeda yang belum diketahui ditandai.
+- **Peta pertanyaan:** titik tempat yang terverifikasi dan
+  wilayah yang belum dapat dipastikan digambar berbeda.
+- **Zoom jujur:** perbesaran hanya sampai detail yang benar
+  ada; peningkatan AI tidak boleh menciptakan tulisan, wajah,
+  atau pelat yang sebelumnya tidak terbaca.
+- **Alegori sesudah bukti:** film folklor boleh meminjam
+  mekanik puzzle, misalnya kepingan lampion yang hilang,
+  tetapi tidak menampilkan ulang foto korban atau tempat
+  kejadian nyata sebagai dekorasi.
+
+Hak cipta dan privasi adalah gerbang, bukan catatan kaki:
+aset berhak belum jelas tidak disisipkan sebagai gambar asli;
+wajah anak, korban, saksi rentan, pelat kendaraan pribadi,
+dan alamat rumah disamarkan; materi grafis kematian tidak
+ditampilkan untuk membuktikan keseriusan investigasi.
+
+Checker menegakkan daftar `visual_evidence` bila ada: aset
+belum terverifikasi tidak boleh dipakai sebagai bukti, aset
+berhak belum jelas tidak boleh disisipkan, rekreasi AI wajib
+berlabel, dan setiap aset wajib terhubung ke klaim ledger.
+
+## 15. Integrasi manifest, papan puzzle, dan peta perbaikan
+
+Sejak v1.26 HOTNEWS tidak lagi berdiri di samping produksi:
+manifest episode berbasis berita menyalakan
+`project.hotnews_gate=true` dan membawa brief lengkap di
+`project.news_attention`. Checker manifest menjalankan
+checker HOTNEWS yang sama pada stage `preflight` secara baku,
+sehingga brief kedaluwarsa, berisiko merah, tanpa bantahan,
+atau dengan aset visual yang melanggar gerbang memblokir
+generate, bukan hanya gagal di file terpisah.
+
+Papan puzzle dihasilkan dari brief yang sama:
+
+```bash
+python3 tools/hotnews_puzzle.py brief-hotnews.json --out papan.md
+```
+
+Laporan papan memuat matriks klaim-aset, garis waktu potongan,
+kontradiksi dan bantahan, lubang puzzle, kesiapan lead magnet,
+dan tindakan berikutnya. Papan adalah alat susun untuk
+verifier dan red team; ia tidak mengubah status apa pun.
+
+Peta perbaikan berikutnya, urut nilai dan risiko:
+
+1. **Intake aset satu perintah.** Mengarsipkan berkas asli,
+   menghitung hash, mencatat asal dan waktu temuan, lalu
+   membuat baris `visual_evidence` yang belum terverifikasi.
+   Menghilangkan kesalahan salin manual pada rantai penguasaan.
+2. **Graf sumber.** Memvisualkan grup independen, rantai
+   salinan, dan klaim yang hanya ditopang satu grup. Menjawab
+   pertanyaan apakah dua sumber benar-benar dua.
+3. **Detektor kontradiksi waktu-tempat.** Menandai aset yang
+   cap waktu, cahaya, cuaca, atau lokasinya bertabrakan dengan
+   klaim yang ia dukung, untuk diperiksa manusia.
+4. **Registri hak dan izin.** Menyimpan lisensi, izin pemilik,
+   masa berlaku, dan wilayah pakai per aset; aset kedaluwarsa
+   izinnya otomatis turun dari sisipan film.
+5. **Diff koreksi.** Membandingkan brief versi lama dan baru
+   menjadi catatan publik apa yang berubah, kapan, dan mengapa.
+6. **Dasbor kalibrasi.** Menghubungkan skor momentum, bukti,
+   adaptasi, risiko, dan lead dengan retensi, bagikan,
+   koreksi, dan konversi per episode.
+7. **Antrean tinjauan hukum.** Isu risiko kuning dengan pihak
+   nyata bernama masuk antrean peninjau sebelum preflight;
+   checker menandai, manusia memutuskan.
+8. **Paket lead magnet otomatis.** Ledger satu halaman dan
+   carousel dihasilkan dari brief yang lolos checker, bukan
+   ditulis ulang manual sampai berbeda dari ledger.
+
+Yang sengaja tidak dikejar: deteksi AI sebagai vonis,
+pengenalan wajah untuk mengidentifikasi orang, pelacakan
+lokasi pribadi, dan otomatisasi komentar atau DM yang
+menyerupai dukungan palsu. Perbaikan HOTNEWS diukur dari
+kepercayaan yang dapat diaudit, bukan dari seberapa meyakinkan
+puzzle terlihat.
+
+## 16. Audit berkala dan batas yang masih terbuka
+
+HOTNEWS diaudit terhadap dirinya sendiri setiap kenaikan
+versi besar. Audit 2026-12-21 menemukan dan menutup celah
+berikut: ID klaim dan aset duplikat kini ditolak; klaim inti
+wajib `source_url` yang dapat diaudit; urutan waktu sumber,
+pemeriksaan, perekaman, dan penemuan pertama diperiksa
+kemustahilannya; skor bukti tinggi wajib ditopang tingkat
+bukti dan grup independen yang sepadan; hash aset bukti wajib
+berformat SHA-256 penuh. Intake aset kini satu perintah lewat
+`tools/hotnews_intake.py`, dan papan puzzle menampilkan graf
+sumber agar ketergantungan satu grup terlihat.
+
+Batas yang masih terbuka dan tidak boleh diklaim selesai:
+
+- Tingkat bukti masih dinyatakan verifier; checker memeriksa
+  konsistensinya, bukan kebenaran sumbernya. Verifikasi asal
+  tetap pekerjaan manusia dengan dokumen primer.
+- Pemindaian bahasa vonis berbasis frasa; parafrase tuduhan
+  dapat lolos dari checker dan hanya tertangkap red team.
+- Hak pakai, izin, dan masa berlakunya belum punya registri;
+  status hak masih field brief yang harus diperiksa ulang
+  sebelum posting.
+- Skor momentum belum terkalibrasi data akun sendiri sampai
+  tiga rilis pertama dicatat di log kalibrasi.
+- Live bergantung pada jeda dan moderasi platform; bila
+  platform tidak menyediakan jeda, format live risiko kuning
+  turun menjadi rekaman dengan peninjauan sebelum rilis.
+
+Saran urutan kerja berikutnya tetap peta Bagian 15, dengan
+registri hak dan diff koreksi didahulukan sesudah intake dan
+graf sumber, karena keduanya menutup risiko hukum dan
+kepercayaan yang paling dekat dengan penonton.
+
+## 17. Perbaikan terpasang: hak, koreksi, kalibrasi, hukum, paket
+
+- **Registri hak.** Aset berlisensi atau berizin yang
+  disisipkan wajib mencatat nama lisensi, wilayah pakai, dan
+  tanggal kedaluwarsa izin. Izin yang lewat otomatis
+  menurunkan aset dari sisipan; checker menegakkannya pada
+  waktu penilaian.
+- **Diff koreksi publik.** `tools/hotnews_diff.py` membandingkan
+  dua versi brief menjadi catatan perubahan status klaim,
+  skor, mode, kedaluwarsa, dan aset. Catatan diterbitkan
+  bersama pembaruan caption dan ledger satu halaman.
+- **Detektor kontradiksi.** Papan puzzle menandai aset yang
+  direkam sesudah sumber klaimnya, aset terverifikasi berhak
+  belum jelas, dan ledger yang memuat terbukti plus bantahan
+  untuk diperiksa manusia. Detektor menandai, manusia menilai.
+- **Kalibrasi.** `tools/hotnews_calibration.py` mencatat skor
+  brief bersama retensi, penyelesaian, bagikan, lead, dan
+  koreksi per rilis, lalu melaporkan perbandingan momentum
+  tinggi dan rendah sesudah tiga rilis.
+- **Antrean tinjauan hukum.** Brief risiko kuning yang menyebut
+  pihak nyata (`names_real_parties=true`) wajib
+  `legal_review` berstatus approved dengan peninjau bernama
+  sebelum preflight dan posting. Checker menandai antrean;
+  keputusan hukum tetap manusia.
+- **Paket lead magnet otomatis.** `tools/hotnews_leadmagnet.py`
+  menghasilkan ledger satu halaman dan kerangka carousel dari
+  brief yang lolos checker, dan menolak brief yang gagal.
+  Aset gratis tidak lagi ditulis ulang manual sampai berbeda
+  dari ledger film atau opininya.
