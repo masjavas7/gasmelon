@@ -131,3 +131,17 @@ terverifikasi); `--draft` hanya persiapan berlabel
 DRAFT/BUKAN RILIS. Varian pendek
 vertikal, komentar pin banter, thumbnail teks 3 kata.
 Metrik keberhasilan = komentar pilihan + share, bukan views.
+
+## Finishing v1.19 (dialog asli, subtitle, lisensi, posting)
+- Dilarang mute native total kecuali audio_map menyatakan tidak
+  ada dialog asli; narator diam selama dialog asli, ducking
+  backsound 4-6 dB, tidak sunyi total tanpa hening_terencana.
+- Subtitle dari `subtitle_profile`: chunk <=3 vertikal, ALL CAPS,
+  satu kata aktif aksen lalu kembali dasar, center margin
+  kiri=kanan posisi ~83%, timing word-timestamp (interpolasi =
+  DRAFT, `--final` menolak). QC frame hook/dialog/kredit.
+- Music bible terstruktur sumber+lisensi+kredit; konten sakral
+  utuh sesudah CTA, bukan wallpaper/TTS, peninjau tercatat.
+- Posting per platform dari deliverable primary terverifikasi
+  hash; caption memuat tautan wajib + kata kunci episode;
+  thumbnail <=3 kata wajah emosi besar terbaca ukuran kecil.

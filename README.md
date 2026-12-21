@@ -1,6 +1,6 @@
 # gasmelon
 
-Paket skill dan tools produksi film untuk agent (versi 1.18.0,
+Paket skill dan tools produksi film untuk agent (versi 1.19.0,
 22 skill). **Pintu pertama: `START-HERE.md`** — lalu
 `contract/CORE.md`, router genre, skill fase. Agent yang diberi
 URL repo ini mulai dari `START-HERE.md`, lalu memasang skill

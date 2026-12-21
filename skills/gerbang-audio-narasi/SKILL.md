@@ -218,3 +218,13 @@ native memeriksa: tiap baris utuh sesuai teks terkunci, urutan
 pembicara benar, pengucapan jelas, jeda napas antarbaris
 terdengar, ambience ter-duck di bawah dialog. Anggaran timing
 dan rate milik `kompilator-narasi-prompt` Bagian 4.
+
+## Voice casting + preservasi dialog asli (v1.19)
+- Audition >=3 kandidat voice teks uji identik 15-25 kata tanpa
+  pitch processing; vonis pemilik ber-hash sampel sebelum narasi
+  penuh. Persona pendongeng ditulis di naskah: kalimat pendek,
+  jeda sebelum kata kunci, tempo target kata/menit.
+- Pitch/gravel/exciter bukan jalan pintas serak berwibawa;
+  pitch shift >±5% = exception tercatat.
+- Dialog asli dipertahankan apa adanya; bukti korelasi waveform
+  >=0,90 (`audio_gate.py --korelasi-ref`) pada label final.

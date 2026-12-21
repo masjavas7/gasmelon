@@ -202,7 +202,8 @@
      "type": "object"
     },
     "music_bible": {
-     "type": "object"
+     "type": "object",
+     "description": "Music bible terstruktur v1.19: sumber, lisensi{nama,url_ketentuan,kredit_wajib[]}, cue_sheet, duck_db, konten_sakral."
     },
     "attention_gate": {
      "type": "boolean"
@@ -426,6 +427,46 @@
       "minLength": 1
      },
      "description": "Tool yang wajib dimiliki worker; checker menolak bila tidak subset environment_profile.worker_tools."
+    },
+    "narrator": {
+     "type": "object",
+     "description": "Narator v1.19: persona, voice_id, tempo_wpm_target [min,maks], processing_dilarang[], casting{kandidat>=3, vonis_hash|verdict_event}. Pitch shift >±5% wajib exception."
+    },
+    "subtitle_profile": {
+     "type": "object",
+     "description": "Profil subtitle v1.19: chunk_max_kata<=4, all_caps, active_word_only, alignment center, margin_l=margin_r, posisi_y_persen, timing_sumber word_timestamp|alignment|interpolasi_draft (final menolak interpolasi)."
+    },
+    "deliverables": {
+     "type": "array",
+     "description": "Deliverable v1.19: tepat satu primary master; discovery/teaser sekunder; durasi_target_s+toleransi_s.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "posting": {
+     "type": [
+      "array",
+      "object"
+     ],
+     "description": "Posting per platform v1.19: platform, tujuan, status_koneksi, caption_final memuat tautan_wajib_di_caption, kata_kunci_episode, thumbnail{file,sha256,teks_3_kata,orientasi}."
+    },
+    "registry_selected": {
+     "type": "array",
+     "description": "Registry aset terpilih v1.19: satu selected per id; file luar registry dipindah _superseded via tools/bersih_versi.py.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "konten_sakral": {
+     "type": "object",
+     "description": "Konten sakral: utuh, tts false, posisi sesudah_cta, peninjau, kredit_wajib[]."
+    },
+    "verdict_events": {
+     "type": "array",
+     "description": "Peristiwa vonis pemilik {by,at,scope,hash_yang_disetujui,kutipan_vonis,kanal}; approval tanpa ini bukan bukti.",
+     "items": {
+      "type": "object"
+     }
     }
    }
   },
@@ -902,6 +943,17 @@
     },
     "audio_ledger": {
      "$ref": "#/$defs/audioLedger"
+    },
+    "audio_map": {
+     "type": "array",
+     "description": "Segmen lane suara bertimestamp native_dialog|narator|tts|ambience|musik|hening_terencana; lane suara tumpang tindih >0.15 dtk error; native_dialog final wajib transcript terverifikasi + korelasi_waveform>=0.90.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "retention": {
+     "type": "object",
+     "description": "Retensi keyframe: face_visible ya|profil|tangan|tanpa_wajah, pattern_interrupt, kompensasi bila >2 tanpa wajah berurutan."
     }
    }
   },
@@ -932,7 +984,8 @@
    "enum": [
     "voiceover_finishing",
     "native",
-    "hybrid"
+    "hybrid",
+    "narator_dialog_asli"
    ]
   },
   "modelTier": {
@@ -1469,5 +1522,5 @@
    }
   }
  },
- "description": "Skema manifest v1.18.0: project.environment_profile + project.brand (null sah) wajib manifest baru, gate relevan default menyala (opt-out not_applicable beralasan), checker bertahap plan|pilot|final, clips[].attempts registry + audio_ledger, outputs.release_verdict terikat plan_hash, warning_dispositions[] dan exceptions[] terstruktur. Manifest lama tanpa field baru = error migrasi checker yang menyebut field kurang."
+ "description": "Skema manifest v1.19.0: mode narator_dialog_asli + audio_map preservasi dialog asli, approval verdict_event, vonis checker PLAN_VALID/READY_TO_GENERATE/READY_TO_RELEASE, subtitle_profile, voice casting gate, deliverables master/discovery, music_bible berlisensi + konten sakral, posting profile, registry_selected, retention. Field v1.18 tetap berlaku."
 }

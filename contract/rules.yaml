@@ -3,7 +3,7 @@
 # Keputusan audit 2026-12-20 (v1.0.1): batas meter J0-J2 mengikuti
 # tempur-sinematik Bagian 15 (2026-12-20, paling rinci per fungsi);
 # loudness hijau = target +-1, kuning = sisa rentang lolos.
-version: "1.18.0"
+version: "1.19.0"
 quota:
   max_successful_video_generations_per_owner_instruction: 6
   counts_pilot: true
@@ -330,3 +330,17 @@ v118_universal:
   exceptions: "[{code, scope, decision, by}]; scope clip_id|all|final"
   non_speakers: "turunan mesin tokoh hadir (asset_refs/ensemble tier A+B/line asset_refs, non-crowd) minus pembicara; hilang = error menyebut line_id"
   renderer_bypass: "compile_prompts --force dan paket_generate --force hanya diagnostik berpenanda TIDAK LOLOS di keluaran + exit 1; tanpa --force manifest merah tidak menghasilkan prompt/paket; paket_generate wajib checker dulu"
+
+# --- v1.19.0 pelajaran narasi-led (dialog asli + narator) ---
+v119_narasi_led:
+  dialogue_mode_baru: narator_dialog_asli
+  audio_map_lanes: [native_dialog, narator, tts, ambience, musik, hening_terencana]
+  overlap_lane_suara_maks_dtk: 0.15
+  korelasi_waveform_dialog_asli_min: 0.90
+  voice_casting_kandidat_min: 3
+  narrator_pitch_shift_maks_persen_tanpa_exception: 5
+  subtitle_chunk_maks_kata: 4
+  subtitle_posisi_y_persen_default_vertikal: 83
+  checker_verdicts: {plan: PLAN_VALID, pilot: READY_TO_GENERATE, final: READY_TO_RELEASE}
+  approval: verdict_event_wajib_by_at_scope_hash_kutipan_kanal
+  deliverables_primary_master_tepat_satu: true

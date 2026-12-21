@@ -30,7 +30,9 @@ from __future__ import annotations
 import json
 import math
 import re
+import struct
 import subprocess
+import wave
 from pathlib import Path
 
 LULOS, PERINGATAN, GAGAL = "LULOS", "PERINGATAN", "GAGAL"
@@ -207,6 +209,37 @@ def measure_dialogue_windows(path, windows):
     return out
 
 
+def _wav_mono(path):
+    with wave.open(str(path), "rb") as fh:
+        frames, width, channels = fh.getnframes(), fh.getsampwidth(), fh.getnchannels()
+        raw = fh.readframes(frames)
+    if width != 2:
+        raise ValueError("korelasi waveform hanya WAV PCM16")
+    values = struct.unpack(f"<{len(raw)//2}h", raw)
+    return [sum(values[i:i+channels]) / channels
+            for i in range(0, len(values), channels)]
+
+
+def waveform_correlation(reference, output):
+    """Korelasi Pearson segmen dialog output vs audio native sumber.
+
+    Bukti dialog asli dipertahankan (ambang rilis >=0.90 sesudah
+    gain/loudnorm). Input WAV PCM16 mono/stereo durasi sama.
+    """
+    a, b = _wav_mono(reference), _wav_mono(output)
+    n = min(len(a), len(b))
+    if n < 16:
+        raise ValueError("segmen terlalu pendek untuk korelasi")
+    a, b = a[:n], b[:n]
+    ma, mb = sum(a)/n, sum(b)/n
+    num = sum((x-ma)*(y-mb) for x, y in zip(a, b))
+    den = math.sqrt(sum((x-ma)**2 for x in a)
+                    * sum((y-mb)**2 for y in b))
+    if den == 0:
+        raise ValueError("segmen sunyi: korelasi UNVERIFIABLE")
+    return num / den
+
+
 def main(argv=None) -> int:
     """CLI gerbang audio satu file (atau nilai terukur eksplisit)."""
     import argparse
@@ -225,7 +258,25 @@ def main(argv=None) -> int:
     ap.add_argument("--true-peak", type=float, default=None,
                     help="nilai true peak dBTP terukur (tanpa file)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--korelasi-ref", default=None,
+                    help="WAV native sumber; FILE adalah segmen "
+                         "output, korelasi wajib >=0.90")
     args = ap.parse_args(argv)
+    if args.korelasi_ref:
+        if not args.file:
+            ap.error("--korelasi-ref wajib FILE segmen output")
+        try:
+            kor = waveform_correlation(args.korelasi_ref, args.file)
+        except (OSError, ValueError) as exc:
+            print(f"UNVERIFIABLE korelasi waveform: {exc}")
+            return 1
+        ok = kor >= 0.90
+        print(json.dumps({"korelasi_waveform": kor, "ambang": 0.90,
+                          "verdict": "pass" if ok else "fail"})
+              if args.json else
+              f"korelasi_waveform={kor:.4f} ambang>=0.90 "
+              f"{'LULOS' if ok else 'GAGAL dialog asli berubah'}")
+        return 0 if ok else 1
     if args.file:
         measured = measure_loudness(args.file)
         lufs, peak = measured["integrated_lufs"], measured["true_peak_dbtp"]

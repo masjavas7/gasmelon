@@ -117,9 +117,11 @@ sementara + catat, berhenti hanya canon/IP/biaya/izin unggah.
 
 ## 9. Audio: satu jalur, tanpa carryover
 
-- Satu klip, satu jalur suara dialog: native ATAU voiceover/TTS.
-  **Suara ganda dilarang** — klip berdialog native tidak diberi
-  narator/TTS tempelan di atasnya.
+- Satu jendela, satu jalur suara dialog. Mode
+  `narator_dialog_asli`: narator dan dialog asli bergantian per
+  `audio_map`, narator diam selama dialog asli. **Suara ganda
+  dilarang** dan **dialog asli tidak boleh dihapus/diganti TTS**
+  tanpa exception pemilik per klip — dialog asli adalah jiwa film.
 - **No-carryover-mix:** rakitan baru dibangun dari jalur audio
   terencana per klip di `audio_ledger`, bukan mewarisi mix rakitan
   sebelumnya. Tabel jalur audio tercetak tiap rakitan.
@@ -181,3 +183,22 @@ dimuat. Lampiran pelajaran/contoh hanya bila fase membutuhkannya.
   berikut + keputusan dibutuhkan; versi skill yang dipakai.
   Dilarang janji jam selesai tak terverifikasi dan menyembunyikan
   fallback.
+
+## 13. Vonis jujur, approval, deliverable (v1.19)
+
+- Vonis checker disebut per stage persis: plan=`PLAN_VALID`
+  (bukan siap generate), pilot=`READY_TO_GENERATE`,
+  final=`READY_TO_RELEASE`. Dilarang "checker hijau" tanpa stage.
+- Approval hanya lewat `verdict_event` {by, at, scope,
+  hash_yang_disetujui, kutipan_vonis, kanal}; `approved_by`
+  string bebas bukan bukti, placeholder contoh berawalan
+  `CONTOH-`, diam bukan setuju.
+- `project.deliverables[]`: tepat satu master `primary:true`;
+  discovery/teaser sekunder. Perubahan durasi master =
+  keputusan pemilik tercatat.
+- Subtitle `subtitle_profile` + timing word-timestamp untuk
+  final (interpolasi = DRAFT); music_bible berlisensi terstruktur;
+  konten sakral utuh sesudah CTA, tidak wallpaper/TTS, peninjau
+  tercatat; posting per platform dari deliverable primary;
+  registry_selected satu terpilih per aset, superseded dipindah
+  `_superseded/` giliran yang sama.

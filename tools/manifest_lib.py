@@ -162,7 +162,8 @@ NOT_APPLICABLE_GATES = {"hero_kilat_gate", "ensemble_gate",
 GENERATE_MODES = {"image_to_video", "text_to_video"}
 REALISM_MODES = {"fotorealistik", "stilisasi"}
 CAMERA_LANGUAGES = {"hp_saksi", "dokumenter", "film"}
-DIALOGUE_MODES = {"voiceover_finishing", "native", "hybrid"}
+DIALOGUE_MODES = {"voiceover_finishing", "native", "hybrid",
+                  "narator_dialog_asli"}
 MODEL_TIERS = {"lite", "omni"}
 # Genre yang default fotorealistik tanpa realism_mode eksplisit:
 # folklore pembuktian pertama, superhero adopsi orang-biasa;
@@ -254,7 +255,8 @@ PROMPT_MARGIN_ERROR = 100
 CHECK_STAGES = ("plan", "pilot", "final")
 ATTEMPT_STATUSES = {"accepted", "rejected", "forced_pass",
                     "motion_keyframe"}
-AUDIO_ACTUAL_LANES = {"native", "tts", "empty", "unverified"}
+AUDIO_ACTUAL_LANES = {"native", "tts", "empty", "unverified",
+                      "narator", "narator_dialog_asli"}
 AUDIO_VERDICTS = {"pass", "fail", "unverifiable"}
 RELEASE_VERDICTS = {"pass", "fail", "unverifiable"}
 # String brand pemilik repo; di project.brand hanya sah bila
@@ -263,7 +265,8 @@ OWNER_BRAND_STRINGS = ("lajutube", "facebook.com/masjavas")
 # Kunci volatil yang dikecualikan plan_hash di level mana pun:
 # mencatat hasil/disposisi tidak membatalkan approval rencana.
 PLAN_HASH_EXCLUDED_KEYS = {"attempts", "audio_ledger", "outputs",
-                           "warning_dispositions", "exceptions"}
+                           "warning_dispositions", "exceptions",
+                           "verdict_events", "verdict_event"}
 # Frasa dialog terlarang pemilik, dicocokkan pada teks ternormalisasi
 # (huruf kecil, tanda baca dibuang): varian kapital/tanda baca tertangkap.
 FORBIDDEN_DIALOGUE = [
@@ -1589,8 +1592,10 @@ def _v118_checks(manifest, stage, errors, warnings,
         ledger = clip.get("audio_ledger")
         planned_lane = _norm_str(ledger.get("planned_lane")) \
             if isinstance(ledger, dict) else ""
-        if clip_mode in ("native", "hybrid") \
-                or planned_lane in ("native", "hybrid"):
+        if clip_mode in ("native", "hybrid", "narator_dialog_asli") \
+                or planned_lane in ("native", "hybrid",
+                                    "narator_dialog_asli",
+                                    "native_dialog"):
             native_clips.append(clip.get("clip_id", "?"))
     if native_clips and not preflight_passed:
         errors.append(
@@ -1884,6 +1889,481 @@ def _v118_checks(manifest, stage, errors, warnings,
                         f"{expected}); vonis rilis basi, periksa "
                         "ulang final terhadap rencana ini")
 
+# --- v1.19: pelajaran produksi narasi-led (dialog asli + narator) ---
+STAGE_VERDICTS = {"plan": "PLAN_VALID", "pilot": "READY_TO_GENERATE",
+                  "final": "READY_TO_RELEASE"}
+AUDIO_MAP_LANES = {"native_dialog", "narator", "tts", "ambience",
+                   "musik", "hening_terencana"}
+VOICE_LANES = {"native_dialog", "narator", "tts"}
+
+
+def stage_verdict(stage, errors):
+    """Nama vonis checker jujur per stage; plan hijau bukan siap
+    generate/rilis. Gagal tetap GAGAL_<stage>."""
+    if errors:
+        return f"GAGAL_{str(stage).upper()}"
+    return STAGE_VERDICTS.get(stage, "PLAN_VALID")
+
+
+def manifest_is_v119(manifest):
+    if not isinstance(manifest, dict):
+        return False
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        project = {}
+    for value in (project.get("schema_version"),
+                  manifest.get("schema_version")):
+        version = _schema_version_tuple(value)
+        if version is not None and version >= (1, 19):
+            return True
+    return False
+
+
+def _verdict_event_ok(event):
+    return isinstance(event, dict) and all(
+        not _blank(event.get(k)) for k in
+        ("by", "at", "scope", "kutipan_vonis", "kanal")) and bool(
+        re.fullmatch(r"[0-9a-fA-F]{64}",
+                     str(event.get("hash_yang_disetujui") or "")))
+
+
+def _find_verdict_event(manifest, obj, scopes):
+    if isinstance(obj, dict) and _verdict_event_ok(
+            obj.get("verdict_event")):
+        return True
+    project = manifest.get("project") or {}
+    for event in (project.get("verdict_events")
+                  or manifest.get("verdict_events") or []):
+        if _verdict_event_ok(event) and str(
+                event.get("scope")).strip() in scopes:
+            return True
+    return False
+
+
+def _v119_checks(manifest, stage, errors, warnings,
+                 original_manifest=None):
+    """Gate v1.19. Ketat penuh bila schema_version>=1.19; field
+    baru yang hadir pada manifest lama tetap divalidasi (opt-in
+    tidak boleh setengah)."""
+    project = manifest.get("project")
+    if not isinstance(project, dict):
+        project = {}
+    clips = [c for c in manifest.get("clips") or []
+             if isinstance(c, dict)]
+    strict = manifest_is_v119(manifest)
+    mode = _norm_str(project.get("dialogue_mode"))
+    has_new = any(k in project for k in (
+        "narrator", "subtitle_profile", "deliverables", "posting",
+        "registry_selected", "konten_sakral")) or any(
+        "audio_map" in c or "retention" in c for c in clips) \
+        or mode == "narator_dialog_asli"
+    if not strict and not has_new:
+        # Approval palsu tetap dicegah pada manifest baru v1.18:
+        # approved_by contoh wajib berawalan CONTOH-.
+        for clip in clips:
+            ff = clip.get("first_frame") or {}
+            by = str(ff.get("approved_by") or "")
+            if by.lower().startswith("contoh") and not by.startswith(
+                    "CONTOH-"):
+                warnings.append(
+                    f"clip {clip.get('clip_id', '?')}: "
+                    "first_frame.approved_by placeholder wajib "
+                    "berawalan CONTOH- agar tidak terbaca approval "
+                    "asli")
+        return
+
+    def req(cond, msg):
+        if not cond:
+            errors.append(msg)
+
+    # --- deliverables: master primary vs discovery ---
+    deliverables = project.get("deliverables")
+    if strict:
+        req(isinstance(deliverables, list) and bool(deliverables),
+            "project.deliverables wajib daftar {id, peran, primary, "
+            "durasi_target_s, toleransi_s} pada v1.19; master "
+            "adalah produk utama, discovery sekunder")
+    if isinstance(deliverables, list):
+        ids, primaries = set(), 0
+        for i, d in enumerate(deliverables):
+            where = f"project.deliverables[{i}]"
+            if not isinstance(d, dict):
+                errors.append(f"{where}: wajib objek deliverable")
+                continue
+            req(not _blank(d.get("id")), f"{where}.id wajib")
+            if d.get("id") in ids:
+                errors.append(f"{where}.id duplikat {d.get('id')!r}")
+            ids.add(d.get("id"))
+            req(_norm_str(d.get("peran")) in
+                ("master", "discovery", "teaser"),
+                f"{where}.peran wajib master|discovery|teaser")
+            for f in ("durasi_target_s", "toleransi_s"):
+                v = d.get(f)
+                req(isinstance(v, (int, float))
+                    and not isinstance(v, bool) and v >= 0
+                    and (f == "toleransi_s" or v > 0),
+                    f"{where}.{f} wajib angka sah")
+            if d.get("primary") is True:
+                primaries += 1
+                req(_norm_str(d.get("peran")) == "master",
+                    f"{where}: primary wajib peran master")
+            actual = d.get("durasi_aktual_s")
+            if actual is not None and isinstance(
+                    d.get("durasi_target_s"), (int, float)):
+                req(abs(float(actual) - float(d["durasi_target_s"]))
+                    <= float(d.get("toleransi_s") or 0),
+                    f"{where}: durasi_aktual_s {actual} di luar "
+                    "target±toleransi; perubahan durasi master = "
+                    "keputusan pemilik tercatat")
+        req(primaries == 1,
+            "project.deliverables wajib tepat satu primary:true "
+            "(master); discovery tidak boleh jadi produk utama "
+            "diam-diam")
+
+    # --- narrator + voice casting gate ---
+    narrator = project.get("narrator")
+    if mode in ("narator_dialog_asli", "voiceover_finishing") \
+            and (strict or mode == "narator_dialog_asli"):
+        req(isinstance(narrator, dict),
+            "project.narrator wajib {persona, voice_id, "
+            "tempo_wpm_target, processing_dilarang, casting} "
+            "untuk mode narator/voiceover v1.19")
+    if isinstance(narrator, dict):
+        for f in ("persona", "voice_id"):
+            req(not _blank(narrator.get(f)),
+                f"project.narrator.{f} wajib non-kosong")
+        tempo = narrator.get("tempo_wpm_target")
+        req(isinstance(tempo, list) and len(tempo) == 2
+            and all(isinstance(x, (int, float)) for x in tempo)
+            and 60 <= tempo[0] <= tempo[1] <= 220,
+            "project.narrator.tempo_wpm_target wajib [min,maks] "
+            "kata/menit sah")
+        casting = narrator.get("casting")
+        req(isinstance(casting, dict)
+            and isinstance(casting.get("kandidat"), int)
+            and casting["kandidat"] >= 3,
+            "voice_casting_gate: narrator.casting.kandidat wajib "
+            ">=3 kandidat teks uji identik sebelum narasi penuh")
+        if isinstance(casting, dict):
+            req(bool(re.fullmatch(
+                r"[0-9a-fA-F]{64}",
+                str(casting.get("vonis_hash") or "")))
+                or _verdict_event_ok(casting.get("verdict_event")),
+                "voice_casting_gate: casting wajib vonis_hash "
+                "sha256 sampel terpilih atau verdict_event "
+                "pemilik; ganti voice = casting ulang")
+        pitch = narrator.get("pitch_shift_pct")
+        if pitch is not None and isinstance(pitch, (int, float)) \
+                and abs(float(pitch)) > 5 and not _exception_recorded(
+                    manifest, "narrator",
+                    {"narrator_pitch_shift", "voice_processing"}):
+            errors.append(
+                "project.narrator.pitch_shift_pct >±5% dilarang "
+                "tanpa exception tercatat; serak/berwibawa dari "
+                "pemilihan voice + naskah jeda, bukan DSP robot")
+
+    # --- subtitle profile ---
+    profile = project.get("subtitle_profile")
+    if strict:
+        req(isinstance(profile, dict),
+            "project.subtitle_profile wajib {chunk_max_kata, "
+            "all_caps, active_word_only, alignment, "
+            "posisi_y_persen, timing_sumber} pada v1.19")
+    if isinstance(profile, dict):
+        chunk = profile.get("chunk_max_kata")
+        req(isinstance(chunk, int) and 1 <= chunk <= 4,
+            "subtitle_profile.chunk_max_kata wajib 1..4 "
+            "(default vertikal narasi-led 3)")
+        req(_norm_str(profile.get("alignment")) == "center",
+            "subtitle_profile.alignment wajib center "
+            "(margin kiri=kanan, merge tengah)")
+        ml, mr = profile.get("margin_l"), profile.get("margin_r")
+        if ml is not None or mr is not None:
+            req(ml == mr,
+                "subtitle_profile margin_l wajib = margin_r")
+        pos = profile.get("posisi_y_persen")
+        req(isinstance(pos, (int, float)) and 50 <= pos <= 95,
+            "subtitle_profile.posisi_y_persen wajib 50..95 "
+            "(default vertikal 83)")
+        timing = _norm_str(profile.get("timing_sumber"))
+        req(timing in ("word_timestamp", "alignment",
+                       "interpolasi_draft"),
+            "subtitle_profile.timing_sumber wajib "
+            "word_timestamp|alignment|interpolasi_draft")
+        if stage == "final":
+            req(timing in ("word_timestamp", "alignment"),
+                "stage=final: subtitle interpolasi dari naskah "
+                "dilarang; timing wajib word_timestamp/alignment "
+                "audio terucap terverifikasi (UNVERIFIABLE "
+                "memblokir label final)")
+
+    # --- audio_map + preservasi dialog asli + retention ---
+    tanpa_wajah_run = 0
+    seen_actions = {}
+    for clip in clips:
+        cid = clip.get("clip_id", "?")
+        duration = float(clip.get("duration_sec") or CLIP_DURATION)
+        has_dialogue = any(isinstance(b, dict) and b.get("dialogue")
+                           for b in clip.get("beats") or [])
+        amap = clip.get("audio_map")
+        if mode == "narator_dialog_asli":
+            req(isinstance(amap, list) and bool(amap),
+                f"clip {cid}: audio_map wajib pada mode "
+                "narator_dialog_asli (segmen lane bertimestamp; "
+                "satu jendela satu jalur suara)")
+        native_segments = []
+        if isinstance(amap, list):
+            voice_segments = []
+            for i, seg in enumerate(amap):
+                where = f"clip {cid} audio_map[{i}]"
+                if not isinstance(seg, dict):
+                    errors.append(f"{where}: wajib objek segmen")
+                    continue
+                lane = _norm_str(seg.get("lane"))
+                req(lane in AUDIO_MAP_LANES,
+                    f"{where}.lane wajib {sorted(AUDIO_MAP_LANES)}")
+                start, end = seg.get("start_s"), seg.get("end_s")
+                req(isinstance(start, (int, float))
+                    and isinstance(end, (int, float))
+                    and 0 <= start < end <= duration + 0.01,
+                    f"{where}: start_s<end_s dalam durasi klip")
+                if lane in VOICE_LANES and isinstance(
+                        start, (int, float)):
+                    voice_segments.append((float(start), float(end),
+                                           lane))
+                if lane == "native_dialog":
+                    native_segments.append(seg)
+                    req(_norm_str(seg.get("transcript_status")) in
+                        ("terverifikasi", "unverifiable"),
+                        f"{where}.transcript_status wajib "
+                        "terverifikasi|unverifiable")
+                    if stage == "final":
+                        req(_norm_str(seg.get("transcript_status"))
+                            == "terverifikasi",
+                            f"stage=final {where}: dialog asli "
+                            "unverifiable memblokir label final; "
+                            "subtitle tidak boleh dari naskah "
+                            "rencana")
+                        kor = seg.get("korelasi_waveform")
+                        req(isinstance(kor, (int, float))
+                            and float(kor) >= 0.90,
+                            f"stage=final {where}: "
+                            "korelasi_waveform dialog asli vs "
+                            "sumber native wajib >=0.90 sebagai "
+                            "bukti dialog tidak dihapus/diganti")
+            for a in range(len(voice_segments)):
+                for b in range(a + 1, len(voice_segments)):
+                    overlap = min(voice_segments[a][1],
+                                  voice_segments[b][1]) - max(
+                        voice_segments[a][0], voice_segments[b][0])
+                    if overlap > 0.15:
+                        errors.append(
+                            f"clip {cid}: audio_map lane suara "
+                            f"{voice_segments[a][2]} tumpang tindih "
+                            f"{voice_segments[b][2]} {overlap:.2f} "
+                            "dtk >0.15; narator wajib diam selama "
+                            "dialog asli (tidak dicampur)")
+        if mode == "narator_dialog_asli" and has_dialogue \
+                and isinstance(amap, list) and not native_segments \
+                and not _exception_recorded(
+                    manifest, cid,
+                    {"native_dialog_preservation",
+                     "hapus_dialog_asli"}):
+            errors.append(
+                f"clip {cid}: klip berdialog tanpa segmen "
+                "native_dialog di audio_map; menghapus/mengganti "
+                "dialog asli wajib exception pemilik menyebut "
+                "klip ini (dialog asli adalah jiwa film)")
+        ledger = clip.get("audio_ledger") or {}
+        if native_segments and _norm_str(
+                ledger.get("actual_lane")) in ("tts", "empty") \
+                and not _exception_recorded(
+                    manifest, cid,
+                    {"native_dialog_preservation",
+                     "hapus_dialog_asli"}):
+            errors.append(
+                f"clip {cid}: audio_ledger.actual_lane="
+                f"{ledger.get('actual_lane')} bertabrakan segmen "
+                "native_dialog; dialog asli terhapus tanpa "
+                "exception")
+        # retention
+        retention = clip.get("retention")
+        if strict:
+            req(isinstance(retention, dict),
+                f"clip {cid}: retention wajib {{face_visible, "
+                "pattern_interrupt} pada v1.19")
+        if isinstance(retention, dict):
+            face = _norm_str(retention.get("face_visible"))
+            req(face in ("ya", "profil", "tangan", "tanpa_wajah"),
+                f"clip {cid}: retention.face_visible wajib "
+                "ya|profil|tangan|tanpa_wajah")
+            req(not _blank(retention.get("pattern_interrupt")),
+                f"clip {cid}: retention.pattern_interrupt wajib "
+                "konkret")
+            if face == "tanpa_wajah":
+                tanpa_wajah_run += 1
+                if tanpa_wajah_run > 2 and _blank(
+                        retention.get("kompensasi")):
+                    errors.append(
+                        f"clip {cid}: >2 klip berurutan tanpa "
+                        "wajah wajib retention.kompensasi tertulis "
+                        "(dialog asli/motif benda/gerakan "
+                        "foreground/discovery melewati)")
+            else:
+                tanpa_wajah_run = 0
+        # duplikasi isi + skala close-up (kualitas, bukan field)
+        if strict:
+            for beat in clip.get("beats") or []:
+                if not isinstance(beat, dict):
+                    continue
+                action = _norm_str(beat.get("action"))
+                if len(action) >= 12:
+                    if action in seen_actions and \
+                            seen_actions[action] != cid:
+                        errors.append(
+                            f"clip {cid}: beat action duplikat "
+                            f"persis dengan clip "
+                            f"{seen_actions[action]}; beat generik/"
+                            "berulang bukan rencana siap generate")
+                    seen_actions.setdefault(action, cid)
+                if _norm_str(beat.get("framing")) in (
+                        "close-up", "insert-close-up", "macro") \
+                        and isinstance(beat.get("scale_pct"),
+                                       (int, float)) \
+                        and float(beat["scale_pct"]) <= 45:
+                    errors.append(
+                        f"clip {cid}: framing close-up dengan "
+                        f"scale_pct {beat['scale_pct']} <=45 "
+                        "tidak cocok; skala subjek wajib sesuai "
+                        "shot size")
+
+    # --- approval hanya lewat verdict_event ---
+    for clip in clips:
+        cid = clip.get("clip_id", "?")
+        ff = clip.get("first_frame") or {}
+        if _norm_str(ff.get("status")) == "approved":
+            by = str(ff.get("approved_by") or "")
+            if by.startswith("CONTOH-"):
+                if strict:
+                    errors.append(
+                        f"clip {cid}: first_frame approved_by "
+                        "CONTOH- adalah placeholder contoh, bukan "
+                        "approval; status wajib planned sampai "
+                        "vonis pemilik asli")
+            elif strict or "verdict_event" in ff:
+                req(_find_verdict_event(
+                    manifest, ff,
+                    {str(cid), f"{cid}:keyframe", "keyframe"}),
+                    f"clip {cid}: first_frame approved tanpa "
+                    "verdict_event {by, at, scope, "
+                    "hash_yang_disetujui, kutipan_vonis, kanal}; "
+                    "approved_by string bebas bisa dikarang agent "
+                    "dan bukan bukti vonis")
+
+    # --- music bible / lisensi / konten sakral ---
+    music = project.get("music_bible")
+    if isinstance(music, dict) and music:
+        sumber = _norm_str(music.get("sumber"))
+        if strict or sumber:
+            req(sumber in ("orisinal_sintetis",
+                           "rekaman_berlisensi", "stok",
+                           "generate_sendiri"),
+                "music_bible.sumber wajib orisinal_sintetis|"
+                "rekaman_berlisensi|stok")
+        if sumber in ("rekaman_berlisensi", "stok"):
+            lisensi = music.get("lisensi")
+            req(isinstance(lisensi, dict)
+                and not _blank(lisensi.get("nama"))
+                and not _blank(lisensi.get("url_ketentuan"))
+                and bool(lisensi.get("kredit_wajib")),
+                "music_bible.lisensi wajib {nama, url_ketentuan, "
+                "kredit_wajib[]} untuk audio pihak ketiga; "
+                "sumber tak jelas + monetisasi = error")
+        if _norm_str(music.get("klaim_tanpa_lisensi")) \
+                and not music.get("bukti_pencarian_lisensi"):
+            errors.append(
+                "music_bible klaim lisensi tidak ada wajib "
+                "bukti_pencarian_lisensi {sumber_ketentuan, "
+                "tanggal}; agent tidak boleh menolak/memakai "
+                "audio berlisensi tanpa bukti")
+    sakral = project.get("konten_sakral") or (
+        music.get("konten_sakral") if isinstance(music, dict)
+        else None)
+    if sakral:
+        req(isinstance(sakral, dict)
+            and sakral.get("utuh") is True
+            and sakral.get("tts") is False
+            and _norm_str(sakral.get("posisi")) == "sesudah_cta"
+            and not _blank(sakral.get("peninjau"))
+            and bool(sakral.get("kredit_wajib")),
+            "konten_sakral wajib {utuh:true, tts:false, "
+            "posisi:sesudah_cta, peninjau, kredit_wajib[]}; "
+            "teks suci tidak jadi wallpaper di bawah narasi/"
+            "dialog dan tidak disintesis TTS")
+
+    # --- posting profile ---
+    posting = project.get("posting")
+    if posting is not None:
+        entries = posting if isinstance(posting, list) else [posting]
+        for i, entry in enumerate(entries):
+            where = f"project.posting[{i}]"
+            if not isinstance(entry, dict):
+                errors.append(f"{where}: wajib objek per platform")
+                continue
+            req(not _blank(entry.get("platform")),
+                f"{where}.platform wajib")
+            req(_norm_str(entry.get("tujuan")) in
+                ("profil", "page", "channel", "grup"),
+                f"{where}.tujuan wajib profil|page|channel|grup")
+            caption = str(entry.get("caption_final") or "")
+            for url in entry.get("tautan_wajib_di_caption") or []:
+                req(str(url) in caption,
+                    f"{where}: tautan {url} wajib di dalam teks "
+                    "caption_final, bukan kartu terpisah")
+            keywords = entry.get("kata_kunci_episode") or []
+            if keywords and caption:
+                req(any(str(k).lower() in caption.lower()
+                        for k in keywords),
+                    f"{where}: caption_final tidak memuat kata "
+                    "kunci episode; caption genre lain tertempel "
+                    "ke episode ini")
+            thumb = entry.get("thumbnail") or {}
+            if thumb:
+                teks = str(thumb.get("teks_3_kata") or "")
+                req(0 < len(teks.split()) <= 3,
+                    f"{where}.thumbnail.teks_3_kata wajib <=3 kata")
+                req(bool(re.fullmatch(
+                    r"[0-9a-fA-F]{64}",
+                    str(thumb.get("sha256") or ""))),
+                    f"{where}.thumbnail.sha256 wajib 64 heksa")
+
+    # --- registry selected ---
+    registry = project.get("registry_selected") \
+        or manifest.get("registry_selected")
+    if registry is not None:
+        req(isinstance(registry, list),
+            "registry_selected wajib daftar aset terpilih")
+        if isinstance(registry, list):
+            selected_ids = set()
+            for i, entry in enumerate(registry):
+                where = f"registry_selected[{i}]"
+                if not isinstance(entry, dict):
+                    errors.append(f"{where}: wajib objek")
+                    continue
+                req(not _blank(entry.get("id"))
+                    and not _blank(entry.get("file")),
+                    f"{where} wajib {{id, file, sha256, selected}}")
+                req(bool(re.fullmatch(
+                    r"[0-9a-fA-F]{64}",
+                    str(entry.get("sha256") or ""))),
+                    f"{where}.sha256 wajib 64 heksa")
+                if entry.get("selected") is True:
+                    req(entry.get("id") not in selected_ids,
+                        f"{where}: id {entry.get('id')!r} punya "
+                        ">1 selected; satu registry terpilih per "
+                        "aset, sisanya superseded")
+                    selected_ids.add(entry.get("id"))
+
 
 def check_manifest(manifest, manifest_path=None, stage="plan"):
     """Kembalikan (errors, warnings) untuk stage plan|pilot|final;
@@ -1935,6 +2415,8 @@ def check_manifest(manifest, manifest_path=None, stage="plan"):
     clips = [c for c in manifest.get("clips") or []
              if isinstance(c, dict)]
     _v118_checks(manifest, stage, errors, warnings,
+                 original_manifest=original_manifest)
+    _v119_checks(manifest, stage, errors, warnings,
                  original_manifest=original_manifest)
     pilot_clip_ids = set(_pilot_clip_ids(manifest))
 

@@ -129,7 +129,7 @@ class FinishingGateTest(unittest.TestCase):
     def test_subtitle_berjalan_ass(self):
         import subtitle_berjalan
         ass = subtitle_berjalan.build_ass(base_manifest())
-        self.assertIn("\\kf", ass)
+        self.assertIn("\\1c", ass)  # satu kata aktif v1.19
         self.assertIn("Dialogue:", ass)
 
 

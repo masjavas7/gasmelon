@@ -63,6 +63,21 @@ def release_blockers(manifest, manifest_dir: Path) -> list[str]:
             f"{verdict.get('status')!r} (wajib 'pass' terikat hash "
             "file final; tanpa vonis bukan label final/rilis)")
         return blockers
+    posting = (manifest.get("project") or {}).get("posting")
+    entries = posting if isinstance(posting, list) else \
+        ([posting] if isinstance(posting, dict) else [])
+    for entry in entries:
+        if entry.get("status_koneksi") not in (None, "terhubung"):
+            blockers.append(
+                f"posting {entry.get('platform')}: status_koneksi="
+                f"{entry.get('status_koneksi')!r} belum terhubung; "
+                "paket rilis tidak bisa diterbitkan")
+        caption = str(entry.get("caption_final") or "")
+        for url in entry.get("tautan_wajib_di_caption") or []:
+            if str(url) not in caption:
+                blockers.append(
+                    f"posting {entry.get('platform')}: tautan "
+                    f"{url} tidak di dalam caption_final")
     final_path, final_sha = (outputs.get("final_path"),
                              outputs.get("final_sha256"))
     if final_path and final_sha:

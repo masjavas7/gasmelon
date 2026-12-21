@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.19.0 — 2026-12-21
+
+Pelajaran produksi narasi-led nyata (narator pendongeng + dialog
+asli): kegagalan bukan aturan kurang, melainkan mode dialog biner,
+checker field bukan pengalaman, approval string bebas, dan
+finishing/posting tanpa kontrak terukur.
+
+- Mode `narator_dialog_asli` + `clips[].audio_map` lane
+  bertimestamp; narator diam selama dialog asli (overlap >0,15 dtk
+  error); menghapus dialog asli wajib exception per klip; final
+  wajib transkrip terverifikasi + korelasi waveform >=0,90
+  (`audio_gate.py --korelasi-ref`).
+- Approval hanya `verdict_event` berkutipan+hash; placeholder
+  `CONTOH-`. Vonis checker jujur PLAN_VALID/READY_TO_GENERATE/
+  READY_TO_RELEASE (`check_prompts.py --stage`); beat duplikat dan
+  skala close-up <=45% error pada v1.19.
+- `subtitle_profile` + tool satu kata aktif center vertikal,
+  timing word-timestamp wajib final. Voice casting gate >=3
+  kandidat ber-vonis hash; pitch shift >±5% exception.
+- `deliverables[]` master primary vs discovery, `music_bible`
+  berlisensi + aturan konten sakral, `posting` per platform
+  (tautan di caption, kata kunci episode, thumbnail <=3 kata),
+  `registry_selected` + `tools/bersih_versi.py`, `retention`
+  keyframe. Contoh `examples/contoh-manifest-narasi-led.json`,
+  tes `test_v119_narasi_led.py`.
+
 ## 1.18.0 — 2026-12-21
 
 P0 universal dari audit bottleneck: repo menegakkan bukti

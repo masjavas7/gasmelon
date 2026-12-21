@@ -16,6 +16,12 @@ manifest (`dialogue_mode` + fallback per klip) sebelum pilot.
 - **hybrid** — sebagian klip native, sebagian voiceover, ditetapkan
   per klip di manifest sebelum generate; bukan campuran dua jalur
   dalam satu klip.
+- **narator_dialog_asli** (v1.19) — film narasi-led: narator
+  finishing dan dialog asli native bergantian, boleh di dalam satu
+  klip, diatur `clips[].audio_map` segmen bertimestamp. Satu
+  jendela satu jalur suara; narator wajib diam selama jendela
+  dialog asli; tumpang tindih lane suara >0,15 dtk = QC merah.
+  Ini mode baku brief "narator pendongeng + dialog asli tokoh".
 
 ## Tabel keputusan
 
@@ -27,7 +33,9 @@ manifest (`dialogue_mode` + fallback per klip) sebelum pilot.
 | Stilisasi/anime/kartun | Dialog-led (micro-drama, komedi) | Belum ada | native boleh direncanakan, batch menunggu pilot |
 | Stilisasi/anime/kartun | Dialog-led | Lulus transkrip kata-per-kata | native |
 | Stilisasi/anime/kartun | Dialog-led | Gagal/UNVERIFIABLE | voiceover atau hybrid per klip; jangan paksa native |
-| Apa pun | Narasi-led (edukasi, iklan narator) | — | voiceover |
+| Apa pun | Narasi-led tanpa dialog tokoh | — | voiceover |
+| Apa pun | Narasi-led + dialog asli tokoh (religi/sejarah/dokumenter/micro-drama) | Dialog asli terbukti transkrip | **narator_dialog_asli** |
+| Fotorealistik | Narasi-led + dialog asli | Belum terbukti | Rencanakan narator_dialog_asli; pilot dialog + preflight transkripsi sebelum batch |
 | Apa pun | Tanpa dialog (aksi/atmosfer murni) | — | voiceover (ambience saja) / tanpa jalur dialog |
 
 ## Aturan penentu
@@ -87,3 +95,20 @@ TTS/narator tempelan hanya boleh bila SEMUA terpenuhi:
 fallback per klip, dan `audio_ledger` per klip: jalur terencana,
 jalur aktual, exception TTS bila ada. Rakit mencetak tabel jalur
 audio; jalur aktual ≠ terencana tanpa exception = rakitan ditolak.
+
+## Preservasi dialog asli (v1.19)
+
+- Dialog asli generator adalah jiwa film: menghapus/memute total
+  atau mengganti TTS klip berdialog native adalah deviasi yang
+  wajib exception pemilik menyebut klip itu, bukan default
+  voiceover. Default aman melindungi dari suara ganda, bukan
+  menghapus dialog.
+- `audio_map` lane: native_dialog|narator|tts|ambience|musik|
+  hening_terencana. Segmen native_dialog final wajib
+  transcript_status terverifikasi + korelasi_waveform >=0,90
+  terhadap audio native sumber (`tools/audio_gate.py
+  --korelasi-ref`).
+- Narator: voice casting gate >=3 kandidat teks uji identik +
+  vonis pemilik ber-hash sebelum narasi penuh; serak/berwibawa
+  dari pemilihan voice + naskah kalimat pendek/jeda kata kunci,
+  bukan pitch/gravel DSP (pitch shift >±5% = exception).

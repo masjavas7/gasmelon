@@ -1,0 +1,236 @@
+{
+ "project": {
+  "title": "Contoh Narasi-Led",
+  "genre_primary": "religi",
+  "genre_secondary": [],
+  "realism_mode": "stilisasi",
+  "format": "vertikal_9_16",
+  "ip_status": "orisinal",
+  "publish_intent": "monetisasi",
+  "capability": {
+   "max_prompt_chars": 3800
+  },
+  "style_lock": "Live action, warm light.",
+  "negative_lock": [
+   "no subtitles"
+  ],
+  "schema_version": "1.19",
+  "brand": null,
+  "environment_profile": {
+   "generator": "uji",
+   "quota_per_request": 6,
+   "quota_per_day": 12,
+   "clip_duration_s": 10,
+   "worker_tools": [
+    "video_generate"
+   ],
+   "transcription": {
+    "engine": "faster-whisper",
+    "model": "small",
+    "preflight_passed": true
+   },
+   "batching": "gelombang maks 6"
+  },
+  "not_applicable": {
+   "bible_gate": "fixture v1.18",
+   "attention_gate": "fixture v1.18",
+   "cinema_director_gate": "fixture v1.18",
+   "story_clarity_gate": "fixture v1.18",
+   "dialogue_alive_gate": "fixture v1.18",
+   "continuity_gate": "fixture v1.18",
+   "dialogue_gate_5pintu": "fixture v1.18"
+  },
+  "dialogue_mode": "narator_dialog_asli",
+  "narrator": {
+   "persona": "pendongeng_tua",
+   "voice_id": "CONTOH-voice",
+   "tempo_wpm_target": [
+    130,
+    145
+   ],
+   "processing_dilarang": [
+    "pitch_shift",
+    "gravel_eq"
+   ],
+   "casting": {
+    "kandidat": 3,
+    "vonis_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+   }
+  },
+  "subtitle_profile": {
+   "chunk_max_kata": 3,
+   "all_caps": true,
+   "active_word_only": true,
+   "alignment": "center",
+   "margin_l": 60,
+   "margin_r": 60,
+   "posisi_y_persen": 83,
+   "warna_aktif": "cyan",
+   "timing_sumber": "word_timestamp"
+  },
+  "deliverables": [
+   {
+    "id": "master",
+    "peran": "master",
+    "primary": true,
+    "durasi_target_s": 20,
+    "toleransi_s": 1
+   },
+   {
+    "id": "discovery",
+    "peran": "discovery",
+    "durasi_target_s": 10,
+    "toleransi_s": 2
+   }
+  ],
+  "music_bible": {
+   "sumber": "orisinal_sintetis",
+   "duck_db": 5
+  },
+  "posting": [
+   {
+    "platform": "facebook",
+    "tujuan": "page",
+    "status_koneksi": "terhubung",
+    "caption_final": "Kisah contoh https://contoh.invalid/",
+    "tautan_wajib_di_caption": [
+     "https://contoh.invalid/"
+    ],
+    "kata_kunci_episode": [
+     "contoh"
+    ],
+    "thumbnail": {
+     "file": "thumb.png",
+     "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "teks_3_kata": "DISEBUT NABI",
+     "orientasi": "vertikal"
+    }
+   }
+  ],
+  "registry_selected": [
+   {
+    "id": "K01",
+    "file": "klip/K01.mp4",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "selected": true
+   }
+  ]
+ },
+ "assets": {
+  "C01": {
+   "type": "character",
+   "name": "Hero",
+   "reference_role": "face, costume",
+   "do_not_inherit": [
+    "background"
+   ],
+   "passport": "Hero with eyeglasses.",
+   "voice_passport": "Calm firm voice.",
+   "action_signature": "Grounded stance."
+  }
+ },
+ "clips": [
+  {
+   "clip_id": "K01",
+   "duration_sec": 10,
+   "function": "hook",
+   "mode": "dialog",
+   "status": "planned",
+   "asset_refs": [
+    "C01"
+   ],
+   "depends_on": [],
+   "cut_policy": "continuous",
+   "transition": "match_action",
+   "state_in": {
+    "positions": {
+     "C01": "left"
+    }
+   },
+   "state_out": {
+    "positions": {
+     "C01": "right"
+    }
+   },
+   "beats": [
+    {
+     "id": "B1",
+     "start_sec": 0,
+     "end_sec": 10,
+     "function": "dialog",
+     "framing": "medium",
+     "camera": "locked",
+     "action": "Hero speaks.",
+     "scale_pct": 45,
+     "exchanges": 0,
+     "contact_at_sec": [],
+     "physical_facts": [
+      "breath visible"
+     ],
+     "sound": [
+      "wind"
+     ],
+     "dialogue": [
+      {
+       "line_id": "L01",
+       "speaker_id": "C01",
+       "text": "Bumi dijaga.",
+       "language": "id",
+       "delivery": "tegas",
+       "start_sec": 1,
+       "end_sec": 3,
+       "distance": "J3",
+       "non_speakers": [],
+       "face_to_face": true,
+       "trigger": "musuh datang",
+       "target_id": "C01",
+       "target_visible": true,
+       "eyeline": "ke musuh",
+       "effect": "janji jelas",
+       "word_timestamps": [
+        {
+         "start_s": 1,
+         "end_s": 1.5
+        },
+        {
+         "start_s": 1.5,
+         "end_s": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "story": {
+    "new_info": "aturan",
+    "carrier": "L01",
+    "consequence": "pilihan"
+   },
+   "attempts": [],
+   "audio_map": [
+    {
+     "start_s": 0,
+     "end_s": 1,
+     "lane": "narator"
+    },
+    {
+     "start_s": 1,
+     "end_s": 3,
+     "lane": "native_dialog",
+     "transcript_status": "terverifikasi",
+     "korelasi_waveform": 0.96
+    },
+    {
+     "start_s": 3,
+     "end_s": 10,
+     "lane": "ambience"
+    }
+   ],
+   "retention": {
+    "face_visible": "ya",
+    "pattern_interrupt": "tatapan naik ke kamera"
+   }
+  }
+ ],
+ "joins": []
+}

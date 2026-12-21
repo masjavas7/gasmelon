@@ -42,12 +42,15 @@ menggantikan urutan ini.
 
 ## Sebelum generate apa pun (preflight)
 
+Manifest `PLAN_VALID` saja belum siap generate; batch menunggu
+pilot `READY_TO_GENERATE`, rilis menunggu `READY_TO_RELEASE`.
 Manifest lolos checker + prompt hasil render + keyframe disetujui +
 profil lingkungan/kuota tertulis + alat bukti audio terbukti ada
 (CORE §10). Checker merah atau preflight gagal = generate dilarang.
 
 ## State
 
-State hidup di manifest (attempts, `audio_ledger`, registry klip,
+State hidup di manifest (attempts, `audio_ledger`, `audio_map`,
+`deliverables`, `registry_selected`, verdict_event, registry klip,
 `outputs`, vonis, exception) — bukan di chat/laporan. Sesi baru
 melanjutkan dari manifest; laporan hanya merujuknya.
