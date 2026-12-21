@@ -467,3 +467,15 @@ urat, keringat, berat, dan bayangan — bukan kartun.
 Keyframe tempur dokumenter, bukan wow bersih. Gate
 `vfx_realism` di checker; lihat pelajaran
 `docs/PELAJARAN-2026-12-20-EFEK-TEMPELAN-GAME-DIALOG-MENGHENTIKAN-TEMPUR.md`.
+
+## Talking-host opini tidak terasa AI (v1.31.0)
+
+Host opini hasil generate wajib berbicara native ke kamera:
+selfie HP vertikal jarak satu lengan, ruangan asli tidak
+sempurna, cahaya jendela satu arah, kulit berpori, kedip,
+napas, gerakan kepala kecil, handheld goyang halus. Tanpa
+studio polos, papan raksasa, teks pakaian, kulit plastik,
+atau senyum iklan. Satu klip satu kalimat, jump cut antar
+klip, sisipan foto asli ber-kredit. Pilot dialog tersulit
+lulus transkrip dan sinkron mulut sebelum batch; vonis
+tidak terlihat AI hanya dari pemilik/penonton awam.

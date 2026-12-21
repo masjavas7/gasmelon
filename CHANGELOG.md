@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.31.0 — 2026-12-21
+
+- Pelajaran lapangan HOTNEWS/realisme: host opini wajib
+  terlihat berbicara ke kamera, lokasi/bukti memakai foto
+  asli ber-kredit, film digenerate AI tetapi tidak boleh
+  terasa AI (selfie HP, tanpa teks pakaian/papan raksasa,
+  pilot native dialog tersulit sebelum batch).
+
 ## 1.30.0 — 2026-12-21
 
 - Semua perbaikan peta HOTNEWS diterapkan: registri hak

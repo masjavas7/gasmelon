@@ -1270,3 +1270,16 @@ kepercayaan yang paling dekat dengan penonton.
   brief yang lolos checker, dan menolak brief yang gagal.
   Aset gratis tidak lagi ditulis ulang manual sampai berbeda
   dari ledger film atau opininya.
+
+## Pelajaran lapangan 2026-12-21 — host bicara, foto asli
+
+Mode D gagal total bila host diam menunjuk papan sementara
+suara melayang sebagai voiceover. Host opini wajib terlihat
+berbicara ke kamera dengan gerakan mulut sinkron dan ekspresi
+sesuai sikapnya. Lokasi dan bukti yang ditampilkan wajib foto
+asli ber-kredit sumber (redaksi data pribadi), bukan keyframe
+generate yang berpura-pura menjadi lokasi/bukti. Film tetap
+digenerate AI, tetapi hasil tidak boleh terasa AI: ikuti
+`realisme-sinematik`, keyframe selfie HP lolos mata pemilik
+dulu, tanpa teks pada pakaian, tanpa papan raksasa, pilot
+native dialog tersulit sebelum batch.

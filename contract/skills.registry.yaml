@@ -5,7 +5,7 @@
 # Pintu pertama: START-HERE.md -> contract/CORE.md -> router
 # (sutradara-lintas-genre, pemilik fase 0) -> skill fase.
 # Mode dialog: contract/dialog-mode.md.
-version: "1.30.0"
+version: "1.31.0"
 layers:
   L0: attention-war + tata-kelola
   L8: distribusi-paket-posting
